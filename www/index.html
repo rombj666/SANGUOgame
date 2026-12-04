@@ -251,10 +251,10 @@
                     🏠
                 </button>
 
-                <!-- 进度药丸 (如 1/5 · 讨伐黄巾) -->
+                <!-- 进度药丸 (如 1/15 · 讨伐黄巾) -->
                 <button onclick="window.GameApp.openModal('modal-rank')" class="slg-pill px-2.5 py-1 rounded-full flex items-center space-x-1.5 active:scale-95 cursor-pointer">
                     <span class="text-xs">🚩</span>
-                    <span id="top-stage-progress" class="text-[11px] font-black text-white tracking-wide">1/5 · 讨伐黄巾</span>
+                    <span id="top-stage-progress" class="text-[11px] font-black text-white tracking-wide">1/15 · 讨伐黄巾</span>
                 </button>
 
                 <!-- 总战力药丸 -->
@@ -369,7 +369,7 @@
         <!-- 下部：章节切换卡片 + 3行SLG半透明战报滚动栏 + 古典胡桃木金边导航底座 -->
         <div class="relative z-10 flex flex-col">
             <div class="px-2.5 mb-2">
-                <div id="lobby-chapter-strip" class="grid grid-cols-5 gap-1.5"></div>
+                <div id="lobby-chapter-strip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
             </div>
 
             <!-- 3行半透明系统/战报滚动播报栏 -->
@@ -557,7 +557,7 @@
 
             <!-- 战场右下角悬浮：升级兵力轻量化药丸按钮 -->
             <div class="non-blocking-hud absolute bottom-2 right-2.5 z-20">
-                <button onclick="window.GameApp.upgradeTroops()" class="pointer-events-auto gold-btn rounded-full px-3 py-1 flex items-center space-x-1.5 active:scale-95 shadow-lg">
+                <button id="btn-upgrade-troops" onclick="window.GameApp.upgradeTroops()" class="pointer-events-auto gold-btn rounded-full px-3 py-1 flex items-center space-x-1.5 active:scale-95 shadow-lg">
                     <span class="text-[11px] font-black">⬆️ 兵力 Lv.<span id="ui-troop-lv">1</span></span>
                     <span class="text-[10px] font-black text-amber-100 flex items-center bg-black/30 px-1.5 py-0.2 rounded-full">
                         <span id="btn-silver-mini" class="w-3.5 h-3.5 inline-flex items-center justify-center mr-0.5"></span>
@@ -657,7 +657,7 @@
                 ⚔️ 战役开启 · STAGE BRIEFING
             </div>
             <h3 id="stage-intro-title" class="font-guochao text-xl font-black text-white drop-shadow mb-1">
-                第一章 · 讨伐黄巾 (第1/5关)
+                第一章 · 讨伐黄巾 (第1/15关)
             </h3>
             <p class="text-[11px] text-amber-200/90 mb-3">
                 守卫主城，击退 5 波敌军并击败关底首领！
@@ -673,6 +673,24 @@
                     <p id="stage-intro-boss-desc" class="text-[10.5px] text-amber-100/85 leading-snug mt-1">
                         太平道首领，擅长范围妖雷冲击！
                     </p>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="text-[10px] font-black text-amber-200 mb-1.5">选择征战难度</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button id="difficulty-easy" onclick="window.GameApp.setDifficulty('easy')" class="rounded-xl border px-1.5 py-2 text-[10px] font-black transition">
+                        🟢 简单
+                        <span class="block text-[8px] font-bold opacity-80">敌军较弱</span>
+                    </button>
+                    <button id="difficulty-normal" onclick="window.GameApp.setDifficulty('normal')" class="rounded-xl border px-1.5 py-2 text-[10px] font-black transition">
+                        ⚔️ 普通
+                        <span class="block text-[8px] font-bold opacity-80">标准挑战</span>
+                    </button>
+                    <button id="difficulty-hard" onclick="window.GameApp.setDifficulty('hard')" class="rounded-xl border px-1.5 py-2 text-[10px] font-black transition">
+                        🔥 困难
+                        <span class="block text-[8px] font-bold opacity-80">奖励 +20%</span>
+                    </button>
                 </div>
             </div>
 
@@ -1078,7 +1096,6 @@
         'sunshangxiang', 'zhouyu', 'daqiao', 'xiaoqiao', 'sunce',
         'lvbu', 'diaochan', 'dongzhuo', 'huatuo', 'zhangjiao'
     ];
-    const BOSS_IDS_5 = ['boss_zhangjiao', 'boss_dongzhuo', 'boss_lvbu', 'boss_caocao', 'boss_simayi'];
     const ENEMY_IDS_5 = ['militia', 'cavalry', 'shield', 'archer', 'heavy'];
     const UI_IDS_13 = [
         'castle', 'gold', 'silver', 'chest',
@@ -1146,8 +1163,11 @@
 
     function preloadAllLocalAssets() {
         HERO_IDS_20.forEach(id => loadLocalAssetImage(ASSETS.heroes, id, `assets/heroes/${id}.png`, onAssetUpdated));
-        for (let i = 1; i <= 5; i++) loadLocalAssetImage(ASSETS.maps, i, `assets/maps/map${i}.jpg`, onAssetUpdated);
-        BOSS_IDS_5.forEach(bid => loadLocalAssetImage(ASSETS.bosses, bid, `assets/bosses/${bid}.png`, onAssetUpdated));
+        CHAPTERS.forEach(ch => loadLocalAssetImage(ASSETS.maps, ch.id, ch.mapPath, onAssetUpdated));
+        [...new Set(CHAPTERS.map(ch => ch.bossId))].forEach(bossId => {
+            const chapter = CHAPTERS.find(ch => ch.bossId === bossId);
+            loadLocalAssetImage(ASSETS.bosses, bossId, chapter.bossPath, onAssetUpdated);
+        });
         ENEMY_IDS_5.forEach(eid => loadLocalAssetImage(ASSETS.enemies, eid, `assets/enemies/${eid}.png`, onAssetUpdated));
         UI_IDS_13.forEach(uid => loadLocalAssetImage(ASSETS.ui, uid, `assets/ui/${uid}.png`, onAssetUpdated));
         voiceActor.preloadAllMp3Voices();
@@ -1210,11 +1230,15 @@
 
     function getAssetCounts() {
         const voiceKeys = Object.keys(voiceActor.mp3Cache);
+        const mapIds = CHAPTERS.map(ch => ch.id);
+        const bossIds = [...new Set(CHAPTERS.map(ch => ch.bossId))];
         const voicesOk = voiceKeys.filter(k => voiceActor.mp3Cache[k]?.loaded).length;
         return {
             heroesOk: HERO_IDS_20.filter(id => ASSETS.heroes[id]?.loaded).length,
-            mapsOk: [1, 2, 3, 4, 5].filter(i => ASSETS.maps[i]?.loaded).length,
-            bossesOk: BOSS_IDS_5.filter(id => ASSETS.bosses[id]?.loaded).length,
+            mapsOk: mapIds.filter(id => ASSETS.maps[id]?.loaded).length,
+            mapsTotal: mapIds.length,
+            bossesOk: bossIds.filter(id => ASSETS.bosses[id]?.loaded).length,
+            bossesTotal: bossIds.length,
             enemiesOk: ENEMY_IDS_5.filter(id => ASSETS.enemies[id]?.loaded).length,
             uiOk: UI_IDS_13.filter(id => ASSETS.ui[id]?.loaded).length,
             voicesOk,
@@ -1736,46 +1760,138 @@
 
     /**
      * ============================================================================
-     * 5. 5大章节（通关金元宝已减半：40/50/60/75/100）、20位名将与羁绊数据库
+     * 5. 15 大章节、20 位名将与羁绊数据库
      * ============================================================================
      */
     const CHAPTERS = [
         {
             id: 1, shortName: '讨伐黄巾', fullName: '第一章 · 讨伐黄巾',
             bg: '#3f5f24', road: '#d4b475',
-            bossId: 'boss_zhangjiao', bossTitle: '天公将军', bossName: '张角',
+            mapPath: 'assets/maps/map1.jpg',
+            bossId: 'boss_zhangjiao', bossPath: 'assets/bosses/boss_zhangjiao.png', bossTitle: '天公将军', bossName: '张角',
             bossDesc: '太平道首领，擅长释放大范围妖雷冲击，建议留好【呼风唤雨】或【冰封千里】打断其推进！',
             rewardSilver: 150, rewardGold: 40
         },
         {
-            id: 2, shortName: '虎牢关前', fullName: '第二章 · 虎牢关前',
+            id: 2, shortName: '董卓乱政', fullName: '第二章 · 董卓乱政',
             bg: '#8a6b2e', road: '#8c857b',
-            bossId: 'boss_dongzhuo', bossTitle: '暴虐魔王', bossName: '董卓',
-            bossDesc: '董卓率西凉铁骑压境，高血量重甲护体，建议名将升星并搭配【火烧连营】持续灼烧破甲！',
+            mapPath: 'assets/maps/map4.jpg',
+            bossId: 'boss_dongzhuo', bossPath: 'assets/bosses/boss_dongzhuo.png', bossTitle: '暴虐太师', bossName: '董卓',
+            bossDesc: '董卓挟天子、焚洛阳并率西凉军压境；优先集火重甲敌军，留锦囊应对密集冲锋。',
             rewardSilver: 210, rewardGold: 50
         },
         {
-            id: 3, shortName: '火烧赤壁', fullName: '第三章 · 火烧赤壁',
-            bg: '#163842', road: '#784826',
-            bossId: 'boss_lvbu', bossTitle: '无双战神', bossName: '吕布',
-            bossDesc: '持方天画戟横扫千军，移速与攻防俱佳，务必在主城禁卫帅位部署高爆发武将并激活历史羁绊！',
+            id: 3, shortName: '虎牢关之战', fullName: '第三章 · 虎牢关之战',
+            bg: '#8a6b2e', road: '#8c857b',
+            mapPath: 'assets/maps/map2.jpg',
+            bossId: 'boss_lvbu', bossPath: 'assets/bosses/boss_lvbu.png', bossTitle: '飞将', bossName: '吕布',
+            bossDesc: '吕布镇守虎牢关，冲阵迅猛；用【冰封千里】争取输出时间，并优先部署高攻速名将。',
             rewardSilver: 280, rewardGold: 60
         },
         {
             id: 4, shortName: '官渡之战', fullName: '第四章 · 官渡之战',
-            bg: '#9a4f22', road: '#696256',
-            bossId: 'boss_caocao', bossTitle: '乱世霸主', bossName: '曹操',
-            bossDesc: '佩倚天剑统率大魏虎豹骑南下，护卫众多，建议使用【火烧连营】与周瑜、诸葛亮大招清场！',
+            bg: '#72502d', road: '#c4a06b',
+            mapPath: 'assets/maps/guandu.jpg',
+            bossId: 'boss_yuanshao', bossPath: 'assets/bosses/boss_yuanshao.png', bossTitle: '河北霸主', bossName: '袁绍',
+            bossDesc: '袁绍据守官渡粮道，兵多势众；及时升级兵力，使用火攻打断敌军推进。',
             rewardSilver: 360, rewardGold: 75
         },
         {
-            id: 5, shortName: '五丈原终战', fullName: '第五章 · 五丈原终战',
-            bg: '#1d323a', road: '#55657d',
-            bossId: 'boss_simayi', bossTitle: '暗影冢虎', bossName: '司马懿',
-            bossDesc: '深谋远虑的终极首领，拥有极高法抗与巨额耐久，全力升级兵力并释放【金蝉脱壳】连发奥义！',
+            id: 5, shortName: '火烧赤壁', fullName: '第五章 · 火烧赤壁',
+            bg: '#163842', road: '#784826',
+            mapPath: 'assets/maps/map3.jpg',
+            bossId: 'boss_caocao', bossPath: 'assets/bosses/boss_caocao.png', bossTitle: '北方霸主', bossName: '曹操',
+            bossDesc: '曹操率大军南下，赤壁水战即将决胜；把握火攻时机，并用减速控制保护城防。',
             rewardSilver: 500, rewardGold: 100
+        },
+        {
+            id: 6, shortName: '刘备入蜀', fullName: '第六章 · 刘备入蜀',
+            bg: '#315b3b', road: '#b99662',
+            mapPath: 'assets/maps/map6.jpg',
+            bossId: 'boss_liuzhang', bossPath: 'assets/bosses/boss_liuzhang.png', bossTitle: '益州牧', bossName: '刘璋',
+            bossDesc: '刘璋据险守益州，山道狭窄、援军不断；用范围攻击处理成群守军。',
+            rewardSilver: 560, rewardGold: 110
+        },
+        {
+            id: 7, shortName: '汉中之战', fullName: '第七章 · 汉中之战',
+            bg: '#6e5838', road: '#c2a16b',
+            mapPath: 'assets/maps/map7.jpg',
+            bossId: 'boss_caocao', bossPath: 'assets/bosses/boss_caocao.png', bossTitle: '魏王', bossName: '曹操',
+            bossDesc: '曹操率魏军争夺汉中，山地援军接连压境；优先升级主力并保留一枚控制锦囊。',
+            rewardSilver: 630, rewardGold: 120
+        },
+        {
+            id: 8, shortName: '夷陵之战', fullName: '第八章 · 夷陵之战',
+            bg: '#263f43', road: '#9d6242',
+            mapPath: 'assets/maps/map8.jpg',
+            bossId: 'boss_luxun', bossPath: 'assets/bosses/boss_luxun.png', bossTitle: '东吴大都督', bossName: '陆逊',
+            bossDesc: '陆逊以逸待劳、火攻连营；敌军火势凶猛，注意留足城防并及时释放奥义。',
+            rewardSilver: 700, rewardGold: 130
+        },
+        {
+            id: 9, shortName: '平定南中', fullName: '第九章 · 平定南中',
+            bg: '#27543c', road: '#9a8050',
+            mapPath: 'assets/maps/map9.jpg',
+            bossId: 'boss_menghuo', bossPath: 'assets/bosses/boss_menghuo.png', bossTitle: '南中王', bossName: '孟获',
+            bossDesc: '孟获倚仗南中地势与蛮兵反复来袭；用雷击与冻结控制高耐久部队。',
+            rewardSilver: 770, rewardGold: 140
+        },
+        {
+            id: 10, shortName: '北伐陇右', fullName: '第十章 · 北伐陇右',
+            bg: '#7a6844', road: '#b7a074',
+            mapPath: 'assets/maps/map10.jpg',
+            bossId: 'boss_caozhen', bossPath: 'assets/bosses/boss_caozhen.png', bossTitle: '魏军大将', bossName: '曹真',
+            bossDesc: '曹真率军据守陇右，山地战线漫长；搭配持续伤害和高射程名将稳住阵线。',
+            rewardSilver: 840, rewardGold: 150
+        },
+        {
+            id: 11, shortName: '街亭之战', fullName: '第十一章 · 街亭之战',
+            bg: '#8a6845', road: '#c1a06e',
+            mapPath: 'assets/maps/map11.jpg',
+            bossId: 'boss_zhanghe', bossPath: 'assets/bosses/boss_zhanghe.png', bossTitle: '五子良将', bossName: '张郃',
+            bossDesc: '张郃迅速截断街亭要道，骑兵推进更快；用减速和范围奥义集中处理突破部队。',
+            rewardSilver: 910, rewardGold: 160
+        },
+        {
+            id: 12, shortName: '祁山对峙', fullName: '第十二章 · 祁山对峙',
+            bg: '#53634d', road: '#b09a70',
+            mapPath: 'assets/maps/map12.jpg',
+            bossId: 'boss_simayi', bossPath: 'assets/bosses/boss_simayi.png', bossTitle: '魏军统帅', bossName: '司马懿',
+            bossDesc: '司马懿坚守祁山、等待蜀军粮尽；持续输出并谨慎安排锦囊使用时机。',
+            rewardSilver: 980, rewardGold: 170
+        },
+        {
+            id: 13, shortName: '五丈原之战', fullName: '第十三章 · 五丈原之战',
+            bg: '#1d323a', road: '#55657d',
+            mapPath: 'assets/maps/map13.jpg',
+            bossId: 'boss_simayi', bossPath: 'assets/bosses/boss_simayi.png', bossTitle: '暗影冢虎', bossName: '司马懿',
+            bossDesc: '五丈原两军相持，司马懿固守待变；培养高星主力，并以控制技能争取输出窗口。',
+            rewardSilver: 1050, rewardGold: 180
+        },
+        {
+            id: 14, shortName: '高平陵之变', fullName: '第十四章 · 高平陵之变',
+            bg: '#5d2630', road: '#b48a52',
+            mapPath: 'assets/maps/map14.jpg',
+            bossId: 'boss_caoshuang', bossPath: 'assets/bosses/boss_caoshuang.png', bossTitle: '大将军', bossName: '曹爽',
+            bossDesc: '曹爽一派据守洛阳，宫城守军层层推进；提升全队攻击并用冰封控制重装敌人。',
+            rewardSilver: 1120, rewardGold: 190
+        },
+        {
+            id: 15, shortName: '三国归晋', fullName: '第十五章 · 三国归晋',
+            bg: '#392d50', road: '#d0aa5d',
+            mapPath: 'assets/maps/map15.jpg',
+            bossId: 'boss_sunhao', bossPath: 'assets/bosses/boss_sunhao.png', bossTitle: '吴末帝', bossName: '孙皓',
+            bossDesc: '孙皓退守建业，吴军沿江布防；稳住阵线、合理衔接奥义与四大锦囊，完成统一天下最后一战。',
+            rewardSilver: 1200, rewardGold: 200
         }
     ];
+
+    const DIFFICULTIES = {
+        easy: { name: '简单', enemyHp: 0.78, enemyDamage: 0.72, enemySpeed: 0.90, enemyCount: 0.90, killReward: 1, clearReward: 1 },
+        normal: { name: '普通', enemyHp: 1, enemyDamage: 1, enemySpeed: 1, enemyCount: 1, killReward: 1, clearReward: 1 },
+        hard: { name: '困难', enemyHp: 1.32, enemyDamage: 1.25, enemySpeed: 1.08, enemyCount: 1.10, killReward: 1.15, clearReward: 1.20 }
+    };
+    const TROOP_MAX_LEVEL = 25;
 
     const HERO_ROSTER_DB = [
         { id: 'liubei',        name: '刘备',   faction: '蜀', rarity: 'R',   weapon: '双股剑',   atk: 26, spd: 0.70, rng: 150, color: '#22c55e', voiceProfile: { gender: 'male', pitch: 0.94, rate: 1.00 }, quote: '汉室复兴，唯仁与义！主公请下令！', ultLine: '仁德天命，昭烈四方，龙气护体！', basicStyle: 'sword_twin',      ultName: '仁德天命斩', ultElement: 'holy',    ultType: 'heal',      ultDesc: '❤️ 恢复主城 28 耐久 · 全军攻速 +35%' },
@@ -1801,26 +1917,26 @@
     ];
 
     const BONDS_DB = [
-        { id: 'taoyuan',   name: '桃园结义', icon: '🍑', heroes: ['liubei', 'guanyu', 'zhangfei'], min: 3, atkBonus: 0.35, spdBonus: 0.15, desc: '⚔️+35% ⚡+15%' },
-        { id: 'wuhu',      name: '五虎上将', icon: '🐯', heroes: ['guanyu', 'zhangfei', 'zhaoyun', 'huangzhong', 'machao'], min: 5, atkBonus: 0.70, spdBonus: 0.25, desc: '⚔️+70% ⚡+25%' },
-        { id: 'jiangdong', name: '江东双璧', icon: '🔥', heroes: ['sunce', 'zhouyu'], min: 2, atkBonus: 0.32, spdBonus: 0.25, desc: '⚔️+32% ⚡+25%' },
-        { id: 'erqiao',    name: '绝代双骄', icon: '🌸', heroes: ['daqiao', 'xiaoqiao'], min: 2, atkBonus: 0.22, spdBonus: 0.30, desc: '⚔️+22% ⚡+30%' },
-        { id: 'wolong',    name: '卧龙冢虎', icon: '☯️', heroes: ['zhugeliang', 'simayi'], min: 2, atkBonus: 0.40, spdBonus: 0.20, desc: '⚔️+40% ⚡+20%' },
-        { id: 'xiongba',   name: '乱世枭雄', icon: '👑', heroes: ['caocao', 'lvbu', 'dongzhuo'], min: 2, atkBonus: 0.38, spdBonus: 0.18, desc: '⚔️+38% ⚡+18%' }
+        { id: 'taoyuan',   name: '桃园结义', icon: '🍑', heroes: ['liubei', 'guanyu', 'zhangfei'], min: 3, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%' },
+        { id: 'wuhu',      name: '五虎上将', icon: '🐯', heroes: ['guanyu', 'zhangfei', 'zhaoyun', 'huangzhong', 'machao'], min: 5, atkBonus: 0.35, spdBonus: 0.15, desc: '⚔️+35% ⚡+15%' },
+        { id: 'jiangdong', name: '江东双璧', icon: '🔥', heroes: ['sunce', 'zhouyu'], min: 2, atkBonus: 0.18, spdBonus: 0.12, desc: '⚔️+18% ⚡+12%' },
+        { id: 'erqiao',    name: '绝代双骄', icon: '🌸', heroes: ['daqiao', 'xiaoqiao'], min: 2, atkBonus: 0.12, spdBonus: 0.15, desc: '⚔️+12% ⚡+15%' },
+        { id: 'wolong',    name: '卧龙冢虎', icon: '☯️', heroes: ['zhugeliang', 'simayi'], min: 2, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%' },
+        { id: 'xiongba',   name: '乱世枭雄', icon: '👑', heroes: ['caocao', 'lvbu', 'dongzhuo'], min: 2, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%' }
     ];
 
     const RANKS_DB = [
         { stars: 0, name: '布衣', icon: '🌾', atkBonus: 0 },
-        { stars: 1, name: '校尉', icon: '🗡️', atkBonus: 0.10 },
-        { stars: 2, name: '太守', icon: '⚡', atkBonus: 0.22 },
-        { stars: 3, name: '大将军', icon: '⚔️', atkBonus: 0.35 },
-        { stars: 4, name: '丞相', icon: '🐉', atkBonus: 0.50 },
-        { stars: 5, name: '皇帝', icon: '👑', atkBonus: 0.75 }
+        { stars: 1, name: '校尉', icon: '🗡️', atkBonus: 0.08 },
+        { stars: 2, name: '太守', icon: '⚡', atkBonus: 0.16 },
+        { stars: 3, name: '大将军', icon: '⚔️', atkBonus: 0.25 },
+        { stars: 4, name: '丞相', icon: '🐉', atkBonus: 0.34 },
+        { stars: 5, name: '皇帝', icon: '👑', atkBonus: 0.45 }
     ];
 
     const WAVE_TACTICS_DB = [
-        { iconKey: 'btn_tactic',     name: '锋矢强攻 · 全军攻击 +25%', apply: () => { state.tacticAtk += 0.25; } },
-        { iconKey: 'btn_speed',      name: '神速行军 · 全军攻速 +25%', apply: () => { state.tacticSpd += 0.25; } },
+        { iconKey: 'btn_tactic',     name: '锋矢强攻 · 全军攻击 +15%', apply: () => { state.tacticAtk = Math.min(0.60, state.tacticAtk + 0.15); } },
+        { iconKey: 'btn_speed',      name: '神速行军 · 全军攻速 +15%', apply: () => { state.tacticSpd = Math.min(0.45, state.tacticSpd + 0.15); } },
         { iconKey: 'tactic_fire',    name: '火烧连营锦囊 +1', apply: () => { state.stratagems.fire += 1; updateStratagemCountsUI(); } },
         { iconKey: 'tactic_thunder', name: '呼风唤雨锦囊 +1', apply: () => { state.stratagems.thunder += 1; updateStratagemCountsUI(); } },
         { iconKey: 'tactic_freeze',  name: '冰封千里锦囊 +1', apply: () => { state.stratagems.frost += 1; updateStratagemCountsUI(); } }
@@ -1838,6 +1954,7 @@
         chapterIdx: 0,
         wave: 1,
         maxWaves: 5,
+        difficulty: 'normal',
         hp: 100,
         maxHp: 100,
         silver: 450,
@@ -1874,6 +1991,8 @@
     try {
         const savedLang = localStorage.getItem('sg_td_v210_lang');
         if (savedLang) state.lang = savedLang;
+        const savedDifficulty = localStorage.getItem('sg_td_v210_difficulty');
+        if (savedDifficulty && DIFFICULTIES[savedDifficulty]) state.difficulty = savedDifficulty;
     } catch (e) {}
 
     HERO_ROSTER_DB.forEach(h => {
@@ -1904,12 +2023,16 @@
         return r;
     }
 
+    function getDifficultySettings() {
+        return DIFFICULTIES[state.difficulty] || DIFFICULTIES.normal;
+    }
+
     function getHeroFinalAtk(heroId) {
         const h = HERO_ROSTER_DB.find(x => x.id === heroId);
         const rec = state.roster[heroId];
         if (!h || !rec) return 0;
-        const starMult = 1 + (rec.star - 1) * 0.45;
-        const troopMult = 1 + (state.troopLv - 1) * 0.15;
+        const starMult = 1 + (rec.star - 1) * 0.30;
+        const troopMult = 1 + Math.min(TROOP_MAX_LEVEL - 1, state.troopLv - 1) * 0.08;
         const bondAtk = getActiveBonds().reduce((acc, b) => acc + b.atkBonus, 0);
         const rankAtk = getCurrentRank().atkBonus;
         return Math.round(h.atk * starMult * troopMult * (1 + state.tacticAtk + bondAtk + rankAtk));
@@ -1919,7 +2042,7 @@
         const h = HERO_ROSTER_DB.find(x => x.id === heroId);
         const rec = state.roster[heroId];
         if (!h || !rec) return 0.5;
-        const starSpd = 1 + (rec.star - 1) * 0.15;
+        const starSpd = 1 + (rec.star - 1) * 0.08;
         const bondSpd = getActiveBonds().reduce((acc, b) => acc + b.spdBonus, 0);
         const liubeiBoost = state.tempSpdTimer > 0 ? 0.35 : 0;
         return h.spd * starSpd * (1 + state.tacticSpd + bondSpd + liubeiBoost);
@@ -2147,11 +2270,14 @@
         state.wave = waveNum;
         const chObj = CHAPTERS[state.chapterIdx];
         const isBossWave = (waveNum === state.maxWaves);
+        const difficulty = getDifficultySettings();
 
         spawner.active = true;
         spawner.spawned = 0;
-        spawner.total = isBossWave ? 5 : (5 + waveNum * 2);
-        spawner.interval = Math.max(1.1, 1.9 - state.chapterIdx * 0.12);
+        const baseCount = isBossWave ? 4 : 5 + waveNum * 2;
+        const scaledCount = Math.max(isBossWave ? 3 : 4, Math.round(baseCount * difficulty.enemyCount));
+        spawner.total = isBossWave ? scaledCount + 1 : scaledCount;
+        spawner.interval = Math.max(1.55, 1.9 - state.chapterIdx * 0.025) / difficulty.enemySpeed;
         spawner.timer = 0.4;
 
         if (isBossWave) {
@@ -2166,14 +2292,18 @@
     function spawnEnemyUnit(isBoss) {
         if (!waypointsPx.length) resizeBattleCanvas();
         const chObj = CHAPTERS[state.chapterIdx];
-        const chapScale = Math.pow(1.45, state.chapterIdx) * (1 + (state.wave - 1) * 0.22);
+        const difficulty = getDifficultySettings();
+        const chapterScale = 1 + state.chapterIdx * 0.075 + state.chapterIdx * state.chapterIdx * 0.001;
+        const waveScale = 1 + (state.wave - 1) * 0.10;
+        const enemyScale = chapterScale * waveScale;
 
         if (isBoss) {
-            const maxHp = Math.round(2400 * chapScale);
+            const maxHp = Math.round(2400 * enemyScale * difficulty.enemyHp);
             enemies.push({
                 isBoss: true, enemyKey: chObj.bossId, name: chObj.bossName,
                 x: waypointsPx[0].x, y: waypointsPx[0].y, wpIdx: 1,
-                hp: maxHp, maxHp: maxHp, speed: 18, reward: 75, dmg: 35, color: '#dc2626', // 银两减半：150 -> 75
+                hp: maxHp, maxHp: maxHp, speed: 18 * difficulty.enemySpeed, reward: Math.round(75 * difficulty.killReward),
+                dmg: Math.round(35 * difficulty.enemyDamage * (1 + state.chapterIdx * 0.012)), color: '#dc2626',
                 stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0
             });
             document.getElementById('boss-hud').classList.remove('hidden');
@@ -2190,12 +2320,14 @@
             { key: 'heavy',   color: '#991b1b', hpM: 2.1, spd: 22, rew: 6, dmg: 15 }
         ];
         const pick = typePool[spawner.spawned % typePool.length];
-        const maxHp = Math.round(130 * pick.hpM * chapScale);
+        const maxHp = Math.round(130 * pick.hpM * enemyScale * difficulty.enemyHp);
 
         enemies.push({
             isBoss: false, enemyKey: pick.key, name: pick.key,
             x: waypointsPx[0].x, y: waypointsPx[0].y, wpIdx: 1,
-            hp: maxHp, maxHp: maxHp, speed: pick.spd, reward: pick.rew, dmg: pick.dmg, color: pick.color,
+            hp: maxHp, maxHp: maxHp, speed: pick.spd * difficulty.enemySpeed,
+            reward: Math.round(pick.rew * difficulty.killReward),
+            dmg: Math.round(pick.dmg * difficulty.enemyDamage * (1 + state.chapterIdx * 0.012)), color: pick.color,
             stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0
         });
     }
@@ -2237,11 +2369,12 @@
             life: 0.78
         });
 
-        // 延长蓄怒周期：仅攻击者自身获得 +4.2 怒气（其余武将获得 +0.35 协同怒气），满怒需 100 点
-        for (let i = 0; i < 6; i++) {
-            if (state.slots[i] && isSlotUnlocked(i)) {
-                const gain = (i === attackerSlotIdx) ? 4.2 : 0.35;
-                state.rage[i] = Math.min(100, state.rage[i] + gain);
+        if (attackerSlotIdx >= 0) {
+            for (let i = 0; i < 6; i++) {
+                if (state.slots[i] && isSlotUnlocked(i)) {
+                    const gain = (i === attackerSlotIdx) ? 4.2 : 0.35;
+                    state.rage[i] = Math.min(100, state.rage[i] + gain);
+                }
             }
         }
 
@@ -2282,7 +2415,7 @@
         const info = tacticInfoMap[key] || { text: '', icon: 'btn_tactic' };
         showBanner(info.text, info.icon);
 
-        const basePower = 180 + state.chapterIdx * 140 + state.troopLv * 45;
+        const basePower = 110 + (state.troopLv - 1) * 18 + state.chapterIdx * 18;
 
         activeTacticEvents.push({
             key,
@@ -2588,7 +2721,7 @@
 
             if (e.burnTimer > 0) {
                 e.burnTimer -= dt;
-                if (Math.random() < dt * 2.5) hitEnemy(e, 14 + state.chapterIdx * 10, false, '#fb923c', '', -1);
+                if (Math.random() < dt * 2.5) hitEnemy(e, 10 + state.chapterIdx * 2 + state.troopLv * 0.5, false, '#fb923c', '', -1);
             }
             if (e.frozenTimer > 0) { e.frozenTimer -= dt; continue; }
             if (e.stunTimer > 0) { e.stunTimer -= dt; continue; }
@@ -2635,7 +2768,7 @@
             if (!heroId) continue;
 
             if (state.attackAnim[i] > 0) state.attackAnim[i] = Math.max(0, state.attackAnim[i] - dt);
-            // 减缓自然每秒回怒（仅 +0.8/s，配合普攻 +4.2，完整蓄满约需 25~32 秒战斗）
+            // 自然回怒与普攻协同蓄力；锦囊和奥义伤害不额外生成怒气。
             state.rage[i] = Math.min(100, state.rage[i] + 0.8 * dt);
 
             if (state.autoUlt && state.rage[i] >= 100 && enemies.length > 0 && activeCinemaEvents.length === 0) {
@@ -3160,7 +3293,7 @@
                     ? `<img src="${mapEntry.path}" class="w-full h-full object-cover opacity-90">`
                     : `<div class="w-full h-full flex items-center justify-center" style="background:${ch.bg}"><span class="text-base">🗺️</span></div>`;
                 return `
-                    <div onclick="window.GameApp.selectChapterInLobby(${idx})" class="h-12 rounded-xl border-2 ${active ? 'border-yellow-300 scale-105 shadow-lg' : 'border-white/20 opacity-75'} bg-stone-900 overflow-hidden relative cursor-pointer transition flex items-center justify-center">
+                    <div id="lobby-chapter-${idx}" onclick="window.GameApp.selectChapterInLobby(${idx})" class="h-12 w-[72px] shrink-0 rounded-xl border-2 ${active ? 'border-yellow-300 scale-105 shadow-lg' : 'border-white/20 opacity-75'} bg-stone-900 overflow-hidden relative cursor-pointer transition flex items-center justify-center">
                         ${bgHtml}
                         <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[8.5px] font-black text-center ${active ? 'text-yellow-300' : 'text-stone-200'} py-0.2 truncate px-0.5">
                             ${ch.shortName}
@@ -3168,6 +3301,12 @@
                     </div>
                 `;
             }).join('');
+            const activeCard = document.getElementById(`lobby-chapter-${state.chapterIdx}`);
+            if (activeCard) {
+                const stripRect = chapStrip.getBoundingClientRect();
+                const cardRect = activeCard.getBoundingClientRect();
+                chapStrip.scrollLeft += cardRect.left - stripRect.left - (stripRect.width - cardRect.width) / 2;
+            }
         }
 
         const anyStarReady = HERO_ROSTER_DB.some(x => state.roster[x.id].owned && state.roster[x.id].star < 5 && state.roster[x.id].shards >= state.roster[x.id].star * 10);
@@ -3447,8 +3586,9 @@
         const nextCh = CHAPTERS[nextIdx];
         const isFinalClear = (state.chapterIdx === CHAPTERS.length - 1);
 
-        const silverReward = curCh.rewardSilver;
-        const goldReward = curCh.rewardGold;
+        const rewardMultiplier = getDifficultySettings().clearReward;
+        const silverReward = Math.round(curCh.rewardSilver * rewardMultiplier);
+        const goldReward = Math.round(curCh.rewardGold * rewardMultiplier);
 
         state.rankStars += 1;
         state.silver += silverReward;
@@ -3521,7 +3661,7 @@
 
     function showStageStartOverlay() {
         const chObj = CHAPTERS[state.chapterIdx];
-        document.getElementById('stage-intro-title').innerText = `${chObj.fullName} (第${chObj.id}/5关)`;
+        document.getElementById('stage-intro-title').innerText = `${chObj.fullName} (第${chObj.id}/${CHAPTERS.length}关)`;
         document.getElementById('stage-intro-boss-name').innerText = `${chObj.bossTitle} · ${chObj.bossName}`;
         document.getElementById('stage-intro-boss-desc').innerText = chObj.bossDesc;
 
@@ -3530,7 +3670,20 @@
             ? `<img src="${bossUrl}" alt="${chObj.bossName}" class="w-full h-full object-contain drop-shadow-lg">`
             : `<span class="text-5xl">👹</span>`;
 
+        updateDifficultyButtons();
         openModal('modal-stage-intro');
+    }
+
+    function updateDifficultyButtons() {
+        Object.keys(DIFFICULTIES).forEach(key => {
+            const btn = document.getElementById(`difficulty-${key}`);
+            if (!btn) return;
+            const selected = state.difficulty === key;
+            btn.className = selected
+                ? 'rounded-xl border border-yellow-300 bg-amber-700/80 px-1.5 py-2 text-[10px] font-black text-yellow-100 shadow-lg transition'
+                : 'rounded-xl border border-white/15 bg-stone-900/80 px-1.5 py-2 text-[10px] font-black text-stone-300 transition';
+            btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        });
     }
 
     // 渲染单抽专属【🎉 恭喜获得名将/碎片】特写界面
@@ -3593,7 +3746,7 @@
     function updateHeaderUI() {
         const chObj = CHAPTERS[state.chapterIdx];
         const progEl = document.getElementById('top-stage-progress');
-        if (progEl) progEl.innerText = `${chObj.id}/5 · ${chObj.shortName}`;
+        if (progEl) progEl.innerText = `${chObj.id}/${CHAPTERS.length} · ${chObj.shortName}`;
 
         const wBadge = document.getElementById('ui-wave-badge');
         if (wBadge) wBadge.innerText = `第 ${state.wave}/${state.maxWaves} 波`;
@@ -3612,7 +3765,9 @@
         const trLv = document.getElementById('ui-troop-lv');
         if (trLv) trLv.innerText = state.troopLv;
         const trCost = document.getElementById('ui-troop-cost');
-        if (trCost) trCost.innerText = state.troopLv * 80;
+        if (trCost) trCost.innerText = state.troopLv >= TROOP_MAX_LEVEL ? 'MAX' : state.troopLv * 80;
+        const troopBtn = document.getElementById('btn-upgrade-troops');
+        if (troopBtn) troopBtn.disabled = state.troopLv >= TROOP_MAX_LEVEL;
 
         const r = getCurrentRank();
         const rIcon = document.getElementById('top-rank-icon');
@@ -3795,7 +3950,18 @@
         confirmStageStart() {
             sfx.click();
             closeModal('modal-stage-intro');
+            state.tacticAtk = 0;
+            state.tacticSpd = 0;
             startWave(1);
+        },
+
+        setDifficulty(key) {
+            if (!DIFFICULTIES[key] || state.difficulty === key) return;
+            state.difficulty = key;
+            try { localStorage.setItem('sg_td_v210_difficulty', key); } catch (e) {}
+            sfx.click();
+            updateDifficultyButtons();
+            showToast(`已切换为${DIFFICULTIES[key].name}难度`);
         },
 
         cycleLobbyHero(dir) {
@@ -3821,6 +3987,8 @@
             activeTacticEvents = [];
             state.wave = 1;
             state.hp = state.maxHp;
+            state.tacticAtk = 0;
+            state.tacticSpd = 0;
             spawner.active = false;
             refreshLobbyUI();
             updateHeaderUI();
@@ -4184,6 +4352,10 @@
         },
 
         upgradeTroops() {
+            if (state.troopLv >= TROOP_MAX_LEVEL) {
+                showToast(`兵力已达最高等级 Lv.${TROOP_MAX_LEVEL}`);
+                return;
+            }
             const cost = state.troopLv * 80;
             if (state.silver < cost) {
                 showToastHTML(`${renderCurrencyIcon('silver', 'w-4 h-4')}<span>银两不足 ${cost}！</span>`);
@@ -4330,9 +4502,10 @@
         openAssetDiagnosticModal() {
             sfx.click();
             const c = getAssetCounts();
+            const bossIds = [...new Set(CHAPTERS.map(ch => ch.bossId))];
             document.getElementById('diag-counts-grid').innerHTML = `
-                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">🖼️ / 🗺️</div><div class="font-black text-emerald-300 text-xs">${c.heroesOk}/20 · ${c.mapsOk}/5</div></div>
-                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">👹 / ⚔️ / UI</div><div class="font-black text-sky-300 text-xs">${c.bossesOk}/5 · ${c.enemiesOk}/5 · ${c.uiOk}/13</div></div>
+                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">🖼️ / 🗺️</div><div class="font-black text-emerald-300 text-xs">${c.heroesOk}/20 · ${c.mapsOk}/${c.mapsTotal}</div></div>
+                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">👹 / ⚔️ / UI</div><div class="font-black text-sky-300 text-xs">${c.bossesOk}/${c.bossesTotal} · ${c.enemiesOk}/5 · ${c.uiOk}/13</div></div>
                 <div class="bg-stone-950/90 border border-yellow-400/70 rounded-lg p-1.5"><div class="text-yellow-300/90">🎙️ MP3</div><div class="font-black text-yellow-300 text-xs">${c.voicesOk} / ${c.voicesTotal}</div></div>
             `;
             const voiceItems = Object.entries(voiceActor.mp3Cache).map(([k, rec]) => ({
@@ -4342,7 +4515,11 @@
             }));
             const visualItems = [
                 ...UI_IDS_13.map(id => ({ path: `ui/${id}.png`, ok: ASSETS.ui[id]?.loaded, extra: ASSETS.ui[id]?.loaded ? '✅' : '🎨 内置矢量' })),
-                ...[1, 2, 3, 4, 5].map(i => ({ path: `maps/map${i}.jpg`, ok: ASSETS.maps[i]?.loaded, extra: ASSETS.maps[i]?.loaded ? '✅' : '🎨 内置沙盘' })),
+                ...CHAPTERS.map(ch => ({ path: ch.mapPath.replace(/^assets\//, ''), ok: ASSETS.maps[ch.id]?.loaded, extra: ASSETS.maps[ch.id]?.loaded ? '✅' : '⚠️ 未载入' })),
+                ...bossIds.map(id => {
+                    const chapter = CHAPTERS.find(ch => ch.bossId === id);
+                    return { path: chapter.bossPath.replace(/^assets\//, ''), ok: ASSETS.bosses[id]?.loaded, extra: ASSETS.bosses[id]?.loaded ? '✅' : '⚠️ 未载入' };
+                }),
                 ...HERO_IDS_20.map(id => ({ path: `heroes/${id}.png`, ok: ASSETS.heroes[id]?.loaded, extra: ASSETS.heroes[id]?.loaded ? '✅' : '🎨 内置积木' }))
             ];
             document.getElementById('diag-files-list').innerHTML = [...visualItems, ...voiceItems].map(item => `
