@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>三国塔防：主公请留步 V19.6</title>
+    <title>三国塔防：主公请留步 V21.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap');
@@ -17,7 +17,7 @@
         body {
             margin: 0;
             padding: 0;
-            background-color: #060403;
+            background-color: #06080c;
             font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
             display: flex;
             justify-content: center;
@@ -33,12 +33,12 @@
             height: 100vh;
             max-width: 480px;
             max-height: 940px;
-            background: linear-gradient(180deg, #1b110b 0%, #26170e 50%, #140c07 100%);
+            background: #0d131a;
             position: relative;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 0 75px rgba(245, 158, 11, 0.45);
-            border: 1.5px solid #6b4222;
+            box-shadow: 0 0 75px rgba(245, 158, 11, 0.35);
+            border: 1.5px solid #5c3c20;
             overflow: hidden;
         }
 
@@ -49,25 +49,66 @@
             }
         }
 
-        /* 严格层级与穿透管理：绝不允许任何隐藏层阻挡按钮点击 */
-        header.hud-glass { position: relative; z-index: 300; }
+        /* 严格层级与穿透管理：零死锁交互架构 */
+        .global-hud-layer { position: absolute; top: 0; left: 0; right: 0; z-index: 320; pointer-events: none; }
+        .global-hud-layer button, .global-hud-layer .interactive-pill { pointer-events: auto; }
         #mainLobby { position: relative; z-index: 200; }
         #battleView { position: relative; z-index: 100; }
         .modal-backdrop { z-index: 500; }
         .modal-backdrop.hidden { display: none !important; pointer-events: none !important; }
         .non-blocking-hud { pointer-events: none !important; }
 
-        .wood-panel {
-            background: linear-gradient(180deg, rgba(48, 28, 16, 0.96) 0%, rgba(26, 15, 8, 0.98) 100%);
-            border: 1.5px solid #7d4f28;
-            box-shadow: inset 0 1px 0 rgba(255, 215, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.58);
-        }
-
-        .hud-glass {
-            background: linear-gradient(180deg, rgba(24, 14, 8, 0.94) 0%, rgba(16, 9, 5, 0.90) 100%);
+        /* 商业 SLG 轻量化半透明悬浮胶囊 */
+        .slg-pill {
+            background: rgba(18, 24, 34, 0.68);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            border-bottom: 1px solid rgba(245, 158, 11, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+        }
+
+        /* 1.5px 高对比黑色外描边白字（无框浮空图标专用） */
+        .stroke-label {
+            color: #ffffff;
+            text-shadow:
+                -1.3px -1.3px 0 #090d14,
+                 1.3px -1.3px 0 #090d14,
+                -1.3px  1.3px 0 #090d14,
+                 1.3px  1.3px 0 #090d14,
+                 0px    2px   3px rgba(0, 0, 0, 0.85);
+        }
+        .stroke-sub {
+            color: #fde68a;
+            text-shadow:
+                -1px -1px 0 #090d14,
+                 1px -1px 0 #090d14,
+                -1px  1px 0 #090d14,
+                 1px  1px 0 #090d14;
+        }
+
+        /* 古典胡桃木金边底部导航底座 */
+        .walnut-dock {
+            background: linear-gradient(180deg, #3b2414 0%, #24150b 55%, #160c06 100%);
+            border-top: 2px solid #d99b43;
+            box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(254, 240, 138, 0.3);
+        }
+
+        /* 底部破框溢出的圆形鎏金底座按钮 */
+        .dock-orb {
+            background: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 70%, #0f172a 100%);
+            border: 2px solid #e5b567;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+        }
+        .dock-orb-cta {
+            background: radial-gradient(circle at 35% 30%, #ef4444 0%, #991b1b 70%, #450a0a 100%);
+            border: 2.5px solid #fde047;
+            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.65), inset 0 1px 3px rgba(255, 255, 255, 0.35);
+        }
+
+        .wood-panel {
+            background: linear-gradient(180deg, rgba(44, 27, 16, 0.96) 0%, rgba(22, 13, 7, 0.98) 100%);
+            border: 1.5px solid #85562c;
+            box-shadow: inset 0 1px 0 rgba(255, 215, 0, 0.18), 0 6px 20px rgba(0, 0, 0, 0.65);
         }
 
         .gold-btn {
@@ -116,6 +157,20 @@
         .hero-transparent-frame { background-color: transparent !important; }
         .hero-transparent-frame img { background: transparent !important; }
 
+        /* 名将录固定标准卡牌尺寸排版：绝不压缩变形 */
+        .codex-fixed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 146px);
+            gap: 10px;
+            justify-content: center;
+            align-content: start;
+        }
+        .codex-fixed-card {
+            width: 146px;
+            height: 216px;
+            flex-shrink: 0;
+        }
+
         @keyframes showcaseFloat {
             0%, 100% { transform: translateY(0px) scale(1); }
             50% { transform: translateY(-7px) scale(1.03); }
@@ -129,10 +184,10 @@
         }
 
         @keyframes warDrumPulse {
-            0%, 100% { transform: scale(1); box-shadow: 0 4px 0 #7f1d1d, 0 0 18px rgba(245, 158, 11, 0.5); }
-            50% { transform: scale(1.02); box-shadow: 0 4px 0 #7f1d1d, 0 0 30px rgba(251, 191, 36, 0.85); }
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
-        .start-cta-pulse { animation: warDrumPulse 2s infinite ease-in-out; }
+        .cta-orb-pulse { animation: warDrumPulse 2s infinite ease-in-out; }
 
         @keyframes shake {
             0%, 100% { transform: translate(0, 0); }
@@ -152,6 +207,13 @@
             animation: ultReady 0.92s infinite ease-in-out;
             border-color: #fef08a !important;
         }
+
+        @keyframes congratsBurst {
+            0% { transform: scale(0.75); opacity: 0; }
+            70% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .congrats-pop { animation: congratsBurst 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
         input[type="range"].vol-slider {
             -webkit-appearance: none;
@@ -180,226 +242,291 @@
 <body>
 
 <div id="app-container">
-    <!-- ==================== 0. 极简全局顶部资源栏 ==================== -->
-    <header class="hud-glass px-2.5 py-1.5 shrink-0 flex items-center justify-between gap-1">
-        <div class="flex items-center space-x-1.5 min-w-0">
-            <button id="btn-back-lobby" onclick="window.GameApp.returnToMainLobby()" class="hidden w-7 h-7 rounded-lg bg-amber-900/95 border border-amber-400/85 text-xs flex items-center justify-center active:scale-90 shadow shrink-0 cursor-pointer" title="返回大厅">
-                🏠
-            </button>
+    <!-- ==================== 0. 商业轻量化悬浮全局顶部 HUD ==================== -->
+    <div class="global-hud-layer px-2.5 pt-2 flex items-start justify-between">
+        <!-- 左上：返回大厅按钮（战斗时显示）+ 关卡进度 & 总战力药丸 -->
+        <div class="flex flex-col space-y-1.5">
+            <div class="flex items-center space-x-1.5">
+                <button id="btn-back-lobby" onclick="window.GameApp.returnToMainLobby()" class="hidden slg-pill w-8 h-8 rounded-full text-xs flex items-center justify-center active:scale-90 cursor-pointer" title="返回主城">
+                    🏠
+                </button>
 
-            <button onclick="window.GameApp.openModal('modal-rank')" class="flex items-center space-x-1 bg-gradient-to-r from-red-950/90 to-amber-950/90 border border-amber-400/70 px-2 py-1 rounded-lg active:scale-95 shrink-0 cursor-pointer">
-                <span id="top-rank-icon" class="text-xs">🌾</span>
-                <span id="top-rank-stars" class="text-[11px] text-yellow-300 font-black">0★</span>
-            </button>
-        </div>
+                <!-- 进度药丸 (如 1/5 · 讨伐黄巾) -->
+                <button onclick="window.GameApp.openModal('modal-rank')" class="slg-pill px-2.5 py-1 rounded-full flex items-center space-x-1.5 active:scale-95 cursor-pointer">
+                    <span class="text-xs">🚩</span>
+                    <span id="top-stage-progress" class="text-[11px] font-black text-white tracking-wide">1/5 · 讨伐黄巾</span>
+                </button>
 
-        <div class="flex items-center space-x-1.5 shrink-0">
-            <!-- 银两 -->
-            <div class="bg-stone-950/90 border border-amber-600/50 px-2 py-0.5 rounded-lg flex items-center space-x-1">
-                <span id="icon-silver" class="w-4 h-4 inline-flex items-center justify-center"></span>
-                <span id="ui-silver" class="text-[11px] font-black text-amber-300">450</span>
+                <!-- 总战力药丸 -->
+                <div class="slg-pill px-2.5 py-1 rounded-full flex items-center space-x-1 interactive-pill">
+                    <span class="text-xs">⚔️</span>
+                    <span id="ui-total-power" class="text-[11px] font-black text-amber-300">400</span>
+                </div>
             </div>
 
-            <!-- 金元宝 + 广告补给 -->
-            <div class="bg-stone-950/95 border border-yellow-400/75 pl-2 pr-1 py-0.5 rounded-lg flex items-center space-x-1 shadow">
-                <span id="icon-gold" class="w-4 h-4 inline-flex items-center justify-center"></span>
-                <span id="ui-gold" class="text-[11px] font-black text-yellow-300">600</span>
-                <button onclick="window.GameApp.triggerAdReward('gold')" class="emerald-btn text-[9.5px] font-black px-1.5 py-0.5 rounded active:scale-90">
-                    🎬+100
+            <!-- 左上无框浮空快捷入口（大厅时显示：官爵 / 礼包码） -->
+            <div id="lobby-left-floats" class="flex flex-col items-start space-y-2 pt-1 pl-0.5">
+                <button onclick="window.GameApp.openModal('modal-rank')" class="flex flex-col items-center active:scale-90 cursor-pointer group">
+                    <div class="w-11 h-11 rounded-full slg-pill flex items-center justify-center text-xl border-amber-400/50">
+                        <span id="top-rank-icon">🌾</span>
+                    </div>
+                    <span class="stroke-label text-[10px] font-black leading-none mt-0.5">
+                        官爵·<b id="top-rank-stars" class="text-yellow-300">0★</b>
+                    </span>
+                </button>
+
+                <button onclick="window.GameApp.openSettingsModal()" class="flex flex-col items-center active:scale-90 cursor-pointer">
+                    <div id="left-float-chest" class="w-11 h-11 flex items-center justify-center"></div>
+                    <span class="stroke-label text-[10px] font-black leading-none mt-0.5">礼包码</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 右上：设置/语言快捷圆钮 + 竖排等宽半透明资源胶囊 -->
+        <div class="flex flex-col items-end space-y-1.5">
+            <div class="flex items-center space-x-1.5">
+                <button onclick="window.GameApp.openModal('modal-lang')" class="slg-pill px-2 h-7 rounded-full flex items-center justify-center text-[10px] font-black text-amber-200 active:scale-90 cursor-pointer">
+                    🌐<span id="top-lang-short" class="ml-0.5">ZH</span>
+                </button>
+                <button onclick="window.GameApp.openSettingsModal()" class="slg-pill w-7 h-7 rounded-full flex items-center justify-center text-xs text-yellow-300 active:scale-90 relative cursor-pointer">
+                    ⚙️
+                    <span class="w-2 h-2 bg-emerald-400 rounded-full absolute top-0 right-0 border border-black"></span>
                 </button>
             </div>
 
-            <!-- 7国语言切换 -->
-            <button onclick="window.GameApp.openModal('modal-lang')" class="px-1.5 h-7 rounded-lg bg-stone-900/90 border border-amber-500/60 flex items-center justify-center text-[10px] font-black text-amber-200 active:scale-90 cursor-pointer">
-                🌐<span id="top-lang-short" class="ml-0.5">ZH</span>
-            </button>
+            <!-- 竖排等宽药丸资源栏：金元宝 + 银两 -->
+            <div class="flex flex-col space-y-1.5 items-end">
+                <!-- 金元宝胶囊 -->
+                <div onclick="window.GameApp.triggerAdReward('gold')" class="interactive-pill slg-pill h-6 min-w-[104px] pl-1 pr-1.5 rounded-full flex items-center justify-between cursor-pointer active:scale-95 relative">
+                    <div class="flex items-center space-x-1">
+                        <span id="icon-gold" class="w-5 h-5 -ml-1.5 inline-flex items-center justify-center"></span>
+                        <span class="bg-emerald-500 text-white text-[9px] font-black w-3.5 h-3.5 rounded-full flex items-center justify-center shadow">+</span>
+                    </div>
+                    <span id="ui-gold" class="text-[11.5px] font-black text-white tabular-nums tracking-tight">600</span>
+                </div>
 
-            <!-- 设置 -->
-            <button onclick="window.GameApp.openSettingsModal()" class="w-7 h-7 rounded-lg bg-amber-900/90 border border-amber-400/70 flex items-center justify-center text-xs text-yellow-300 active:scale-90 relative cursor-pointer">
-                ⚙️
-                <span class="w-2 h-2 bg-emerald-400 rounded-full absolute -top-0.5 -right-0.5 border border-black"></span>
-            </button>
+                <!-- 银两胶囊 -->
+                <div class="interactive-pill slg-pill h-6 min-w-[104px] pl-1 pr-2 rounded-full flex items-center justify-between">
+                    <span id="icon-silver" class="w-5 h-5 -ml-1.5 inline-flex items-center justify-center"></span>
+                    <span id="ui-silver" class="text-[11.5px] font-black text-white tabular-nums tracking-tight">450</span>
+                </div>
+            </div>
         </div>
-    </header>
+    </div>
 
-    <!-- ==================== 1. 主城游戏大厅 (#mainLobby) ==================== -->
-    <main id="mainLobby" class="flex-1 flex flex-col justify-between p-2.5 overflow-y-auto no-scrollbar">
-        <canvas id="lobby-bg-canvas" class="non-blocking-hud absolute inset-0 w-full h-full opacity-45 z-0"></canvas>
+    <!-- ==================== 1. 通透主城游戏大厅 (#mainLobby) ==================== -->
+    <main id="mainLobby" class="flex-1 flex flex-col justify-between overflow-hidden relative">
+        <canvas id="lobby-bg-canvas" class="non-blocking-hud absolute inset-0 w-full h-full z-0"></canvas>
+        <div class="non-blocking-hud absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/75 z-0"></div>
 
-        <!-- 游戏标题 -->
-        <div class="relative z-10 text-center pt-0.5">
-            <h1 data-i18n="app_title" class="font-guochao text-xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-400 to-amber-600 drop-shadow tracking-wider">
+        <!-- 顶部主标题 -->
+        <div class="relative z-10 text-center pt-10 pointer-events-none">
+            <h1 data-i18n="app_title" class="font-guochao text-xl font-black text-yellow-300 stroke-label tracking-widest">
                 三国塔防：主公请留步
             </h1>
         </div>
 
-        <!-- 中央 3D 交互名将展示台（启动默认锁定刘备） -->
+        <!-- 中央通透 3D 交互展示台（点击中央武将直接播放 assets/voices/{id}_intro.mp3） -->
         <section id="lobby-stage-box"
                  onmousemove="window.GameApp.tiltLobbyToy(event)"
                  onmouseleave="window.GameApp.resetLobbyToy()"
                  ontouchmove="window.GameApp.tiltLobbyToyTouch(event)"
                  ontouchend="window.GameApp.resetLobbyToy()"
-                 class="relative z-10 my-1 rounded-3xl border-2 border-amber-500/75 bg-gradient-to-b from-stone-900/85 via-amber-950/70 to-stone-950/95 p-3 flex flex-col items-center justify-between shadow-2xl overflow-hidden flex-1 max-h-[370px]">
-            <div class="w-full flex items-center justify-between z-10">
-                <span id="lobby-hero-badge" class="bg-rarity-R border border-yellow-300 text-white text-[10px] font-black px-2 py-0.5 rounded-lg">R · 蜀</span>
-                <div class="flex items-center space-x-1.5">
-                    <button onclick="window.GameApp.speakHeroLobbyLine()" class="emerald-btn w-8 h-8 rounded-full flex items-center justify-center text-sm shadow active:scale-90" title="试听语音">
-                        🔊
-                    </button>
-                    <button onclick="window.GameApp.openHeroDetailModal()" class="gold-btn w-8 h-8 rounded-full flex items-center justify-center text-sm shadow active:scale-90" title="3D鉴赏">
-                        🔍
-                    </button>
-                </div>
-            </div>
-
-            <div class="w-full flex items-center justify-between my-auto z-10">
-                <button onclick="window.GameApp.cycleLobbyHero(-1)" class="w-9 h-9 rounded-full bg-black/65 border border-amber-500/70 text-yellow-300 font-black text-base flex items-center justify-center active:scale-90 shadow-lg cursor-pointer">
+                 class="relative z-10 flex-1 flex flex-col items-center justify-center px-3 my-auto">
+            <div class="w-full flex items-center justify-between">
+                <button onclick="window.GameApp.cycleLobbyHero(-1)" class="slg-pill w-9 h-9 rounded-full text-yellow-300 font-black text-sm flex items-center justify-center active:scale-90 cursor-pointer">
                     ◀
                 </button>
 
-                <div onclick="window.GameApp.speakHeroLobbyLine()" class="relative flex flex-col items-center justify-center cursor-pointer">
-                    <div class="pedestal-glow absolute bottom-1 w-52 h-12 rounded-full non-blocking-hud"></div>
-                    <div id="lobby-toy-model" class="w-52 h-52 sm:w-56 sm:h-56 flex items-center justify-center toy-showcase-float"></div>
+                <div onclick="window.GameApp.speakHeroLobbyLine()" class="relative flex flex-col items-center justify-center cursor-pointer" title="点击播放武将登场配音">
+                    <div class="pedestal-glow absolute bottom-2 w-56 h-12 rounded-full non-blocking-hud"></div>
+                    <div id="lobby-toy-model" class="w-56 h-56 sm:w-60 sm:h-60 flex items-center justify-center toy-showcase-float"></div>
                 </div>
 
-                <button onclick="window.GameApp.cycleLobbyHero(1)" class="w-9 h-9 rounded-full bg-black/65 border border-amber-500/70 text-yellow-300 font-black text-base flex items-center justify-center active:scale-90 shadow-lg cursor-pointer">
+                <button onclick="window.GameApp.cycleLobbyHero(1)" class="slg-pill w-9 h-9 rounded-full text-yellow-300 font-black text-sm flex items-center justify-center active:scale-90 cursor-pointer">
                     ▶
                 </button>
             </div>
 
-            <div onclick="window.GameApp.openHeroDetailModal()" class="z-10 bg-black/70 border border-amber-500/60 rounded-full px-4 py-1 flex items-center space-x-2 cursor-pointer active:scale-95">
-                <span id="lobby-hero-name" class="font-guochao text-base font-black text-white">刘备</span>
-                <span id="lobby-hero-stars" class="text-xs text-yellow-400 font-black">★☆☆☆☆</span>
-                <span class="text-[10.5px] text-emerald-300 font-black">⚔️<b id="lobby-hero-cp">374</b></span>
+            <!-- 底部轻量化名将铭牌胶囊 + 语音/鉴赏按钮 -->
+            <div class="flex items-center space-x-2 mt-1">
+                <button onclick="window.GameApp.speakHeroLobbyLine()" class="slg-pill w-8 h-8 rounded-full flex items-center justify-center text-sm text-emerald-300 active:scale-90 cursor-pointer" title="试听语音">
+                    🔊
+                </button>
+
+                <div onclick="window.GameApp.openHeroDetailModal()" class="slg-pill rounded-full px-4 py-1 flex items-center space-x-2 cursor-pointer active:scale-95">
+                    <span id="lobby-hero-badge" class="text-[10px] font-black px-1.5 py-0.2 rounded bg-sky-600 text-white">R·蜀</span>
+                    <span id="lobby-hero-name" class="font-guochao text-sm font-black text-white">刘备</span>
+                    <span id="lobby-hero-stars" class="text-xs text-yellow-400 font-black">★☆☆☆☆</span>
+                </div>
+
+                <button onclick="window.GameApp.openHeroDetailModal()" class="slg-pill w-8 h-8 rounded-full flex items-center justify-center text-sm text-yellow-300 active:scale-90 cursor-pointer" title="3D鉴赏">
+                    🔍
+                </button>
             </div>
         </section>
 
-        <!-- 5 大章节视觉切换条 + 开始征战按钮 -->
-        <section class="relative z-10 wood-panel rounded-2xl p-2 border-amber-500/80">
-            <div id="lobby-chapter-strip" class="grid grid-cols-5 gap-1.5 mb-2"></div>
+        <!-- 下部：章节切换卡片 + 3行SLG半透明战报滚动栏 + 古典胡桃木金边导航底座 -->
+        <div class="relative z-10 flex flex-col">
+            <div class="px-2.5 mb-2">
+                <div id="lobby-chapter-strip" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
 
-            <button onclick="window.GameApp.enterBattleFromLobby()" class="red-btn start-cta-pulse w-full py-3 rounded-2xl flex items-center justify-center space-x-2">
-                <span class="text-xl">⚔️</span>
-                <span data-i18n="btn_start_battle" class="font-guochao text-xl font-black tracking-widest text-white">开始征战</span>
-            </button>
-        </section>
+            <!-- 3行半透明系统/战报滚动播报栏 -->
+            <div class="mx-2.5 mb-2.5 slg-pill rounded-xl px-2.5 py-1.5 text-[10px] space-y-0.5 pointer-events-none">
+                <div class="flex items-center space-x-1.5 truncate">
+                    <span class="bg-sky-600 text-white text-[8.5px] font-black px-1 rounded shrink-0">系统</span>
+                    <span class="text-amber-200 truncate">点击中央 <b id="lobby-feed-hero" class="text-yellow-300">刘备</b> 可试听专属真人登场配音</span>
+                </div>
+                <div class="flex items-center space-x-1.5 truncate">
+                    <span class="bg-amber-600 text-white text-[8.5px] font-black px-1 rounded shrink-0">军情</span>
+                    <span id="lobby-feed-boss" class="text-stone-200 truncate">当前征战：【第一章 · 讨伐黄巾】首领 张角</span>
+                </div>
+                <div class="flex items-center space-x-1.5 truncate">
+                    <span class="bg-emerald-600 text-white text-[8.5px] font-black px-1 rounded shrink-0">提示</span>
+                    <span class="text-emerald-200 truncate">手动积攒怒气释放无双奥义，扭转战局</span>
+                </div>
+            </div>
 
-        <!-- 大厅底部三大图标导航 Dock（自定义2.5D图标 + 小字名称） -->
-        <nav class="relative z-10 grid grid-cols-3 gap-2 mt-2">
-            <button onclick="window.GameApp.openHeroLibraryModal()" class="wood-panel py-1.5 px-1.5 rounded-2xl flex flex-col items-center justify-center active:scale-95 border-yellow-400/80 cursor-pointer">
-                <div id="lobby-icon-codex" class="w-8 h-8 flex items-center justify-center"></div>
-                <span class="font-guochao text-[11px] font-black text-yellow-300 leading-tight mt-0.5" data-i18n="menu_library">名将录</span>
-                <span class="text-[8.5px] text-amber-200/80 font-bold leading-none"><b id="lobby-lib-count">2</b>/20</span>
-            </button>
+            <!-- 古典深胡桃木金边底座 + 向上破框溢出的圆形大图标 -->
+            <nav class="walnut-dock px-2 pt-1 pb-2.5 grid grid-cols-4 gap-1 items-end">
+                <!-- 1. 开始征战 -->
+                <button onclick="window.GameApp.enterBattleFromLobby()" class="flex flex-col items-center justify-end -mt-5 active:scale-95 cursor-pointer">
+                    <div class="dock-orb-cta cta-orb-pulse w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-xl">
+                        ⚔️
+                    </div>
+                    <span data-i18n="btn_start_battle" class="stroke-label font-guochao text-[11.5px] font-black mt-1 tracking-wide">开始征战</span>
+                </button>
 
-            <button onclick="window.GameApp.openRecruitModal()" class="wood-panel py-1.5 px-1.5 rounded-2xl flex flex-col items-center justify-center active:scale-95 border-amber-500/80 cursor-pointer">
-                <div id="lobby-icon-recruit" class="w-8 h-8 flex items-center justify-center"></div>
-                <span class="font-guochao text-[11px] font-black text-amber-200 leading-tight mt-0.5" data-i18n="menu_gacha">名将招募</span>
-                <span class="text-[8.5px] text-emerald-300 font-bold leading-none">SSR</span>
-            </button>
+                <!-- 2. 名将录 -->
+                <button onclick="window.GameApp.openHeroLibraryModal()" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
+                    <span class="absolute -top-0.5 right-2 bg-emerald-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-white/80 shadow">
+                        <b id="lobby-lib-count">2</b>/20
+                    </span>
+                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
+                        <div id="lobby-icon-codex" class="w-full h-full flex items-center justify-center"></div>
+                    </div>
+                    <span data-i18n="menu_library" class="stroke-label font-guochao text-[11px] font-black mt-1">名将录</span>
+                </button>
 
-            <button onclick="window.GameApp.openStarUpModal()" class="wood-panel py-1.5 px-1.5 rounded-2xl flex flex-col items-center justify-center active:scale-95 border-amber-500/80 relative cursor-pointer">
-                <span id="lobby-starup-dot" class="hidden absolute top-1 right-2 w-2.5 h-2.5 bg-red-500 rounded-full border border-white animate-ping"></span>
-                <div id="lobby-icon-starup" class="w-8 h-8 flex items-center justify-center"></div>
-                <span class="font-guochao text-[11px] font-black text-amber-200 leading-tight mt-0.5" data-i18n="menu_starup">名将升星</span>
-                <span class="text-[8.5px] text-yellow-300 font-bold leading-none">1★→5★</span>
-            </button>
-        </nav>
+                <!-- 3. 名将招募 -->
+                <button onclick="window.GameApp.openRecruitModal()" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
+                    <span class="absolute -top-0.5 right-2 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300 shadow">SSR</span>
+                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
+                        <div id="lobby-icon-recruit" class="w-full h-full flex items-center justify-center"></div>
+                    </div>
+                    <span data-i18n="menu_gacha" class="stroke-label font-guochao text-[11px] font-black mt-1">名将招募</span>
+                </button>
+
+                <!-- 4. 名将升星 -->
+                <button onclick="window.GameApp.openStarUpModal()" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
+                    <span id="lobby-starup-dot" class="hidden absolute -top-0.5 right-2 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-white animate-bounce">UP</span>
+                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
+                        <div id="lobby-icon-starup" class="w-full h-full flex items-center justify-center"></div>
+                    </div>
+                    <span data-i18n="menu_starup" class="stroke-label font-guochao text-[11px] font-black mt-1">名将升星</span>
+                </button>
+            </nav>
+        </div>
     </main>
 
     <!-- ==================== 2. 超大塔防战斗界面 (#battleView) ==================== -->
     <div id="battleView" class="hidden flex-1 flex-col overflow-hidden">
-        <!-- 超紧凑顶部战斗 HUD -->
-        <div class="bg-[#160d07] border-b border-amber-800/70 px-2 py-1 flex items-center justify-between text-[10px] shrink-0">
-            <div class="flex items-center space-x-1.5 min-w-0">
-                <span id="ui-chapter-badge" class="font-guochao font-black text-yellow-300 bg-amber-950/90 border border-amber-500/60 px-1.5 py-0.5 rounded truncate max-w-[92px]">第1章·讨伐黄巾</span>
-                <span id="ui-wave-badge" class="bg-red-950/90 border border-red-500/60 px-1.5 py-0.5 rounded font-black text-amber-200 shrink-0">1/5</span>
-                <!-- 城防红心进度条 -->
-                <div class="flex items-center space-x-1 bg-stone-950/90 border border-emerald-500/60 px-1.5 py-0.5 rounded shrink-0">
-                    <span>❤️</span>
-                    <div class="w-10 h-2 bg-stone-800 rounded-full overflow-hidden">
-                        <div id="ui-hp-bar" class="h-full bg-gradient-to-r from-red-500 to-emerald-400 transition-all duration-200" style="width: 100%"></div>
-                    </div>
-                    <span id="ui-hp-text" class="text-[9.5px] font-black text-white">100</span>
-                </div>
-            </div>
-
-            <div class="flex items-center space-x-1 shrink-0">
-                <button onclick="window.GameApp.openModal('modal-bonds')" class="bg-amber-900/90 border border-amber-400/70 px-1.5 py-0.5 rounded font-black text-amber-200 flex items-center space-x-0.5 active:scale-95 cursor-pointer">
-                    <span>🔗</span><span id="ui-bond-count">0</span>
-                </button>
-                <button id="btn-speed" onclick="window.GameApp.cycleGameSpeed()" class="bg-stone-900 border border-amber-500/70 px-1.5 py-0.5 rounded font-black text-amber-300 active:scale-95 cursor-pointer">
-                    ⚡1x
-                </button>
-                <button onclick="window.GameApp.triggerAdReward('speed3x')" class="emerald-btn px-1.5 py-0.5 rounded font-black active:scale-95">
-                    🎬3x
-                </button>
-                <button id="btn-pause" onclick="window.GameApp.togglePause()" class="bg-stone-800 border border-amber-500/60 px-1.5 py-0.5 rounded font-black text-amber-200 active:scale-95 cursor-pointer">
-                    ⏸
-                </button>
-            </div>
-        </div>
-
-        <!-- 中央 80% 沙盘战场画布 -->
-        <div class="relative w-full h-[80%] bg-[#22150c] overflow-hidden shrink-0 border-b border-amber-700/75">
+        <!-- 战场中央 82% 全屏沙盘画布 -->
+        <div class="relative w-full h-[82%] bg-[#1a2216] overflow-hidden shrink-0">
             <canvas id="battle-canvas" class="w-full h-full block"></canvas>
 
             <!-- 电影黑金宽银幕上下黑边 -->
             <div id="cinema-top-bar" class="non-blocking-hud hidden absolute top-0 inset-x-0 h-[22px] bg-black/95 border-b border-yellow-500/70 z-25"></div>
             <div id="cinema-bot-bar" class="non-blocking-hud hidden absolute bottom-0 inset-x-0 h-[22px] bg-black/95 border-t border-yellow-500/70 z-25"></div>
 
-            <!-- 左上角激活羁绊图标徽章 -->
-            <div id="hud-active-bonds" class="non-blocking-hud absolute top-2 left-2 flex flex-col space-y-1 z-10"></div>
+            <!-- 左上第二行：当前波次 + 城防心形条 + 羁绊 -->
+            <div class="absolute top-11 left-2.5 flex flex-wrap items-center gap-1 z-20 max-w-[66%]">
+                <span id="ui-wave-badge" class="slg-pill px-2 py-0.5 rounded-full text-[10px] font-black text-yellow-300">第 1/5 波</span>
 
-            <!-- 左侧浮动：4枚定制 2.5D 主题图标锦囊按钮 + 招术名 + 精简效果说明副标题 -->
-            <div class="absolute left-1.5 top-[45%] -translate-y-1/2 flex flex-col space-y-1.5 z-20">
-                <button onclick="window.GameApp.castOnMapStratagem('fire')" class="wood-panel w-[68px] py-1 px-1 rounded-2xl border-2 border-orange-400/90 flex flex-col items-center justify-center active:scale-90 relative shadow-xl cursor-pointer">
-                    <div id="tactic-icon-fire" class="w-7 h-7 flex items-center justify-center"></div>
-                    <span data-i18n="tactic_fire" class="text-[9px] font-black text-orange-200 leading-tight mt-0.5 truncate max-w-full">火烧连营</span>
-                    <span data-i18n="tactic_fire_sub" class="text-[7px] font-bold text-amber-300/90 leading-none mt-0.5 truncate max-w-full">全道火海灼烧</span>
-                    <span id="strat-cnt-fire" class="absolute -top-1 -right-1 bg-red-600 text-white text-[8.5px] font-black px-1 rounded-full border border-yellow-300">1</span>
-                </button>
+                <div class="slg-pill px-2 py-0.5 rounded-full flex items-center space-x-1">
+                    <span class="text-[10px]">❤️</span>
+                    <div class="w-10 h-1.5 bg-black/70 rounded-full overflow-hidden">
+                        <div id="ui-hp-bar" class="h-full bg-gradient-to-r from-red-500 to-emerald-400 transition-all duration-200" style="width: 100%"></div>
+                    </div>
+                    <span id="ui-hp-text" class="text-[9.5px] font-black text-white">100</span>
+                </div>
 
-                <button onclick="window.GameApp.castOnMapStratagem('thunder')" class="wood-panel w-[68px] py-1 px-1 rounded-2xl border-2 border-sky-400/90 flex flex-col items-center justify-center active:scale-90 relative shadow-xl cursor-pointer">
-                    <div id="tactic-icon-thunder" class="w-7 h-7 flex items-center justify-center"></div>
-                    <span data-i18n="tactic_thunder" class="text-[9px] font-black text-sky-200 leading-tight mt-0.5 truncate max-w-full">呼风唤雨</span>
-                    <span data-i18n="tactic_thunder_sub" class="text-[7px] font-bold text-sky-300/90 leading-none mt-0.5 truncate max-w-full">八道神雷群伤</span>
-                    <span id="strat-cnt-thunder" class="absolute -top-1 -right-1 bg-red-600 text-white text-[8.5px] font-black px-1 rounded-full border border-yellow-300">1</span>
-                </button>
-
-                <button onclick="window.GameApp.castOnMapStratagem('frost')" class="wood-panel w-[68px] py-1 px-1 rounded-2xl border-2 border-cyan-300/90 flex flex-col items-center justify-center active:scale-90 relative shadow-xl cursor-pointer">
-                    <div id="tactic-icon-frost" class="w-7 h-7 flex items-center justify-center"></div>
-                    <span data-i18n="tactic_freeze" class="text-[9px] font-black text-cyan-200 leading-tight mt-0.5 truncate max-w-full">冰封千里</span>
-                    <span data-i18n="tactic_freeze_sub" class="text-[7px] font-bold text-cyan-200/90 leading-none mt-0.5 truncate max-w-full">全屏冰冻4秒</span>
-                    <span id="strat-cnt-frost" class="absolute -top-1 -right-1 bg-red-600 text-white text-[8.5px] font-black px-1 rounded-full border border-yellow-300">1</span>
-                </button>
-
-                <button onclick="window.GameApp.castOnMapStratagem('morale')" class="wood-panel w-[68px] py-1 px-1 rounded-2xl border-2 border-yellow-400/90 flex flex-col items-center justify-center active:scale-90 relative shadow-xl cursor-pointer">
-                    <div id="tactic-icon-morale" class="w-7 h-7 flex items-center justify-center"></div>
-                    <span data-i18n="tactic_rage" class="text-[9px] font-black text-yellow-200 leading-tight mt-0.5 truncate max-w-full">金蝉脱壳</span>
-                    <span data-i18n="tactic_rage_sub" class="text-[7px] font-bold text-yellow-300/90 leading-none mt-0.5 truncate max-w-full">全军满怒回血</span>
-                    <span id="strat-cnt-morale" class="absolute -top-1 -right-1 bg-red-600 text-white text-[8.5px] font-black px-1 rounded-full border border-yellow-300">1</span>
+                <button onclick="window.GameApp.openModal('modal-bonds')" class="slg-pill px-2 py-0.5 rounded-full text-[10px] font-black text-amber-200 flex items-center space-x-0.5 active:scale-95 cursor-pointer">
+                    <span>🔗</span><span id="ui-bond-count">0</span>
                 </button>
             </div>
 
-            <!-- 右上角自动大招开关图标胶囊 -->
-            <div class="absolute top-2 right-2 z-10">
-                <button id="btn-auto-ult" onclick="window.GameApp.toggleAutoUlt()" class="wood-panel px-2 py-1 rounded-full text-[10px] font-black text-amber-200 border-amber-500/70 active:scale-95 cursor-pointer">
-                    🤖 ON
+            <!-- 激活羁绊浮标 -->
+            <div id="hud-active-bonds" class="non-blocking-hud absolute top-[72px] left-2.5 flex flex-col space-y-1 z-10"></div>
+
+            <!-- 左侧浮空无框：4枚定制 2.5D 主题图标锦囊 -->
+            <div class="absolute left-2 top-[50%] -translate-y-1/2 flex flex-col space-y-2.5 z-20">
+                <button onclick="window.GameApp.castOnMapStratagem('fire')" class="flex flex-col items-center active:scale-90 relative cursor-pointer">
+                    <div class="w-11 h-11 flex items-center justify-center drop-shadow-[0_3px_6px_rgba(0,0,0,0.85)]">
+                        <div id="tactic-icon-fire" class="w-10 h-10 flex items-center justify-center"></div>
+                    </div>
+                    <span data-i18n="tactic_fire" class="stroke-label text-[10px] font-black leading-none">火烧连营</span>
+                    <span data-i18n="tactic_fire_sub" class="stroke-sub text-[8px] font-bold leading-none mt-0.5">全道火海灼烧</span>
+                    <span id="strat-cnt-fire" class="absolute -top-0.5 right-0 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300 shadow">1</span>
+                </button>
+
+                <button onclick="window.GameApp.castOnMapStratagem('thunder')" class="flex flex-col items-center active:scale-90 relative cursor-pointer">
+                    <div class="w-11 h-11 flex items-center justify-center drop-shadow-[0_3px_6px_rgba(0,0,0,0.85)]">
+                        <div id="tactic-icon-thunder" class="w-10 h-10 flex items-center justify-center"></div>
+                    </div>
+                    <span data-i18n="tactic_thunder" class="stroke-label text-[10px] font-black leading-none">呼风唤雨</span>
+                    <span data-i18n="tactic_thunder_sub" class="stroke-sub text-[8px] font-bold leading-none mt-0.5">八道神雷群伤</span>
+                    <span id="strat-cnt-thunder" class="absolute -top-0.5 right-0 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300 shadow">1</span>
+                </button>
+
+                <button onclick="window.GameApp.castOnMapStratagem('frost')" class="flex flex-col items-center active:scale-90 relative cursor-pointer">
+                    <div class="w-11 h-11 flex items-center justify-center drop-shadow-[0_3px_6px_rgba(0,0,0,0.85)]">
+                        <div id="tactic-icon-frost" class="w-10 h-10 flex items-center justify-center"></div>
+                    </div>
+                    <span data-i18n="tactic_freeze" class="stroke-label text-[10px] font-black leading-none">冰封千里</span>
+                    <span data-i18n="tactic_freeze_sub" class="stroke-sub text-[8px] font-bold leading-none mt-0.5">全屏冰冻4秒</span>
+                    <span id="strat-cnt-frost" class="absolute -top-0.5 right-0 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300 shadow">1</span>
+                </button>
+
+                <button onclick="window.GameApp.castOnMapStratagem('morale')" class="flex flex-col items-center active:scale-90 relative cursor-pointer">
+                    <div class="w-11 h-11 flex items-center justify-center drop-shadow-[0_3px_6px_rgba(0,0,0,0.85)]">
+                        <div id="tactic-icon-morale" class="w-10 h-10 flex items-center justify-center"></div>
+                    </div>
+                    <span data-i18n="tactic_rage" class="stroke-label text-[10px] font-black leading-none">金蝉脱壳</span>
+                    <span data-i18n="tactic_rage_sub" class="stroke-sub text-[8px] font-bold leading-none mt-0.5">全军满怒回血</span>
+                    <span id="strat-cnt-morale" class="absolute -top-0.5 right-0 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300 shadow">1</span>
+                </button>
+            </div>
+
+            <!-- 右侧资源胶囊下方：战斗倍速（接入 btn_speed.png） / 自动大招（默认OFF） / 暂停 -->
+            <div class="absolute top-[98px] right-2.5 flex flex-col items-end space-y-1.5 z-20">
+                <button id="btn-speed" onclick="window.GameApp.cycleGameSpeed()" class="slg-pill pl-1.5 pr-2.5 py-0.5 rounded-full text-[10px] font-black text-amber-300 flex items-center space-x-1 active:scale-95 cursor-pointer">
+                    <span id="battle-icon-speed" class="w-5 h-5 inline-flex items-center justify-center"></span>
+                    <span id="btn-speed-label">1x</span>
+                </button>
+                <button onclick="window.GameApp.triggerAdReward('speed3x')" class="emerald-btn px-2 py-0.5 rounded-full text-[9.5px] font-black active:scale-95">
+                    🎬 3x
+                </button>
+                <button id="btn-auto-ult" onclick="window.GameApp.toggleAutoUlt()" class="slg-pill px-2 py-1 rounded-full text-[9.5px] font-black text-stone-300 active:scale-95 cursor-pointer">
+                    🤖 自动:关
+                </button>
+                <button id="btn-pause" onclick="window.GameApp.togglePause()" class="slg-pill w-8 h-8 rounded-full text-xs font-black text-white flex items-center justify-center active:scale-95 cursor-pointer">
+                    ⏸
                 </button>
             </div>
 
             <!-- 电影级无双大招 Cut-in 特写横幅 -->
-            <div id="ult-cutin-overlay" class="non-blocking-hud hidden absolute top-8 inset-x-0 z-30 overflow-hidden py-1">
-                <div class="mx-2 rounded-2xl border-2 border-yellow-300 bg-gradient-to-r from-black via-red-950 to-amber-900 px-3 py-1.5 shadow-[0_0_32px_rgba(251,191,36,0.95)] flex flex-col">
+            <div id="ult-cutin-overlay" class="non-blocking-hud hidden absolute top-16 inset-x-0 z-30 overflow-hidden py-1">
+                <div class="mx-2.5 rounded-2xl border-2 border-yellow-300 bg-gradient-to-r from-black/95 via-red-950/95 to-amber-900/95 px-3 py-1.5 shadow-[0_0_32px_rgba(251,191,36,0.95)] flex flex-col">
                     <div class="flex items-center space-x-3">
-                        <div id="ult-cutin-portrait" class="w-16 h-16 shrink-0 flex items-center justify-center drop-shadow-lg"></div>
+                        <div id="ult-cutin-portrait" class="w-14 h-14 shrink-0 flex items-center justify-center drop-shadow-lg"></div>
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between text-[9.5px] font-black text-yellow-300">
-                                <span>🔥 ULTIMATE</span>
+                            <div class="flex items-center justify-between text-[9px] font-black text-yellow-300">
+                                <span>🔥 无双奥义觉醒</span>
                                 <span id="ult-cutin-timer" class="text-emerald-300">0.0s</span>
                             </div>
-                            <div id="ult-cutin-title" class="font-guochao text-lg font-black text-white drop-shadow truncate">刘备 · 仁德天命</div>
+                            <div id="ult-cutin-title" class="font-guochao text-base font-black text-white drop-shadow truncate">刘备 · 仁德天命</div>
                             <div id="ult-cutin-voice" class="text-[10px] font-bold text-amber-200 italic truncate">“仁德天命，昭烈四方，龙气护体！”</div>
                         </div>
                     </div>
@@ -409,34 +536,30 @@
                 </div>
             </div>
 
-            <!-- 极简战报横幅 -->
-            <div id="banner-alert" class="non-blocking-hud absolute top-11 left-1/2 -translate-x-1/2 w-[88%] text-center opacity-0 transition-opacity duration-300 z-20">
-                <div class="bg-gradient-to-r from-transparent via-red-950/95 to-transparent border-y border-amber-400 px-3 py-1 shadow-lg">
-                    <span id="banner-text" class="font-guochao text-amber-300 text-xs font-black tracking-wider">WAVE 1</span>
+            <!-- 锦囊与战报提示横幅（直连 assets/ui/tactic_*.png & btn_tactic.png） -->
+            <div id="banner-alert" class="non-blocking-hud absolute top-20 left-1/2 -translate-x-1/2 w-[90%] text-center opacity-0 transition-opacity duration-300 z-20">
+                <div class="slg-pill rounded-full px-3.5 py-1 inline-flex items-center space-x-2 border-amber-400/80 shadow-xl">
+                    <span id="banner-icon" class="w-6 h-6 inline-flex items-center justify-center shrink-0"></span>
+                    <span id="banner-text" class="font-guochao text-amber-300 text-xs font-black tracking-wide">WAVE 1</span>
                 </div>
             </div>
 
             <!-- Boss 血条 HUD -->
-            <div id="boss-hud" class="hidden non-blocking-hud absolute top-22 left-1/2 -translate-x-1/2 w-[76%] bg-black/85 border border-red-500/90 rounded-lg px-2.5 py-1 z-10 shadow-lg">
+            <div id="boss-hud" class="hidden non-blocking-hud absolute top-28 left-1/2 -translate-x-1/2 w-[74%] slg-pill border-red-500/90 rounded-xl px-2.5 py-1 z-10">
                 <div class="flex justify-between items-center text-[10px] font-black mb-0.5">
                     <span id="boss-hud-name" class="text-red-400">👹 BOSS</span>
                     <span id="boss-hud-hp" class="text-amber-200">5000/5000</span>
                 </div>
-                <div class="w-full h-2 bg-stone-800 rounded-full overflow-hidden">
+                <div class="w-full h-2 bg-black/80 rounded-full overflow-hidden">
                     <div id="boss-hud-bar" class="h-full bg-gradient-to-r from-red-600 via-orange-500 to-yellow-400 transition-all duration-100" style="width: 100%"></div>
                 </div>
             </div>
 
-            <!-- 战场底部悬浮两侧：左战力徽章 + 右升级兵力按钮 -->
-            <div class="non-blocking-hud absolute bottom-1.5 left-2 right-2 flex items-end justify-between z-10">
-                <div class="pointer-events-auto bg-black/85 border border-amber-400/75 rounded-xl px-2.5 py-1 flex items-center space-x-1 shadow">
-                    <span class="text-xs">⚔️</span>
-                    <span id="ui-total-power" class="text-xs font-black text-yellow-300">0</span>
-                </div>
-
-                <button onclick="window.GameApp.upgradeTroops()" class="pointer-events-auto gold-btn rounded-xl px-2.5 py-1 flex items-center space-x-1.5 active:scale-95">
-                    <span class="text-xs font-black">⬆️ Lv.<span id="ui-troop-lv">1</span></span>
-                    <span class="text-[10px] font-black text-amber-100 flex items-center">
+            <!-- 战场右下角悬浮：升级兵力轻量化药丸按钮 -->
+            <div class="non-blocking-hud absolute bottom-2 right-2.5 z-20">
+                <button onclick="window.GameApp.upgradeTroops()" class="pointer-events-auto gold-btn rounded-full px-3 py-1 flex items-center space-x-1.5 active:scale-95 shadow-lg">
+                    <span class="text-[11px] font-black">⬆️ 兵力 Lv.<span id="ui-troop-lv">1</span></span>
+                    <span class="text-[10px] font-black text-amber-100 flex items-center bg-black/30 px-1.5 py-0.2 rounded-full">
                         <span id="btn-silver-mini" class="w-3.5 h-3.5 inline-flex items-center justify-center mr-0.5"></span>
                         <span id="ui-troop-cost">80</span>
                     </span>
@@ -448,42 +571,84 @@
                 <div class="wood-panel rounded-2xl px-6 py-4 border-2 border-yellow-400 text-center shadow-2xl space-y-2.5">
                     <div class="text-3xl">⏸️</div>
                     <button onclick="window.GameApp.togglePause()" class="emerald-btn w-full px-6 py-2 rounded-xl font-black text-xs" data-i18n="btn_resume">
-                        ▶ 继续
+                        ▶ 继续征战
                     </button>
                     <button onclick="window.GameApp.togglePause(); window.GameApp.returnToMainLobby();" class="wood-panel w-full px-6 py-2 rounded-xl font-black text-xs text-amber-200 cursor-pointer">
-                        🏠 大厅
+                        🏠 返回主城
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- 底部单排 6 帅位快捷条 + 自定义主题图标入口 -->
-        <section class="flex-1 flex flex-col justify-between bg-[#160d07] px-2 py-1 overflow-hidden">
+        <!-- 底部胡桃木金边底座：单排 6 帅位快捷条 + 三大自定义图标按钮 -->
+        <section class="walnut-dock flex-1 flex flex-col justify-between px-2 py-1.5 overflow-hidden z-20">
             <div id="bottom-party-strip" class="grid grid-cols-6 gap-1 flex-1 min-h-0"></div>
 
-            <div class="grid grid-cols-3 gap-1.5 mt-1 shrink-0">
-                <button onclick="window.GameApp.openHeroLibraryModal()" class="wood-panel py-1 px-1.5 rounded-xl flex flex-col items-center justify-center active:scale-95 border-yellow-400/85 cursor-pointer">
-                    <div id="battle-icon-codex" class="w-6 h-6 flex items-center justify-center"></div>
-                    <span class="text-[9.5px] font-black text-yellow-300 leading-tight mt-0.5">
+            <div class="grid grid-cols-3 gap-2 mt-1 shrink-0">
+                <button onclick="window.GameApp.openHeroLibraryModal()" class="slg-pill py-1 px-2 rounded-full flex items-center justify-center space-x-1.5 active:scale-95 border-amber-400/50 cursor-pointer">
+                    <div id="battle-icon-codex" class="w-5 h-5 flex items-center justify-center shrink-0"></div>
+                    <span class="text-[10.5px] font-black text-yellow-300 truncate">
                         <span data-i18n="menu_library">名将录</span> (<span id="lib-count-badge">2</span>/20)
                     </span>
                 </button>
 
-                <button onclick="window.GameApp.openRecruitModal()" class="gold-btn py-1 px-1.5 rounded-xl flex flex-col items-center justify-center active:scale-95">
-                    <div id="battle-icon-recruit" class="w-6 h-6 flex items-center justify-center"></div>
-                    <span data-i18n="menu_gacha" class="text-[9.5px] font-black leading-tight mt-0.5">名将招募</span>
+                <button onclick="window.GameApp.openRecruitModal()" class="gold-btn py-1 px-2 rounded-full flex items-center justify-center space-x-1.5 active:scale-95">
+                    <div id="battle-icon-recruit" class="w-5 h-5 flex items-center justify-center shrink-0"></div>
+                    <span data-i18n="menu_gacha" class="text-[10.5px] font-black truncate">名将招募</span>
                 </button>
 
-                <button onclick="window.GameApp.openStarUpModal()" class="wood-panel py-1 px-1.5 rounded-xl flex flex-col items-center justify-center active:scale-95 border-amber-400/80 relative cursor-pointer">
+                <button onclick="window.GameApp.openStarUpModal()" class="slg-pill py-1 px-2 rounded-full flex items-center justify-center space-x-1.5 active:scale-95 border-amber-400/50 relative cursor-pointer">
                     <span id="badge-starup-ready" class="hidden absolute -top-1.5 -right-1 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.2 rounded-full border border-yellow-300 animate-bounce">UP</span>
-                    <div id="battle-icon-starup" class="w-6 h-6 flex items-center justify-center"></div>
-                    <span data-i18n="menu_starup" class="text-[9.5px] font-black text-amber-200 leading-tight mt-0.5">名将升星</span>
+                    <div id="battle-icon-starup" class="w-5 h-5 flex items-center justify-center shrink-0"></div>
+                    <span data-i18n="menu_starup" class="text-[10.5px] font-black text-amber-200 truncate">名将升星</span>
                 </button>
             </div>
         </section>
     </div>
 
     <!-- ==================== 3. 各类弹窗层 (统一使用 .modal-backdrop) ==================== -->
+
+    <!-- 弹窗：单抽招募专属【🎉 恭喜获得名将/碎片】特写界面 (#modal-single-pull) -->
+    <div id="modal-single-pull" class="modal-backdrop hidden absolute inset-0 bg-black/92 flex items-center justify-center p-4">
+        <div class="congrats-pop wood-panel w-full max-w-sm rounded-3xl p-4 border-2 border-yellow-300 shadow-[0_0_40px_rgba(251,191,36,0.6)] text-center relative overflow-hidden">
+            <div class="inline-block bg-gradient-to-r from-red-700 via-amber-600 to-red-700 border border-yellow-300 px-4 py-0.5 rounded-full text-xs font-black text-white tracking-widest mb-1.5 shadow">
+                🎉 恭喜主公 · 招募成功！
+            </div>
+
+            <!-- 2.5D 立体手办舞台 -->
+            <div id="sp-stage-box" class="relative rounded-2xl border-2 border-amber-400/75 bg-gradient-to-b from-stone-900 via-amber-950/65 to-stone-950 p-3 mb-2.5 flex flex-col items-center justify-center overflow-hidden">
+                <div class="pedestal-glow absolute bottom-2 w-48 h-12 rounded-full non-blocking-hud"></div>
+                <div id="sp-hero-portrait" class="w-40 h-40 flex items-center justify-center toy-showcase-float z-10"></div>
+
+                <div class="z-10 mt-1 flex items-center space-x-2">
+                    <span id="sp-rarity-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-rarity-SSR text-white border border-yellow-300">SSR · 蜀</span>
+                    <h3 id="sp-hero-name" class="font-guochao text-xl font-black text-white">关羽</h3>
+                    <span id="sp-hero-stars" class="text-sm font-black text-yellow-400">★☆☆☆☆</span>
+                </div>
+
+                <div id="sp-acquire-status" class="z-10 mt-1 text-[11px] font-black text-emerald-300 bg-black/65 px-3 py-0.5 rounded-full border border-emerald-500/50">
+                    ✨ 新名将加入麾下！
+                </div>
+            </div>
+
+            <!-- 武将四维与绝技介绍 -->
+            <div class="bg-stone-950/90 border border-amber-600/60 rounded-2xl p-2.5 mb-3 text-left space-y-1.5">
+                <div class="grid grid-cols-4 gap-1 text-center text-[10px] bg-black/50 rounded-xl py-1.5 border border-white/10">
+                    <div><span class="text-stone-400">攻击</span><div id="sp-stat-atk" class="font-black text-emerald-300 text-xs">64</div></div>
+                    <div><span class="text-stone-400">攻速</span><div id="sp-stat-spd" class="font-black text-sky-300 text-xs">0.56</div></div>
+                    <div><span class="text-stone-400">射程</span><div id="sp-stat-rng" class="font-black text-amber-300 text-xs">150</div></div>
+                    <div><span class="text-stone-400">神兵</span><div id="sp-stat-weapon" class="font-black text-yellow-300 text-[10px] truncate">偃月刀</div></div>
+                </div>
+                <div>
+                    <div class="text-xs font-black text-yellow-300">🔥 无双奥义：<span id="sp-ult-name">水淹七军</span></div>
+                    <p id="sp-ult-desc" class="text-[10.5px] text-amber-100/85 mt-0.5 leading-snug">对全屏敌军造成高额范围伤害</p>
+                </div>
+            </div>
+
+            <!-- 底部交互按钮：若碎片足够升星则显示【⭐ 立即升星】+【收下并返回】 -->
+            <div id="sp-action-buttons" class="grid grid-cols-1 gap-2"></div>
+        </div>
+    </div>
 
     <!-- 弹窗：关卡开战前首领预告面板 (#modal-stage-intro) -->
     <div id="modal-stage-intro" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-4">
@@ -511,7 +676,7 @@
                 </div>
             </div>
 
-            <button onclick="window.GameApp.confirmStageStart()" class="red-btn start-cta-pulse w-full py-3 rounded-2xl font-guochao text-base font-black tracking-wider flex items-center justify-center space-x-2">
+            <button onclick="window.GameApp.confirmStageStart()" class="red-btn w-full py-3 rounded-2xl font-guochao text-base font-black tracking-wider flex items-center justify-center space-x-2">
                 <span>⚔️</span>
                 <span>立即迎战</span>
             </button>
@@ -578,27 +743,27 @@
         </div>
     </div>
 
-    <!-- 弹窗：名将录大图鉴 -->
+    <!-- 弹窗：名将录大图鉴（固定标准卡牌宽高 146px × 216px 滚动网格，绝不挤压变形） -->
     <div id="modal-hero-library" class="modal-backdrop hidden absolute inset-0 bg-black/92 flex items-center justify-center p-3">
         <div class="wood-panel w-full max-w-md rounded-2xl p-3.5 border-2 border-yellow-400 shadow-2xl flex flex-col h-[90%]">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2 shrink-0">
                 <div class="flex items-center space-x-2">
-                    <span class="text-lg">📜</span>
+                    <span id="codex-modal-icon" class="w-5 h-5 inline-flex items-center justify-center"></span>
                     <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="lib_title">名将录</h3>
                     <span class="text-xs font-black text-emerald-300" id="lib-unlocked-ratio">2/20</span>
                 </div>
                 <button onclick="window.GameApp.closeModal('modal-hero-library')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
 
-            <div class="flex space-x-1 mb-2 shrink-0">
-                <button onclick="window.GameApp.setLibraryFilter('ALL')" id="lib-flt-ALL" class="flex-1 py-1 rounded-lg text-[10.5px] font-black bg-amber-600 text-white cursor-pointer">ALL</button>
+            <div class="flex space-x-1 mb-2.5 shrink-0">
+                <button onclick="window.GameApp.setLibraryFilter('ALL')" id="lib-flt-ALL" class="flex-1 py-1 rounded-lg text-[10.5px] font-black bg-amber-600 text-white cursor-pointer">全部</button>
                 <button onclick="window.GameApp.setLibraryFilter('蜀')" id="lib-flt-蜀" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer">蜀</button>
                 <button onclick="window.GameApp.setLibraryFilter('吴')" id="lib-flt-吴" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer">吴</button>
                 <button onclick="window.GameApp.setLibraryFilter('魏')" id="lib-flt-魏" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer">魏</button>
                 <button onclick="window.GameApp.setLibraryFilter('群')" id="lib-flt-群" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer">群</button>
             </div>
 
-            <div id="hero-library-grid" class="grid grid-cols-2 gap-2.5 overflow-y-auto no-scrollbar flex-1 pr-0.5"></div>
+            <div id="hero-library-grid" class="codex-fixed-grid overflow-y-auto no-scrollbar flex-1 py-1"></div>
         </div>
     </div>
 
@@ -635,7 +800,7 @@
                     <p id="det-hero-quote" class="font-guochao text-[11px] text-amber-200 italic truncate flex-1">“汉室复兴，唯仁与义！”</p>
                     <div class="flex space-x-1 shrink-0">
                         <button onclick="window.GameApp.speakDetailVoice('intro')" class="emerald-btn px-2.5 py-1 rounded-lg text-[10px] font-black">
-                            🔊 试听语音
+                            🔊 登场
                         </button>
                         <button onclick="window.GameApp.speakDetailVoice('ult')" class="gold-btn px-2.5 py-1 rounded-lg text-[10px] font-black">
                             🔥 大招
@@ -829,7 +994,10 @@
     <div id="modal-starup" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-3.5">
         <div class="wood-panel w-full max-w-sm rounded-2xl p-3.5 border-2 border-amber-400 shadow-2xl flex flex-col max-h-[86%]">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2 shrink-0">
-                <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="menu_starup">名将升星</h3>
+                <div class="flex items-center space-x-1.5">
+                    <span id="starup-modal-icon" class="w-5 h-5 inline-flex items-center justify-center"></span>
+                    <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="menu_starup">名将升星</h3>
+                </div>
                 <button onclick="window.GameApp.closeModal('modal-starup')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
             <div id="starup-heroes-grid" class="grid grid-cols-2 gap-2 overflow-y-auto no-scrollbar flex-1"></div>
@@ -851,7 +1019,7 @@
     <div id="modal-stratagem" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-4">
         <div class="wood-panel w-full max-w-sm rounded-2xl p-4 border-2 border-sky-400 shadow-2xl">
             <div class="text-center mb-3">
-                <div class="text-2xl">📜</div>
+                <div id="stratagem-modal-bag" class="w-10 h-10 mx-auto mb-1 flex items-center justify-center"></div>
                 <h3 class="font-guochao text-lg font-black text-sky-300">军师锦囊 · 择一增益</h3>
             </div>
             <div id="stratagem-options" class="space-y-2"></div>
@@ -889,7 +1057,7 @@
 
     <!-- 全局浮动 Toast 提示 -->
     <div id="toast-box" class="non-blocking-hud absolute top-14 left-1/2 -translate-x-1/2 w-[88%] text-center opacity-0 transition-opacity duration-300 z-[999]">
-        <div class="inline-flex items-center space-x-1.5 bg-stone-950/95 border border-yellow-400 px-4 py-1.5 rounded-full shadow-xl">
+        <div class="inline-flex items-center space-x-1.5 slg-pill border-yellow-400 px-4 py-1.5 rounded-full shadow-xl">
             <span id="toast-text" class="text-xs font-black text-yellow-300 flex items-center space-x-1">提示</span>
         </div>
     </div>
@@ -901,20 +1069,22 @@
 
     /**
      * ============================================================================
-     * 1. 内建高精矢量 2.5D 潮玩图标库 (零外部依赖，瞬间显示，加载到本地 PNG 后无缝热替换)
+     * 1. 内建高精矢量 2.5D 潮玩图标库 + 本地 PNG 自动去白底热替换 (全套 13 枚 UI 图标)
      * ============================================================================
      */
     const FALLBACK_UI_SVGS = {
         gold: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="40" rx="25" ry="13" fill="#b45309" stroke="#fef08a" stroke-width="2.5"/><path d="M10 34 Q32 48 54 34 L48 24 Q32 34 16 24 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><ellipse cx="32" cy="24" rx="14" ry="8" fill="#fde047" stroke="#b45309" stroke-width="2"/></svg>`,
         silver: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="32" cy="40" rx="25" ry="13" fill="#475569" stroke="#f8fafc" stroke-width="2.5"/><path d="M10 34 Q32 48 54 34 L48 24 Q32 34 16 24 Z" fill="#94a3b8" stroke="#f8fafc" stroke-width="2"/><ellipse cx="32" cy="24" rx="14" ry="8" fill="#e2e8f0" stroke="#475569" stroke-width="2"/></svg>`,
         chest: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="10" y="22" width="44" height="30" rx="5" fill="#b91c1c" stroke="#fbbf24" stroke-width="3"/><path d="M10 24 Q32 10 54 24" fill="#dc2626" stroke="#fbbf24" stroke-width="3"/><rect x="26" y="28" width="12" height="12" rx="2.5" fill="#fde047" stroke="#78350f" stroke-width="2"/></svg>`,
-        tactic_fire: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="gf19" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><path d="M32 6 C42 18, 52 26, 48 42 C45 52, 36 58, 28 58 C18 58, 12 48, 16 36 C19 27, 26 24, 26 16 C30 20, 32 12, 32 6 Z" fill="url(#gf19)" stroke="#fde047" stroke-width="2.5"/><circle cx="31" cy="42" r="7" fill="#fef08a"/></svg>`,
+        tactic_fire: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="gf21" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#b91c1c"/></linearGradient></defs><path d="M32 6 C42 18, 52 26, 48 42 C45 52, 36 58, 28 58 C18 58, 12 48, 16 36 C19 27, 26 24, 26 16 C30 20, 32 12, 32 6 Z" fill="url(#gf21)" stroke="#fde047" stroke-width="2.5"/><circle cx="31" cy="42" r="7" fill="#fef08a"/></svg>`,
         tactic_thunder: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M16 32 A11 11 0 0 1 26 16 A14 14 0 0 1 50 24 A10 10 0 0 1 48 40 H18 A10 10 0 0 1 16 32 Z" fill="#312e81" stroke="#93c5fd" stroke-width="2.2"/><polygon points="36,22 22,41 32,41 26,58 44,37 34,37" fill="#fef08a" stroke="#f59e0b" stroke-width="1.8"/></svg>`,
         tactic_freeze: `<svg viewBox="0 0 64 64" class="w-full h-full"><g stroke="#bae6fd" stroke-width="4" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="56"/><line x1="11" y1="20" x2="53" y2="44"/><line x1="53" y1="20" x2="11" y2="44"/></g><polygon points="32,20 42,32 32,44 22,32" fill="#38bdf8" stroke="#ffffff" stroke-width="2.2"/></svg>`,
         tactic_rage: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="32,5 40,22 59,22 44,35 50,55 32,43 14,55 20,35 5,22 24,22" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/><circle cx="32" cy="31" r="8" fill="#fef08a"/></svg>`,
         btn_codex: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="14" y="10" width="36" height="44" rx="5" fill="#991b1b" stroke="#fbbf24" stroke-width="3"/><rect x="22" y="16" width="20" height="32" rx="2" fill="#fef3c7"/><line x1="26" y1="24" x2="38" y2="24" stroke="#b45309" stroke-width="2.8"/><line x1="26" y1="32" x2="38" y2="32" stroke="#b45309" stroke-width="2.8"/><line x1="26" y1="40" x2="34" y2="40" stroke="#b45309" stroke-width="2.8"/></svg>`,
         btn_recruit: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="24" fill="#065f46" stroke="#fde047" stroke-width="3"/><polygon points="32,11 38,25 53,25 41,35 45,50 32,41 19,50 23,35 11,25 26,25" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/></svg>`,
-        btn_starup: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="32,6 40,22 58,25 45,38 48,56 32,47 16,56 19,38 6,25 24,22" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/><path d="M25 36 L32 26 L39 36" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>`
+        btn_starup: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="32,6 40,22 58,25 45,38 48,56 32,47 16,56 19,38 6,25 24,22" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/><path d="M25 36 L32 26 L39 36" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+        btn_speed: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="14,16 34,32 14,48" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/><polygon points="32,16 52,32 32,48" fill="#fde047" stroke="#b45309" stroke-width="2.5"/></svg>`,
+        btn_tactic: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M20 18 L44 18 L50 48 Q32 56 14 48 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="3"/><rect x="24" y="10" width="16" height="10" rx="2" fill="#fde047" stroke="#78350f" stroke-width="2"/><circle cx="32" cy="34" r="7" fill="#10b981" stroke="#fef08a" stroke-width="2"/></svg>`
     };
 
     const HERO_IDS_20 = [
@@ -925,14 +1095,14 @@
     ];
     const BOSS_IDS_5 = ['boss_zhangjiao', 'boss_dongzhuo', 'boss_lvbu', 'boss_caocao', 'boss_simayi'];
     const ENEMY_IDS_5 = ['militia', 'cavalry', 'shield', 'archer', 'heavy'];
-    const UI_IDS_11 = [
+    const UI_IDS_13 = [
         'castle', 'gold', 'silver', 'chest',
         'tactic_fire', 'tactic_thunder', 'tactic_freeze', 'tactic_rage',
-        'btn_codex', 'btn_recruit', 'btn_starup'
+        'btn_codex', 'btn_recruit', 'btn_starup', 'btn_speed', 'btn_tactic'
     ];
 
     let autoCutoutEnabled = true;
-    try { autoCutoutEnabled = localStorage.getItem('sg_td_v196_cutout') !== '0'; } catch (e) {}
+    try { autoCutoutEnabled = localStorage.getItem('sg_td_v210_cutout') !== '0'; } catch (e) {}
 
     const ASSETS = {
         heroes: {},
@@ -1057,9 +1227,7 @@
                 if (onDone) onDone(key);
             };
             img.src = path;
-        } catch (e) {
-            console.warn('Asset load skipped:', path, e);
-        }
+        } catch (e) {}
     }
 
     let uiSyncTimer = null;
@@ -1081,7 +1249,7 @@
         for (let i = 1; i <= 5; i++) loadSpriteWithCutout(ASSETS.maps, i, `assets/maps/map${i}.jpg`, false, onAssetUpdated);
         BOSS_IDS_5.forEach(bid => loadSpriteWithCutout(ASSETS.bosses, bid, `assets/bosses/${bid}.png`, true, onAssetUpdated));
         ENEMY_IDS_5.forEach(eid => loadSpriteWithCutout(ASSETS.enemies, eid, `assets/enemies/${eid}.png`, true, onAssetUpdated));
-        UI_IDS_11.forEach(uid => loadSpriteWithCutout(ASSETS.ui, uid, `assets/ui/${uid}.png`, true, onAssetUpdated));
+        UI_IDS_13.forEach(uid => loadSpriteWithCutout(ASSETS.ui, uid, `assets/ui/${uid}.png`, true, onAssetUpdated));
         voiceActor.preloadAllMp3Voices();
     }
 
@@ -1117,6 +1285,7 @@
         setHtml('icon-silver', renderCustomUiIconHTML('silver'));
         setHtml('btn-silver-mini', renderCustomUiIconHTML('silver'));
         setHtml('slot6-gold-icon', renderCustomUiIconHTML('gold'));
+        setHtml('left-float-chest', renderCustomUiIconHTML('chest'));
         setHtml('promo-chest-icon', renderCustomUiIconHTML('chest'));
         setHtml('recruit-title-chest', renderCustomUiIconHTML('chest'));
         setHtml('recruit-gold-1', renderCustomUiIconHTML('gold'));
@@ -1129,10 +1298,14 @@
 
         setHtml('lobby-icon-codex', renderCustomUiIconHTML('btn_codex'));
         setHtml('battle-icon-codex', renderCustomUiIconHTML('btn_codex'));
+        setHtml('codex-modal-icon', renderCustomUiIconHTML('btn_codex'));
         setHtml('lobby-icon-recruit', renderCustomUiIconHTML('btn_recruit'));
         setHtml('battle-icon-recruit', renderCustomUiIconHTML('btn_recruit'));
         setHtml('lobby-icon-starup', renderCustomUiIconHTML('btn_starup'));
         setHtml('battle-icon-starup', renderCustomUiIconHTML('btn_starup'));
+        setHtml('starup-modal-icon', renderCustomUiIconHTML('btn_starup'));
+        setHtml('battle-icon-speed', renderCustomUiIconHTML('btn_speed'));
+        setHtml('stratagem-modal-bag', renderCustomUiIconHTML('btn_tactic'));
     }
 
     function getAssetCounts() {
@@ -1143,7 +1316,7 @@
             mapsOk: [1, 2, 3, 4, 5].filter(i => ASSETS.maps[i]?.loaded).length,
             bossesOk: BOSS_IDS_5.filter(id => ASSETS.bosses[id]?.loaded).length,
             enemiesOk: ENEMY_IDS_5.filter(id => ASSETS.enemies[id]?.loaded).length,
-            uiOk: UI_IDS_11.filter(id => ASSETS.ui[id]?.loaded).length,
+            uiOk: UI_IDS_13.filter(id => ASSETS.ui[id]?.loaded).length,
             voicesOk,
             voicesTotal: voiceKeys.length
         };
@@ -1152,12 +1325,12 @@
     function refreshAssetBadges() {
         const c = getAssetCounts();
         const summary = document.getElementById('settings-asset-summary');
-        if (summary) summary.innerText = `🖼️${c.heroesOk}/20 · UI ${c.uiOk}/11 · 🎙️${c.voicesOk}`;
+        if (summary) summary.innerText = `🖼️${c.heroesOk}/20 · UI ${c.uiOk}/13 · 🎙️${c.voicesOk}`;
     }
 
     /**
      * ============================================================================
-     * 2. 真人MP3语音引擎（1.90s AI 水印自动截断 + 性别锁定 TTS 兜底）
+     * 2. 真人MP3语音引擎（仅部署上场 intro、大招 ult 与 4 大锦囊播放 + 1.90s AI 水印截断）
      * ============================================================================
      */
     class RealMp3VoiceEngine {
@@ -1166,9 +1339,9 @@
             this.trimAiWatermark = true;
             this.watermarkTrimSeconds = 1.90;
             try {
-                this.enabled = localStorage.getItem('sg_td_v196_voice') !== '0';
-                this.trimAiWatermark = localStorage.getItem('sg_td_v196_trim_wm') !== '0';
-                this.watermarkTrimSeconds = parseFloat(localStorage.getItem('sg_td_v196_trim_sec') || '1.90');
+                this.enabled = localStorage.getItem('sg_td_v210_voice') !== '0';
+                this.trimAiWatermark = localStorage.getItem('sg_td_v210_trim_wm') !== '0';
+                this.watermarkTrimSeconds = parseFloat(localStorage.getItem('sg_td_v210_trim_sec') || '1.90');
             } catch (e) {}
             this.volume = 1.0;
             this.mp3Cache = {};
@@ -1202,7 +1375,7 @@
             try {
                 const url = `assets/voices/${key}.mp3`;
                 const audio = new Audio();
-                audio.preload = 'metadata';
+                audio.preload = 'auto';
                 const rec = { audio, loaded: false, duration: fallbackDuration, url };
                 this.mp3Cache[key] = rec;
 
@@ -1215,7 +1388,7 @@
                     const statusEl = document.getElementById('voice-engine-status');
                     if (statusEl) {
                         const cnt = Object.values(this.mp3Cache).filter(x => x.loaded).length;
-                        statusEl.innerText = `MP3: ${cnt}`;
+                        statusEl.innerText = `MP3 已加载: ${cnt}`;
                     }
                     if (key === 'liubei_intro' && this.pendingInitialIntro && state.screen === 'lobby') {
                         this.tryPlayInitialLiuBeiIntro();
@@ -1225,9 +1398,9 @@
                 audio.addEventListener('loadedmetadata', onReady, { once: true });
                 audio.addEventListener('canplaythrough', onReady, { once: true });
                 audio.addEventListener('error', () => {
-                    if (altUrl) {
-                        audio.src = altUrl;
+                    if (altUrl && audio.src.indexOf(altUrl) === -1) {
                         rec.url = altUrl;
+                        audio.src = altUrl;
                     } else {
                         rec.loaded = false;
                     }
@@ -1316,7 +1489,7 @@
             this.trimTimer = setInterval(checkCut, 25);
         }
 
-        playKeyWithFallback(key, fallbackText, voiceProfile, fallbackDuration = 4.2) {
+        playKeyWithFallback(key, fallbackText, voiceProfile, fallbackDuration = 4.2, directUrlOverride = null) {
             const rec = this.mp3Cache[key];
             const effectiveDuration = this.getEffectiveDuration(key, fallbackDuration);
 
@@ -1324,11 +1497,25 @@
 
             this.stopCurrent();
 
-            if (rec && rec.loaded) {
+            const targetUrl = (rec && rec.loaded) ? rec.url : directUrlOverride;
+            if (targetUrl) {
                 try {
-                    const player = new Audio(rec.url);
+                    const player = new Audio(targetUrl);
                     player.volume = Math.min(1.0, Math.max(0.0, this.volume));
-                    this.setupAutoWatermarkCut(player, rec.duration);
+                    player.addEventListener('loadedmetadata', () => {
+                        if (player.duration && isFinite(player.duration) && player.duration > 0.3) {
+                            if (rec) {
+                                rec.loaded = true;
+                                rec.duration = player.duration;
+                            }
+                            this.setupAutoWatermarkCut(player, player.duration);
+                        }
+                    }, { once: true });
+
+                    if (rec && rec.loaded) {
+                        this.setupAutoWatermarkCut(player, rec.duration);
+                    }
+
                     player.play().catch(() => {
                         this.speakStrictGenderTTS(fallbackText, voiceProfile);
                     });
@@ -1370,18 +1557,21 @@
             } catch (e) {}
         }
 
+        // 仅支持 'intro'（上场/大厅展示台点击）与 'ult'（大招爆发）
         speakHeroLine(heroId, mode = 'intro') {
             const h = HERO_ROSTER_DB.find(x => x.id === heroId);
             if (!h) return 4.0;
             const suffix = (mode === 'ult') ? 'ult' : 'intro';
             const key = `${heroId}_${suffix}`;
+            const directPath = `assets/voices/${key}.mp3`;
             const text = (suffix === 'ult') ? (h.ultLine || h.quote) : h.quote;
             const fallbackDur = Math.max(3.2, Math.min(5.5, text.length * 0.22));
-            return this.playKeyWithFallback(key, text, h.voiceProfile, fallbackDur);
+            return this.playKeyWithFallback(key, text, h.voiceProfile, fallbackDur, directPath);
         }
 
         speakStratagem(tacticKey) {
             const mapKey = { fire: 'tactic_fire', thunder: 'tactic_thunder', frost: 'tactic_freeze', morale: 'tactic_rage' }[tacticKey];
+            const directPath = `assets/voices/${mapKey}.mp3`;
             const lines = {
                 fire: '计出火攻，火烧连营！',
                 thunder: '呼风唤雨，五雷轰顶！',
@@ -1391,7 +1581,7 @@
             const prof = tacticKey === 'frost'
                 ? { gender: 'female', pitch: 1.20, rate: 1.02 }
                 : { gender: 'male', pitch: 0.85, rate: 1.02 };
-            return this.playKeyWithFallback(mapKey, lines[tacticKey], prof, 3.8);
+            return this.playKeyWithFallback(mapKey, lines[tacticKey], prof, 3.8, directPath);
         }
 
         speakBossEntrance(bossName) {
@@ -1399,7 +1589,8 @@
                 'boss_spawn',
                 `尔等蝼蚁，竟敢闯入本王领地，受死吧！`,
                 { gender: 'male', pitch: 0.72, rate: 0.95 },
-                4.0
+                4.0,
+                'assets/voices/boss_spawn.mp3'
             );
         }
     }
@@ -1429,7 +1620,7 @@
             tactic_thunder: '呼风唤雨', tactic_thunder_sub: '八道神雷群伤',
             tactic_freeze: '冰封千里', tactic_freeze_sub: '全屏冰冻4秒',
             tactic_rage: '金蝉脱壳', tactic_rage_sub: '全军满怒回血',
-            btn_resume: '▶ 继续', lib_title: '名将录'
+            btn_resume: '▶ 继续征战', lib_title: '名将录'
         },
         'zh-TW': {
             app_title: '三國塔防：主公請留步', btn_start_battle: '開始征戰',
@@ -1438,7 +1629,7 @@
             tactic_thunder: '呼風喚雨', tactic_thunder_sub: '八道神雷群傷',
             tactic_freeze: '冰封千里', tactic_freeze_sub: '全屏冰凍4秒',
             tactic_rage: '金蟬脫殼', tactic_rage_sub: '全軍滿怒回血',
-            btn_resume: '▶ 繼續', lib_title: '名將錄'
+            btn_resume: '▶ 繼續征戰', lib_title: '名將錄'
         },
         'en': {
             app_title: 'Three Kingdoms TD', btn_start_battle: 'START BATTLE',
@@ -1493,7 +1684,7 @@
 
     /**
      * ============================================================================
-     * 4. 多层 WebAudio 史诗交响音效引擎 (全 try-catch 保护)
+     * 4. 多层 WebAudio 史诗交响音效引擎
      * ============================================================================
      */
     class EpicAudioEngine {
@@ -1681,7 +1872,7 @@
 
     /**
      * ============================================================================
-     * 5. 5大章节、20位名将与羁绊数据库
+     * 5. 5大章节（通关金元宝已减半：40/50/60/75/100）、20位名将与羁绊数据库
      * ============================================================================
      */
     const CHAPTERS = [
@@ -1690,59 +1881,59 @@
             bg: '#3f5f24', road: '#d4b475',
             bossId: 'boss_zhangjiao', bossTitle: '天公将军', bossName: '张角',
             bossDesc: '太平道首领，擅长释放大范围妖雷冲击，建议留好【呼风唤雨】或【冰封千里】打断其推进！',
-            rewardSilver: 300, rewardGold: 80
+            rewardSilver: 150, rewardGold: 40
         },
         {
             id: 2, shortName: '虎牢关前', fullName: '第二章 · 虎牢关前',
             bg: '#8a6b2e', road: '#8c857b',
             bossId: 'boss_dongzhuo', bossTitle: '暴虐魔王', bossName: '董卓',
             bossDesc: '董卓率西凉铁骑压境，高血量重甲护体，建议名将升星并搭配【火烧连营】持续灼烧破甲！',
-            rewardSilver: 420, rewardGold: 110
+            rewardSilver: 210, rewardGold: 50
         },
         {
             id: 3, shortName: '火烧赤壁', fullName: '第三章 · 火烧赤壁',
             bg: '#163842', road: '#784826',
             bossId: 'boss_lvbu', bossTitle: '无双战神', bossName: '吕布',
             bossDesc: '持方天画戟横扫千军，移速与攻防俱佳，务必在主城禁卫帅位部署高爆发武将并激活历史羁绊！',
-            rewardSilver: 560, rewardGold: 150
+            rewardSilver: 280, rewardGold: 60
         },
         {
             id: 4, shortName: '官渡之战', fullName: '第四章 · 官渡之战',
             bg: '#9a4f22', road: '#696256',
             bossId: 'boss_caocao', bossTitle: '乱世霸主', bossName: '曹操',
             bossDesc: '佩倚天剑统率大魏虎豹骑南下，护卫众多，建议使用【火烧连营】与周瑜、诸葛亮大招清场！',
-            rewardSilver: 720, rewardGold: 200
+            rewardSilver: 360, rewardGold: 75
         },
         {
             id: 5, shortName: '五丈原终战', fullName: '第五章 · 五丈原终战',
             bg: '#1d323a', road: '#55657d',
             bossId: 'boss_simayi', bossTitle: '暗影冢虎', bossName: '司马懿',
             bossDesc: '深谋远虑的终极首领，拥有极高法抗与巨额耐久，全力升级兵力并释放【金蝉脱壳】连发奥义！',
-            rewardSilver: 1000, rewardGold: 300
+            rewardSilver: 500, rewardGold: 100
         }
     ];
 
     const HERO_ROSTER_DB = [
-        { id: 'liubei',        name: '刘备',   faction: '蜀', rarity: 'R',   weapon: '双股剑',   atk: 26, spd: 0.70, rng: 150, color: '#22c55e', voiceProfile: { gender: 'male', pitch: 0.94, rate: 1.00 }, quote: '汉室复兴，唯仁与义！主公请下令！', ultLine: '仁德天命，昭烈四方，龙气护体！', basicStyle: 'sword_twin',      ultName: '仁德天命斩', ultElement: 'holy',    ultType: 'heal',      ultDesc: '❤️ +28 · ⚡ +35%' },
-        { id: 'guanyu',        name: '关羽',   faction: '蜀', rarity: 'SSR', weapon: '偃月刀',   atk: 64, spd: 0.56, rng: 150, color: '#16a34a', voiceProfile: { gender: 'male', pitch: 0.78, rate: 0.96 }, quote: '关某在此，尔等插标卖首之徒！', ultLine: '青龙偃月，水淹七军，斩！', basicStyle: 'slash_heavy',     ultName: '水淹七军',   ultElement: 'water',   ultType: 'aoe',       ultDesc: '🌊 AOE 440% 暴击' },
-        { id: 'zhangfei',      name: '张飞',   faction: '蜀', rarity: 'SR',  weapon: '丈八矛',   atk: 45, spd: 0.54, rng: 138, color: '#ef4444', voiceProfile: { gender: 'male', pitch: 0.70, rate: 1.05 }, quote: '燕人张翼德在此，谁敢与我决一死战！', ultLine: '喝啊——！当阳桥头，万军退散！', basicStyle: 'spear_thrust',    ultName: '当阳怒吼',   ultElement: 'blade',   ultType: 'freeze',    ultDesc: '💫 眩晕 3.0s · AOE' },
-        { id: 'zhaoyun',       name: '赵云',   faction: '蜀', rarity: 'SSR', weapon: '亮银枪',   atk: 60, spd: 0.74, rng: 150, color: '#38bdf8', voiceProfile: { gender: 'male', pitch: 0.96, rate: 1.06 }, quote: '常山赵子龙，枪出如龙，七进七出！', ultLine: '银龙穿云，破阵无双，杀！', basicStyle: 'spear_rapid',     ultName: '七进七出',   ultElement: 'blade',   ultType: 'aoe',       ultDesc: '🐉 7连穿刺 410%' },
-        { id: 'zhugeliang',    name: '诸葛亮', faction: '蜀', rarity: 'SSR', weapon: '八卦扇',   atk: 58, spd: 0.60, rng: 185, color: '#60a5fa', voiceProfile: { gender: 'male', pitch: 0.92, rate: 0.96 }, quote: '卧龙已出茅庐，一切尽在掌握之中。', ultLine: '七星借东风，天雷破敌阵，起！', basicStyle: 'magic_wind',      ultName: '七星借东风', ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 落雷 · ❄️ 4.0s' },
-        { id: 'huangzhong',    name: '黄忠',   faction: '蜀', rarity: 'SR',  weapon: '落日弓',   atk: 50, spd: 0.56, rng: 210, color: '#f59e0b', voiceProfile: { gender: 'male', pitch: 0.76, rate: 0.94 }, quote: '老夫宝刀未老，百步穿杨，例无虚发！', ultLine: '落日神箭，百步穿杨，一击毙命！', basicStyle: 'bow_heavy',       ultName: '百步穿杨',   ultElement: 'fire',    ultType: 'snipe',     ultDesc: '🎯 狙杀 580% 必暴' },
-        { id: 'machao',        name: '马超',   faction: '蜀', rarity: 'SR',  weapon: '湛金枪',   atk: 48, spd: 0.66, rng: 142, color: '#0ea5e9', voiceProfile: { gender: 'male', pitch: 0.95, rate: 1.08 }, quote: '西凉锦马超，铁骑踏碎敌营！', ultLine: '虎头湛金枪！西凉铁骑，随我冲锋！', basicStyle: 'spear_lightning', ultName: '西凉铁骑',   ultElement: 'thunder', ultType: 'freeze',    ultDesc: '🐎 铁骑冲击 · 眩晕' },
-        { id: 'caocao',        name: '曹操',   faction: '魏', rarity: 'SSR', weapon: '倚天剑',   atk: 60, spd: 0.64, rng: 165, color: '#3b82f6', voiceProfile: { gender: 'male', pitch: 0.82, rate: 0.98 }, quote: '宁教我负天下人，休教天下人负我！', ultLine: '倚天剑出，号令群雄，魏武挥鞭！', basicStyle: 'sword_imperial',  ultName: '魏武挥鞭',   ultElement: 'crimson', ultType: 'firestorm', ultDesc: '⚔️ 天剑阵 400%' },
-        { id: 'xiahoudun',     name: '夏侯惇', faction: '魏', rarity: 'SR',  weapon: '麒麟刀',   atk: 47, spd: 0.56, rng: 140, color: '#6366f1', voiceProfile: { gender: 'male', pitch: 0.78, rate: 1.02 }, quote: '拔矢啖睛，何惧一死！', ultLine: '麒麟重斩，刚烈破阵！', basicStyle: 'slash_heavy',     ultName: '刚烈血斩',   ultElement: 'blade',   ultType: 'aoe',       ultDesc: '🗡️ 刀罡 330% AOE' },
-        { id: 'simayi',        name: '司马懿', faction: '魏', rarity: 'SSR', weapon: '星辰扇',   atk: 59, spd: 0.62, rng: 180, color: '#a855f7', voiceProfile: { gender: 'male', pitch: 0.80, rate: 0.94 }, quote: '隐忍数十载，只为今日！', ultLine: '天命所归，星落五丈原，暗影狼顾！', basicStyle: 'dark_orb',        ultName: '星落五丈原', ultElement: 'thunder', ultType: 'lightning', ultDesc: '🔮 暗影雷暴 390%' },
-        { id: 'sunshangxiang', name: '孙尚香', faction: '吴', rarity: 'R',   weapon: '连珠弓',   atk: 30, spd: 0.82, rng: 165, color: '#f43f5e', voiceProfile: { gender: 'female', pitch: 1.28, rate: 1.08 }, quote: '弓腰姬在此，谁敢小瞧本小姐！', ultLine: '枭姬乱舞，百步穿杨，看箭！', basicStyle: 'bow_rapid',       ultName: '枭姬乱舞',   ultElement: 'fire',    ultType: 'aoe',       ultDesc: '🏹 火箭雨 300%' },
-        { id: 'zhouyu',        name: '周瑜',   faction: '吴', rarity: 'SSR', weapon: '业火扇',   atk: 62, spd: 0.62, rng: 180, color: '#f97316', voiceProfile: { gender: 'male', pitch: 0.90, rate: 1.00 }, quote: '羽扇纶巾，谈笑间，樯橹灰飞烟灭！', ultLine: '业火焚江，火烧赤壁，燃尽八荒！', basicStyle: 'fire_orb',        ultName: '火烧赤壁',   ultElement: 'fire',    ultType: 'firestorm', ultDesc: '🔥 火海 430% 灼烧' },
-        { id: 'daqiao',        name: '大乔',   faction: '吴', rarity: 'R',   weapon: '清心扇',   atk: 24, spd: 0.64, rng: 150, color: '#06b6d4', voiceProfile: { gender: 'female', pitch: 1.24, rate: 0.98 }, quote: '江东有佳人，愿为将军抚琴助阵。', ultLine: '碧波流转，国色天香，清风护佑！', basicStyle: 'water_wave',      ultName: '国色清心',   ultElement: 'water',   ultType: 'heal',      ultDesc: '❤️ +30 · 怒气加速' },
-        { id: 'xiaoqiao',      name: '小乔',   faction: '吴', rarity: 'R',   weapon: '并蒂扇',   atk: 25, spd: 0.66, rng: 150, color: '#f472b6', voiceProfile: { gender: 'female', pitch: 1.34, rate: 1.10 }, quote: '嘻嘻，小乔来也！愿与郎君共守江东~', ultLine: '天香花雨，落！大家快放大招呀！', basicStyle: 'petal_wind',      ultName: '天香鼓舞',   ultElement: 'charm',   ultType: 'heal',      ultDesc: '🔥 全军怒气 +45%' },
-        { id: 'sunce',         name: '孙策',   faction: '吴', rarity: 'SR',  weapon: '烈焰枪',   atk: 50, spd: 0.70, rng: 145, color: '#dc2626', voiceProfile: { gender: 'male', pitch: 0.92, rate: 1.08 }, quote: '江东小霸王在此，谁敢一战！', ultLine: '霸王破阵，烈焰焚城！给我破！', basicStyle: 'fire_hit',        ultName: '霸王横扫',   ultElement: 'fire',    ultType: 'firestorm', ultDesc: '🔥 赤炎冲击 350%' },
-        { id: 'lvbu',          name: '吕布',   faction: '群', rarity: 'SSR', weapon: '方天戟',   atk: 72, spd: 0.64, rng: 148, color: '#ef4444', voiceProfile: { gender: 'male', pitch: 0.80, rate: 1.02 }, quote: '人中吕布，马中赤兔！谁能挡我！', ultLine: '方天画戟，鬼神无双乱舞！', basicStyle: 'halberd_cleave',  ultName: '鬼神无双',   ultElement: 'crimson', ultType: 'aoe',       ultDesc: '💥 十字斩 500% 真伤' },
-        { id: 'diaochan',      name: '貂蝉',   faction: '群', rarity: 'SR',  weapon: '流光扇',   atk: 35, spd: 0.64, rng: 155, color: '#ec4899', voiceProfile: { gender: 'female', pitch: 1.22, rate: 0.98 }, quote: '闭月羞花，舞倾天下，只为英雄舞。', ultLine: '月华倾泻，倾国倾城，离间之术！', basicStyle: 'charm_wave',      ultName: '闭月羞花',   ultElement: 'charm',   ultType: 'freeze',    ultDesc: '💘 魅惑 3.8s · ❤️ +20' },
-        { id: 'dongzhuo',      name: '董卓',   faction: '群', rarity: 'SR',  weapon: '斩马刀',   atk: 49, spd: 0.52, rng: 135, color: '#991b1b', voiceProfile: { gender: 'male', pitch: 0.68, rate: 0.94 }, quote: '顺我者昌，逆我者亡！', ultLine: '酒池肉林，魔焰焚天！金银财宝通通留下！', basicStyle: 'smash_heavy',     ultName: '酒池肉林',   ultElement: 'crimson', ultType: 'freeze',    ultDesc: '💫 震晕 · 🪙 +60' },
-        { id: 'huatuo',        name: '华佗',   faction: '群', rarity: 'R',   weapon: '仙葫芦',   atk: 24, spd: 0.62, rng: 155, color: '#10b981', voiceProfile: { gender: 'male', pitch: 0.88, rate: 0.95 }, quote: '悬壶济世，医者仁心！', ultLine: '青囊济世，妙手回春，起死回生！', basicStyle: 'heal_orb',        ultName: '青囊济世',   ultElement: 'holy',    ultType: 'heal',      ultDesc: '💚 城防 +38' },
-        { id: 'zhangjiao',     name: '张角',   faction: '群', rarity: 'SR',  weapon: '雷公杖',   atk: 48, spd: 0.60, rng: 175, color: '#eab308', voiceProfile: { gender: 'male', pitch: 0.74, rate: 1.02 }, quote: '苍天已死，黄天当立！', ultLine: '苍天已死，黄天当立！太平妖雷，降临！', basicStyle: 'lightning_bolt',  ultName: '太平雷暴',   ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 九霄神雷 · ❄️ 3.8s' }
+        { id: 'liubei',        name: '刘备',   faction: '蜀', rarity: 'R',   weapon: '双股剑',   atk: 26, spd: 0.70, rng: 150, color: '#22c55e', voiceProfile: { gender: 'male', pitch: 0.94, rate: 1.00 }, quote: '汉室复兴，唯仁与义！主公请下令！', ultLine: '仁德天命，昭烈四方，龙气护体！', basicStyle: 'sword_twin',      ultName: '仁德天命斩', ultElement: 'holy',    ultType: 'heal',      ultDesc: '❤️ 恢复主城 28 耐久 · 全军攻速 +35%' },
+        { id: 'guanyu',        name: '关羽',   faction: '蜀', rarity: 'SSR', weapon: '偃月刀',   atk: 64, spd: 0.56, rng: 150, color: '#16a34a', voiceProfile: { gender: 'male', pitch: 0.78, rate: 0.96 }, quote: '关某在此，尔等插标卖首之徒！', ultLine: '青龙偃月，水淹七军，斩！', basicStyle: 'slash_heavy',     ultName: '水淹七军',   ultElement: 'water',   ultType: 'aoe',       ultDesc: '🌊 唤起三波青龙水柱，造成 440% 范围暴击' },
+        { id: 'zhangfei',      name: '张飞',   faction: '蜀', rarity: 'SR',  weapon: '丈八矛',   atk: 45, spd: 0.54, rng: 138, color: '#ef4444', voiceProfile: { gender: 'male', pitch: 0.70, rate: 1.05 }, quote: '燕人张翼德在此，谁敢与我决一死战！', ultLine: '喝啊——！当阳桥头，万军退散！', basicStyle: 'spear_thrust',    ultName: '当阳怒吼',   ultElement: 'blade',   ultType: 'freeze',    ultDesc: '💫 声震全屏，眩晕敌军 3.0 秒并造成范围重击' },
+        { id: 'zhaoyun',       name: '赵云',   faction: '蜀', rarity: 'SSR', weapon: '亮银枪',   atk: 60, spd: 0.74, rng: 150, color: '#38bdf8', voiceProfile: { gender: 'male', pitch: 0.96, rate: 1.06 }, quote: '常山赵子龙，枪出如龙，七进七出！', ultLine: '银龙穿云，破阵无双，杀！', basicStyle: 'spear_rapid',     ultName: '七进七出',   ultElement: 'blade',   ultType: 'aoe',       ultDesc: '🐉 银龙七连穿刺全屏敌阵，累计 410% 伤害' },
+        { id: 'zhugeliang',    name: '诸葛亮', faction: '蜀', rarity: 'SSR', weapon: '八卦扇',   atk: 58, spd: 0.60, rng: 185, color: '#60a5fa', voiceProfile: { gender: 'male', pitch: 0.92, rate: 0.96 }, quote: '卧龙已出茅庐，一切尽在掌握之中。', ultLine: '七星借东风，天雷破敌阵，起！', basicStyle: 'magic_wind',      ultName: '七星借东风', ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 引下九天七星落雷轰击敌阵并减速 4.0 秒' },
+        { id: 'huangzhong',    name: '黄忠',   faction: '蜀', rarity: 'SR',  weapon: '落日弓',   atk: 50, spd: 0.56, rng: 210, color: '#f59e0b', voiceProfile: { gender: 'male', pitch: 0.76, rate: 0.94 }, quote: '老夫宝刀未老，百步穿杨，例无虚发！', ultLine: '落日神箭，百步穿杨，一击毙命！', basicStyle: 'bow_heavy',       ultName: '百步穿杨',   ultElement: 'fire',    ultType: 'snipe',     ultDesc: '🎯 锁定强敌发射落日神箭，造成 580% 必暴狙杀' },
+        { id: 'machao',        name: '马超',   faction: '蜀', rarity: 'SR',  weapon: '湛金枪',   atk: 48, spd: 0.66, rng: 142, color: '#0ea5e9', voiceProfile: { gender: 'male', pitch: 0.95, rate: 1.08 }, quote: '西凉锦马超，铁骑踏碎敌营！', ultLine: '虎头湛金枪！西凉铁骑，随我冲锋！', basicStyle: 'spear_lightning', ultName: '西凉铁骑',   ultElement: 'thunder', ultType: 'freeze',    ultDesc: '🐎 召唤西凉铁骑冲击古道并眩晕敌军' },
+        { id: 'caocao',        name: '曹操',   faction: '魏', rarity: 'SSR', weapon: '倚天剑',   atk: 60, spd: 0.64, rng: 165, color: '#3b82f6', voiceProfile: { gender: 'male', pitch: 0.82, rate: 0.98 }, quote: '宁教我负天下人，休教天下人负我！', ultLine: '倚天剑出，号令群雄，魏武挥鞭！', basicStyle: 'sword_imperial',  ultName: '魏武挥鞭',   ultElement: 'crimson', ultType: 'firestorm', ultDesc: '⚔️ 号令大魏天剑阵多段轰击全屏 400%' },
+        { id: 'xiahoudun',     name: '夏侯惇', faction: '魏', rarity: 'SR',  weapon: '麒麟刀',   atk: 47, spd: 0.56, rng: 140, color: '#6366f1', voiceProfile: { gender: 'male', pitch: 0.78, rate: 1.02 }, quote: '拔矢啖睛，何惧一死！', ultLine: '麒麟重斩，刚烈破阵！', basicStyle: 'slash_heavy',     ultName: '刚烈血斩',   ultElement: 'blade',   ultType: 'aoe',       ultDesc: '🗡️ 挥出巨型玄铁刀罡撕裂敌阵 330% 伤害' },
+        { id: 'simayi',        name: '司马懿', faction: '魏', rarity: 'SSR', weapon: '星辰扇',   atk: 59, spd: 0.62, rng: 180, color: '#a855f7', voiceProfile: { gender: 'male', pitch: 0.80, rate: 0.94 }, quote: '隐忍数十载，只为今日！', ultLine: '天命所归，星落五丈原，暗影狼顾！', basicStyle: 'dark_orb',        ultName: '星落五丈原', ultElement: 'thunder', ultType: 'lightning', ultDesc: '🔮 引爆暗影星陨法阵造成 390% 毁灭雷暴' },
+        { id: 'sunshangxiang', name: '孙尚香', faction: '吴', rarity: 'R',   weapon: '连珠弓',   atk: 30, spd: 0.82, rng: 165, color: '#f43f5e', voiceProfile: { gender: 'female', pitch: 1.28, rate: 1.08 }, quote: '弓腰姬在此，谁敢小瞧本小姐！', ultLine: '枭姬乱舞，百步穿杨，看箭！', basicStyle: 'bow_rapid',       ultName: '枭姬乱舞',   ultElement: 'fire',    ultType: 'aoe',       ultDesc: '🏹 向全屏倾泻绯红火箭雨，累计 300% 伤害' },
+        { id: 'zhouyu',        name: '周瑜',   faction: '吴', rarity: 'SSR', weapon: '业火扇',   atk: 62, spd: 0.62, rng: 180, color: '#f97316', voiceProfile: { gender: 'male', pitch: 0.90, rate: 1.00 }, quote: '羽扇纶巾，谈笑间，樯橹灰飞烟灭！', ultLine: '业火焚江，火烧赤壁，燃尽八荒！', basicStyle: 'fire_orb',        ultName: '火烧赤壁',   ultElement: 'fire',    ultType: 'firestorm', ultDesc: '🔥 烈焰火柱连环焚烧八荒 430% 持续灼烧' },
+        { id: 'daqiao',        name: '大乔',   faction: '吴', rarity: 'R',   weapon: '清心扇',   atk: 24, spd: 0.64, rng: 150, color: '#06b6d4', voiceProfile: { gender: 'female', pitch: 1.24, rate: 0.98 }, quote: '江东有佳人，愿为将军抚琴助阵。', ultLine: '碧波流转，国色天香，清风护佑！', basicStyle: 'water_wave',      ultName: '国色清心',   ultElement: 'water',   ultType: 'heal',      ultDesc: '❤️ 恢复主城 30 耐久并减速全屏敌军' },
+        { id: 'xiaoqiao',      name: '小乔',   faction: '吴', rarity: 'R',   weapon: '并蒂扇',   atk: 25, spd: 0.66, rng: 150, color: '#f472b6', voiceProfile: { gender: 'female', pitch: 1.34, rate: 1.10 }, quote: '嘻嘻，小乔来也！愿与郎君共守江东~', ultLine: '天香花雨，落！大家快放大招呀！', basicStyle: 'petal_wind',      ultName: '天香鼓舞',   ultElement: 'charm',   ultType: 'heal',      ultDesc: '🔥 花瓣雨飞舞，为全军额外回复 45% 怒气' },
+        { id: 'sunce',         name: '孙策',   faction: '吴', rarity: 'SR',  weapon: '烈焰枪',   atk: 50, spd: 0.70, rng: 145, color: '#dc2626', voiceProfile: { gender: 'male', pitch: 0.92, rate: 1.08 }, quote: '江东小霸王在此，谁敢一战！', ultLine: '霸王破阵，烈焰焚城！给我破！', basicStyle: 'fire_hit',        ultName: '霸王横扫',   ultElement: 'fire',    ultType: 'firestorm', ultDesc: '🔥 霸王枪掀起多道赤炎冲击波 350% 伤害' },
+        { id: 'lvbu',          name: '吕布',   faction: '群', rarity: 'SSR', weapon: '方天戟',   atk: 72, spd: 0.64, rng: 148, color: '#ef4444', voiceProfile: { gender: 'male', pitch: 0.80, rate: 1.02 }, quote: '人中吕布，马中赤兔！谁能挡我！', ultLine: '方天画戟，鬼神无双乱舞！', basicStyle: 'halberd_cleave',  ultName: '鬼神无双',   ultElement: 'crimson', ultType: 'aoe',       ultDesc: '💥 鬼神降世！红黑十字斩撕裂苍穹 500%' },
+        { id: 'diaochan',      name: '貂蝉',   faction: '群', rarity: 'SR',  weapon: '流光扇',   atk: 35, spd: 0.64, rng: 155, color: '#ec4899', voiceProfile: { gender: 'female', pitch: 1.22, rate: 0.98 }, quote: '闭月羞花，舞倾天下，只为英雄舞。', ultLine: '月华倾泻，倾国倾城，离间之术！', basicStyle: 'charm_wave',      ultName: '闭月羞花',   ultElement: 'charm',   ultType: 'freeze',    ultDesc: '💘 月华魅惑全场敌军停滞 3.8 秒并回血 30' },
+        { id: 'dongzhuo',      name: '董卓',   faction: '群', rarity: 'SR',  weapon: '斩马刀',   atk: 49, spd: 0.52, rng: 135, color: '#991b1b', voiceProfile: { gender: 'male', pitch: 0.68, rate: 0.94 }, quote: '顺我者昌，逆我者亡！', ultLine: '酒池肉林，魔焰焚天！金银财宝通通留下！', basicStyle: 'smash_heavy',     ultName: '酒池肉林',   ultElement: 'crimson', ultType: 'freeze',    ultDesc: '💫 震晕全场敌军并掠夺额外 30 银两' },
+        { id: 'huatuo',        name: '华佗',   faction: '群', rarity: 'R',   weapon: '仙葫芦',   atk: 24, spd: 0.62, rng: 155, color: '#10b981', voiceProfile: { gender: 'male', pitch: 0.88, rate: 0.95 }, quote: '悬壶济世，医者仁心！', ultLine: '青囊济世，妙手回春，起死回生！', basicStyle: 'heal_orb',        ultName: '青囊济世',   ultElement: 'holy',    ultType: 'heal',      ultDesc: '💚 开启神医结界，大幅恢复主城耐久 30 点' },
+        { id: 'zhangjiao',     name: '张角',   faction: '群', rarity: 'SR',  weapon: '雷公杖',   atk: 48, spd: 0.60, rng: 175, color: '#eab308', voiceProfile: { gender: 'male', pitch: 0.74, rate: 1.02 }, quote: '苍天已死，黄天当立！', ultLine: '苍天已死，黄天当立！太平妖雷，降临！', basicStyle: 'lightning_bolt',  ultName: '太平雷暴',   ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 唤起太平九霄神雷连环劈击全场敌军' }
     ];
 
     const BONDS_DB = [
@@ -1764,16 +1955,16 @@
     ];
 
     const WAVE_TACTICS_DB = [
-        { icon: '⚔️', name: '锋矢强攻 · 全军攻击 +25%', apply: () => { state.tacticAtk += 0.25; } },
-        { icon: '⚡', name: '神速行军 · 全军攻速 +25%', apply: () => { state.tacticSpd += 0.25; } },
-        { icon: '🔥', name: '火烧连营锦囊 +1', apply: () => { state.stratagems.fire += 1; updateStratagemCountsUI(); } },
-        { icon: '⚡', name: '呼风唤雨锦囊 +1', apply: () => { state.stratagems.thunder += 1; updateStratagemCountsUI(); } },
-        { icon: '❄️', name: '冰封千里锦囊 +1', apply: () => { state.stratagems.frost += 1; updateStratagemCountsUI(); } }
+        { iconKey: 'btn_tactic',     name: '锋矢强攻 · 全军攻击 +25%', apply: () => { state.tacticAtk += 0.25; } },
+        { iconKey: 'btn_speed',      name: '神速行军 · 全军攻速 +25%', apply: () => { state.tacticSpd += 0.25; } },
+        { iconKey: 'tactic_fire',    name: '火烧连营锦囊 +1', apply: () => { state.stratagems.fire += 1; updateStratagemCountsUI(); } },
+        { iconKey: 'tactic_thunder', name: '呼风唤雨锦囊 +1', apply: () => { state.stratagems.thunder += 1; updateStratagemCountsUI(); } },
+        { iconKey: 'tactic_freeze',  name: '冰封千里锦囊 +1', apply: () => { state.stratagems.frost += 1; updateStratagemCountsUI(); } }
     ];
 
     /**
      * ============================================================================
-     * 6. 游戏核心状态
+     * 6. 游戏核心状态（autoUlt 默认为 false；初始怒气 15；开局仅上阵刘备）
      * ============================================================================
      */
     const state = {
@@ -1790,24 +1981,24 @@
         troopLv: 1,
         rankStars: 0,
         speed: 1,
-        autoUlt: true,
+        autoUlt: false, // 默认关闭自动大招，需玩家手动点击或主动开启
         paused: false,
         openModals: 0,
         libraryFilter: 'ALL',
         currentDetailHeroId: 'liubei',
+        singlePullHeroId: 'liubei',
 
         stratagems: { fire: 1, thunder: 1, frost: 1, morale: 1 },
 
-        // Slot 0 = 刘备 (初始上阵), Slot 1..3 = 空闲已解锁, Slot 4 = 广告解锁, Slot 5 = 广告/200金解锁
         slots: ['liubei', null, null, null, null, null],
         slot5Unlocked: false,
         slot6Unlocked: false,
-        rage: [35, 0, 0, 0, 0, 0],
+        rage: [15, 0, 0, 0, 0, 0],
         cooldowns: [0, 0, 0, 0, 0, 0],
         attackAnim: [0, 0, 0, 0, 0, 0],
         selectedSlotIdx: 0,
 
-        lastVictoryLoot: { silver: 300, gold: 80, doubled: false },
+        lastVictoryLoot: { silver: 150, gold: 40, doubled: false },
         roster: {},
         tacticAtk: 0,
         tacticSpd: 0,
@@ -1817,7 +2008,7 @@
     };
 
     try {
-        const savedLang = localStorage.getItem('sg_td_v196_lang');
+        const savedLang = localStorage.getItem('sg_td_v210_lang');
         if (savedLang) state.lang = savedLang;
     } catch (e) {}
 
@@ -1890,24 +2081,17 @@
         const crestColor = h.rarity === 'SSR' ? '#ef4444' : (h.rarity === 'SR' ? '#f59e0b' : '#38bdf8');
         return `
             <svg viewBox="0 0 80 80" class="w-full h-full drop-shadow-lg" style="${filterStyle}">
-                <!-- 脚底阴影 -->
                 <ellipse cx="40" cy="70" rx="22" ry="6" fill="rgba(0,0,0,0.45)"/>
-                <!-- 积木双腿 -->
                 <rect x="24" y="50" width="13" height="18" rx="3" fill="#1e293b" stroke="#09090b" stroke-width="2.2"/>
                 <rect x="43" y="50" width="13" height="18" rx="3" fill="#1e293b" stroke="#09090b" stroke-width="2.2"/>
-                <!-- 积木战袍铠甲 -->
                 <rect x="20" y="33" width="40" height="22" rx="4" fill="${h.color}" stroke="#09090b" stroke-width="2.4"/>
                 <rect x="20" y="43" width="40" height="5" fill="#fbbf24"/>
-                <!-- 积木双手 -->
                 <rect x="12" y="35" width="8" height="14" rx="2.5" fill="#fde0c2" stroke="#09090b" stroke-width="2"/>
                 <rect x="60" y="35" width="8" height="14" rx="2.5" fill="#fde0c2" stroke="#09090b" stroke-width="2"/>
-                <!-- 积木大头娃娃 -->
                 <rect x="22" y="10" width="36" height="26" rx="5" fill="#fde0c2" stroke="#09090b" stroke-width="2.4"/>
-                <!-- 眼睛与表情 -->
                 <rect x="30" y="21" width="4" height="5" rx="1" fill="#09090b"/>
                 <rect x="46" y="21" width="4" height="5" rx="1" fill="#09090b"/>
                 ${isFemale ? '<circle cx="28" cy="27" r="2.2" fill="#f43f5e" opacity="0.65"/><circle cx="52" cy="27" r="2.2" fill="#f43f5e" opacity="0.65"/>' : '<path d="M35 30 Q40 28 45 30" stroke="#78350f" stroke-width="2" fill="none"/>'}
-                <!-- 冠冕头盔 -->
                 <rect x="20" y="6" width="40" height="7" rx="2" fill="#fbbf24" stroke="#09090b" stroke-width="2"/>
                 <polygon points="40,1 45,7 35,7" fill="${crestColor}" stroke="#09090b" stroke-width="1.5"/>
             </svg>
@@ -2012,7 +2196,6 @@
     const ctx = canvas.getContext('2d');
     let cw = 0, ch = 0;
 
-    // 精确匹配新版 map1.jpg ~ map5.jpg 的 S 型石板/栈道中心线坐标
     const NORM_WAYPOINTS = [
         { x: 0.16, y: 0.095 },
         { x: 0.80, y: 0.095 },
@@ -2026,7 +2209,6 @@
         { x: 0.50, y: 0.900 }
     ];
 
-    // 精确匹配新版 5 张地图 6 块无圆圈平地的武将帅位坐标
     const NORM_SLOTS = [
         { x: 0.50, y: 0.205, locked: null,         label: '中军高台' },
         { x: 0.77, y: 0.405, locked: null,         label: '右翼要塞' },
@@ -2083,7 +2265,7 @@
 
     /**
      * ============================================================================
-     * 9. 战斗逻辑与音画同步特效引擎
+     * 9. 战斗逻辑与音画同步特效引擎（敌军银两减半 + 怒气蓄力大幅加长）
      * ============================================================================
      */
     let enemies = [];
@@ -2109,10 +2291,10 @@
         spawner.timer = 0.4;
 
         if (isBossWave) {
-            showBanner(`👹 关底首领来袭：${chObj.bossTitle} · ${chObj.bossName}！`);
+            showBanner(`👹 关底首领来袭：${chObj.bossTitle} · ${chObj.bossName}！`, 'btn_tactic');
             voiceActor.speakBossEntrance(chObj.bossName);
         } else {
-            showBanner(`⚔️ ${chObj.fullName} · 第 ${waveNum}/${state.maxWaves} 波`);
+            showBanner(`⚔️ ${chObj.fullName} · 第 ${waveNum}/${state.maxWaves} 波`, 'btn_tactic');
         }
         updateHeaderUI();
     }
@@ -2127,7 +2309,7 @@
             enemies.push({
                 isBoss: true, enemyKey: chObj.bossId, name: chObj.bossName,
                 x: waypointsPx[0].x, y: waypointsPx[0].y, wpIdx: 1,
-                hp: maxHp, maxHp: maxHp, speed: 18, reward: 150, dmg: 35, color: '#dc2626',
+                hp: maxHp, maxHp: maxHp, speed: 18, reward: 75, dmg: 35, color: '#dc2626', // 银两减半：150 -> 75
                 stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0
             });
             document.getElementById('boss-hud').classList.remove('hidden');
@@ -2135,12 +2317,13 @@
             return;
         }
 
+        // 所有敌军击杀掉落银两精准减半（4~6 银两）
         const typePool = [
-            { key: 'militia', color: '#eab308', hpM: 1.0, spd: 32, rew: 16, dmg: 8 },
-            { key: 'cavalry', color: '#38bdf8', hpM: 0.85, spd: 44, rew: 18, dmg: 8 },
-            { key: 'shield',  color: '#64748b', hpM: 1.7, spd: 24, rew: 22, dmg: 12 },
-            { key: 'archer',  color: '#f97316', hpM: 0.95, spd: 34, rew: 18, dmg: 10 },
-            { key: 'heavy',   color: '#991b1b', hpM: 2.1, spd: 22, rew: 26, dmg: 15 }
+            { key: 'militia', color: '#eab308', hpM: 1.0, spd: 32, rew: 4, dmg: 8 },
+            { key: 'cavalry', color: '#38bdf8', hpM: 0.85, spd: 44, rew: 4, dmg: 8 },
+            { key: 'shield',  color: '#64748b', hpM: 1.7, spd: 24, rew: 5, dmg: 12 },
+            { key: 'archer',  color: '#f97316', hpM: 0.95, spd: 34, rew: 4, dmg: 10 },
+            { key: 'heavy',   color: '#991b1b', hpM: 2.1, spd: 22, rew: 6, dmg: 15 }
         ];
         const pick = typePool[spawner.spawned % typePool.length];
         const maxHp = Math.round(130 * pick.hpM * chapScale);
@@ -2168,7 +2351,7 @@
         }
     }
 
-    function hitEnemy(enemy, dmg, isCrit = false, color = '#ffffff', styleTag = '') {
+    function hitEnemy(enemy, dmg, isCrit = false, color = '#ffffff', styleTag = '', attackerSlotIdx = -1) {
         if (enemy.hp <= 0) return;
         const finalDmg = Math.max(1, Math.round(dmg));
         enemy.hp -= finalDmg;
@@ -2190,9 +2373,11 @@
             life: 0.78
         });
 
+        // 延长蓄怒周期：仅攻击者自身获得 +4.2 怒气（其余武将获得 +0.35 协同怒气），满怒需 100 点
         for (let i = 0; i < 6; i++) {
             if (state.slots[i] && isSlotUnlocked(i)) {
-                state.rage[i] = Math.min(100, state.rage[i] + 1.05);
+                const gain = (i === attackerSlotIdx) ? 4.2 : 0.35;
+                state.rage[i] = Math.min(100, state.rage[i] + gain);
             }
         }
 
@@ -2218,10 +2403,10 @@
         }
 
         const tacticInfoMap = {
-            fire: '🔥 【火烧连营】全道铺设火海并持续灼烧敌军！',
-            thunder: '⚡ 【呼风唤雨】召唤八道九霄神雷轰击敌阵！',
-            frost: '❄️ 【冰封千里】冻结全屏敌军 4 秒并造成冰霜伤害！',
-            morale: '👑 【金蝉脱壳】全军瞬间满怒并恢复 30 点城防！'
+            fire:    { text: '【火烧连营】全道铺设火海并持续灼烧敌军！', icon: 'tactic_fire' },
+            thunder: { text: '【呼风唤雨】召唤八道九霄神雷轰击敌阵！',   icon: 'tactic_thunder' },
+            frost:   { text: '【冰封千里】冻结全屏敌军 4 秒并造成冰霜伤害！', icon: 'tactic_freeze' },
+            morale:  { text: '【金蝉脱壳】全军瞬间满怒并恢复 30 点城防！', icon: 'tactic_rage' }
         };
 
         state.stratagems[key] -= 1;
@@ -2229,7 +2414,9 @@
         sfx.stratagemCast(key);
         const audioDuration = voiceActor.speakStratagem(key);
         triggerScreenShake();
-        showBanner(tacticInfoMap[key] || '');
+
+        const info = tacticInfoMap[key] || { text: '', icon: 'btn_tactic' };
+        showBanner(info.text, info.icon);
 
         const basePower = 180 + state.chapterIdx * 140 + state.troopLv * 45;
 
@@ -2289,7 +2476,7 @@
             }
             enemies.forEach(e => {
                 e.burnTimer = 3.5;
-                hitEnemy(e, ev.basePower * 0.75, true, '#fb923c');
+                hitEnemy(e, ev.basePower * 0.75, true, '#fb923c', '', -1);
             });
         } else if (ev.key === 'thunder') {
             vfxList.push({ type: 'flash', color: 'rgba(147, 197, 253, 0.32)', life: 0.25 });
@@ -2301,7 +2488,7 @@
                 vfxList.push({ type: 'ring', x: target.x, y: target.y + 8, r: 10, maxR: 58, color: '#93c5fd', life: 0.42 });
                 enemies.forEach(e => {
                     if (Math.hypot(e.x - target.x, e.y - target.y) <= 78) {
-                        hitEnemy(e, ev.basePower * 0.75, true, '#93c5fd');
+                        hitEnemy(e, ev.basePower * 0.75, true, '#93c5fd', '', -1);
                     }
                 });
             }
@@ -2309,7 +2496,7 @@
             vfxList.push({ type: 'flash', color: 'rgba(186, 230, 253, 0.30)', life: 0.28 });
             enemies.forEach(e => {
                 e.frozenTimer = Math.max(e.frozenTimer, 2.2);
-                hitEnemy(e, ev.basePower * 0.52, true, '#7dd3fc');
+                hitEnemy(e, ev.basePower * 0.52, true, '#7dd3fc', '', -1);
             });
         } else if (ev.key === 'morale') {
             slotsPx.forEach((s, idx) => {
@@ -2334,6 +2521,7 @@
         state.attackAnim[slotIdx] = 0.55;
         state.hitStopTimer = 0.14;
 
+        // 大招释放：自动播放 assets/voices/{heroId}_ult.mp3
         const exactVoiceDuration = voiceActor.speakHeroLine(heroId, 'ult');
         sfx.ultimateStagePulse(h.ultElement, 1);
         triggerScreenShake();
@@ -2422,7 +2610,7 @@
             enemies.forEach(e => {
                 vfxList.push({ type: 'water_pillar', x: e.x, y: e.y, life: 0.55 });
                 e.slowTimer = 3.5;
-                hitEnemy(e, ev.atk * (h.ultType === 'heal' ? 0.7 : waveDmgMult), true, '#38bdf8');
+                hitEnemy(e, ev.atk * (h.ultType === 'heal' ? 0.7 : waveDmgMult), true, '#38bdf8', '', -1);
             });
             if (h.ultType === 'heal' && ev.climaxWavesTriggered === 1) {
                 state.hp = Math.min(state.maxHp, state.hp + 30);
@@ -2433,21 +2621,21 @@
             enemies.forEach(e => {
                 vfxList.push({ type: 'fire_pillar', x: e.x, y: e.y, life: 0.65 });
                 e.burnTimer = 4.5;
-                hitEnemy(e, ev.atk * (h.ultType === 'snipe' ? 1.45 : waveDmgMult), true, '#fb923c');
+                hitEnemy(e, ev.atk * (h.ultType === 'snipe' ? 1.45 : waveDmgMult), true, '#fb923c', '', -1);
             });
         } else if (h.ultElement === 'thunder') {
             vfxList.push({ type: 'flash', color: 'rgba(96, 165, 250, 0.32)', life: 0.30 });
             enemies.forEach(e => {
                 vfxList.push({ type: 'lightning_bolt', x: e.x + (Math.random() - 0.5) * 16, y: e.y, life: 0.55 });
                 e.slowTimer = 4.0;
-                hitEnemy(e, ev.atk * waveDmgMult, true, '#93c5fd');
+                hitEnemy(e, ev.atk * waveDmgMult, true, '#93c5fd', '', -1);
             });
         } else if (h.ultElement === 'crimson') {
             vfxList.push({ type: 'crimson_cross', x: cw * 0.5, y: ch * 0.45, life: 0.6 });
-            if (h.id === 'dongzhuo' && ev.climaxWavesTriggered === 1) state.silver += 60;
+            if (h.id === 'dongzhuo' && ev.climaxWavesTriggered === 1) state.silver += 30;
             enemies.forEach(e => {
                 if (h.ultType === 'freeze') e.stunTimer = 3.0;
-                hitEnemy(e, ev.atk * 1.25, true, '#ef4444');
+                hitEnemy(e, ev.atk * 1.25, true, '#ef4444', '', -1);
             });
         } else if (h.ultElement === 'charm' || h.ultElement === 'holy') {
             vfxList.push({ type: 'flash', color: h.ultElement === 'charm' ? 'rgba(244, 114, 182, 0.32)' : 'rgba(52, 211, 153, 0.32)', life: 0.35 });
@@ -2461,13 +2649,13 @@
             }
             enemies.forEach(e => {
                 if (h.ultType === 'freeze') e.stunTimer = 3.8;
-                hitEnemy(e, ev.atk * 0.75, true, h.color);
+                hitEnemy(e, ev.atk * 0.75, true, h.color, '', -1);
             });
         } else {
             vfxList.push({ type: 'blade_storm', color: h.color, life: 0.52 });
             enemies.forEach(e => {
                 if (h.ultType === 'freeze') e.stunTimer = 3.0;
-                hitEnemy(e, ev.atk * waveDmgMult, true, h.color);
+                hitEnemy(e, ev.atk * waveDmgMult, true, h.color, '', -1);
             });
         }
     }
@@ -2500,7 +2688,7 @@
             if (Math.random() < dt * 2.2) {
                 enemies.forEach(e => {
                     if (Math.hypot(e.x - hz.x, e.y - hz.y) <= hz.r) {
-                        hitEnemy(e, hz.tickDmg, false, '#fb923c');
+                        hitEnemy(e, hz.tickDmg, false, '#fb923c', '', -1);
                     }
                 });
             }
@@ -2536,7 +2724,7 @@
 
             if (e.burnTimer > 0) {
                 e.burnTimer -= dt;
-                if (Math.random() < dt * 2.5) hitEnemy(e, 14 + state.chapterIdx * 10, false, '#fb923c');
+                if (Math.random() < dt * 2.5) hitEnemy(e, 14 + state.chapterIdx * 10, false, '#fb923c', '', -1);
             }
             if (e.frozenTimer > 0) { e.frozenTimer -= dt; continue; }
             if (e.stunTimer > 0) { e.stunTimer -= dt; continue; }
@@ -2583,7 +2771,8 @@
             if (!heroId) continue;
 
             if (state.attackAnim[i] > 0) state.attackAnim[i] = Math.max(0, state.attackAnim[i] - dt);
-            state.rage[i] = Math.min(100, state.rage[i] + 2.4 * dt);
+            // 减缓自然每秒回怒（仅 +0.8/s，配合普攻 +4.2，完整蓄满约需 25~32 秒战斗）
+            state.rage[i] = Math.min(100, state.rage[i] + 0.8 * dt);
 
             if (state.autoUlt && state.rage[i] >= 100 && enemies.length > 0 && activeCinemaEvents.length === 0) {
                 triggerHeroUltimate(i);
@@ -2622,6 +2811,7 @@
                             isCrit: isCrit,
                             color: h.color,
                             style: h.basicStyle,
+                            attackerSlotIdx: i,
                             angle: angle,
                             trail: []
                         });
@@ -2642,7 +2832,7 @@
             b.angle = Math.atan2(dy, dx);
 
             if (dist < b.speed * dt + 10) {
-                hitEnemy(b.target, b.dmg, b.isCrit, b.color, b.style);
+                hitEnemy(b.target, b.dmg, b.isCrit, b.color, b.style, b.attackerSlotIdx);
                 bullets.splice(i, 1);
             } else {
                 b.x += (dx / dist) * b.speed * dt;
@@ -2764,7 +2954,6 @@
         if (hasCustomMap) {
             ctx.drawImage(mapEntry.rawImg, 0, 0, cw, ch);
         } else {
-            // 高精内置沙盘兜底绘制（与 NORM_WAYPOINTS 100% 匹配）
             ctx.fillStyle = chObj.bg;
             ctx.fillRect(0, 0, cw, ch);
             if (waypointsPx.length > 0) {
@@ -2778,7 +2967,6 @@
             }
         }
 
-        // 火海灼烧区域
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         mapHazards.forEach(hz => {
@@ -2791,7 +2979,6 @@
         });
         ctx.restore();
 
-        // 底部中央主城门楼 (0.50, 0.90) 防御光环与城防胶囊
         const gateX = cw * 0.50;
         const gateY = ch * 0.900;
 
@@ -2816,14 +3003,13 @@
             }
         }
 
-        // 主城城防悬浮胶囊
         const hpRatio = Math.max(0, state.hp / state.maxHp);
         ctx.save();
-        ctx.fillStyle = 'rgba(10, 7, 4, 0.85)';
+        ctx.fillStyle = 'rgba(18, 24, 34, 0.82)';
         ctx.strokeStyle = hpRatio > 0.35 ? 'rgba(52, 211, 153, 0.85)' : 'rgba(239, 68, 68, 0.95)';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(gateX - 28, gateY - 34, 56, 13, 6);
+        if (ctx.roundRect) ctx.roundRect(gateX - 28, gateY - 34, 56, 13, 6.5);
         else ctx.rect(gateX - 28, gateY - 34, 56, 13);
         ctx.fill();
         ctx.stroke();
@@ -2840,7 +3026,6 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        // 绘制 6 个部署帅位光盘与已上阵武将
         const ringPulse = Math.sin(performance.now() / 260) * 1.6;
         slotsPx.forEach((s, idx) => {
             const unlocked = isSlotUnlocked(idx);
@@ -2852,7 +3037,7 @@
                 ctx.save();
                 const grad = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, 24);
                 grad.addColorStop(0, isSlot5 ? 'rgba(16, 185, 129, 0.38)' : 'rgba(245, 158, 11, 0.40)');
-                grad.addColorStop(1, 'rgba(0, 0, 0, 0.65)');
+                grad.addColorStop(1, 'rgba(18, 24, 34, 0.65)');
                 ctx.fillStyle = grad;
                 ctx.beginPath(); ctx.ellipse(s.x, s.y + 4, 24, 15, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -2864,9 +3049,9 @@
                 ctx.font = '13px sans-serif';
                 ctx.fillText(isSlot5 ? '🎬' : '🔒', s.x, s.y - 2);
 
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.88)';
+                ctx.fillStyle = 'rgba(18, 24, 34, 0.85)';
                 ctx.beginPath();
-                if (ctx.roundRect) ctx.roundRect(s.x - 30, s.y + 14, 60, 13, 4);
+                if (ctx.roundRect) ctx.roundRect(s.x - 30, s.y + 14, 60, 13, 6);
                 else ctx.rect(s.x - 30, s.y + 14, 60, 13);
                 ctx.fill();
                 ctx.fillStyle = isSlot5 ? '#6ee7b7' : '#fde047';
@@ -2893,9 +3078,9 @@
                 ctx.font = 'bold 16px sans-serif';
                 ctx.fillText('+', s.x, s.y + 1);
 
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+                ctx.fillStyle = 'rgba(18, 24, 34, 0.78)';
                 ctx.beginPath();
-                if (ctx.roundRect) ctx.roundRect(s.x - 22, s.y + 14, 44, 11, 3);
+                if (ctx.roundRect) ctx.roundRect(s.x - 22, s.y + 14, 44, 11, 5);
                 else ctx.rect(s.x - 22, s.y + 14, 44, 11);
                 ctx.fill();
                 ctx.fillStyle = '#fde68a';
@@ -2940,14 +3125,16 @@
                 getHeroCanvasSource(heroId), true, false, 0
             );
 
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
-            ctx.fillRect(s.x - 24, s.y + 20, 48, 12);
+            ctx.fillStyle = 'rgba(18, 24, 34, 0.85)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(s.x - 24, s.y + 20, 48, 12, 6);
+            else ctx.rect(s.x - 24, s.y + 20, 48, 12);
+            ctx.fill();
             ctx.fillStyle = '#fde047';
             ctx.font = 'bold 8.5px sans-serif';
             ctx.fillText(`${h.name}★${rec.star}`, s.x, s.y + 26);
         });
 
-        // 敌军小兵与 Boss
         enemies.forEach(e => {
             const customSrc = e.isBoss ? getBossCanvasSource(e.enemyKey) : getEnemyCanvasSource(e.enemyKey);
             drawVoxelEntityOnCanvas(ctx, e.enemyKey, e.x, e.y, 1.0, e.color, e.isBoss, 0, 0, customSrc, false, e.frozenTimer > 0, e.hitFlash);
@@ -3054,9 +3241,12 @@
             const mapEntry = ASSETS.maps[CHAPTERS[state.chapterIdx].id];
             if (mapEntry && mapEntry.loaded && mapEntry.rawImg) {
                 lobbyCtx.save();
-                lobbyCtx.globalAlpha = 0.24;
+                lobbyCtx.globalAlpha = 0.68;
                 lobbyCtx.drawImage(mapEntry.rawImg, 0, 0, lobbyCanvas.width, lobbyCanvas.height);
                 lobbyCtx.restore();
+            } else {
+                lobbyCtx.fillStyle = CHAPTERS[state.chapterIdx].bg;
+                lobbyCtx.fillRect(0, 0, lobbyCanvas.width, lobbyCanvas.height);
             }
 
             lobbyEmbers.forEach(p => {
@@ -3074,11 +3264,12 @@
     function refreshLobbyUI() {
         const h = HERO_ROSTER_DB.find(x => x.id === state.lobbyHeroId) || HERO_ROSTER_DB[0];
         const rec = state.roster[h.id];
+        const chObj = CHAPTERS[state.chapterIdx];
 
         const badge = document.getElementById('lobby-hero-badge');
         if (badge) {
-            badge.innerText = `${h.rarity} · ${h.faction}`;
-            badge.className = `bg-rarity-${h.rarity} border border-yellow-300 text-white text-[10px] font-black px-2 py-0.5 rounded-lg`;
+            badge.innerText = `${h.rarity}·${h.faction}`;
+            badge.className = `text-[10px] font-black px-1.5 py-0.2 rounded bg-rarity-${h.rarity} text-white`;
         }
 
         const toyModel = document.getElementById('lobby-toy-model');
@@ -3087,11 +3278,14 @@
         const nameEl = document.getElementById('lobby-hero-name');
         if (nameEl) nameEl.innerText = h.name;
 
+        const feedHero = document.getElementById('lobby-feed-hero');
+        if (feedHero) feedHero.innerText = h.name;
+
         const starsEl = document.getElementById('lobby-hero-stars');
         if (starsEl) starsEl.innerText = rec.owned ? `${'★'.repeat(rec.star)}${'☆'.repeat(5 - rec.star)}` : '🔒';
 
-        const cpEl = document.getElementById('lobby-hero-cp');
-        if (cpEl) cpEl.innerText = getHeroCP(h.id);
+        const feedBoss = document.getElementById('lobby-feed-boss');
+        if (feedBoss) feedBoss.innerHTML = `当前征战：【${chObj.fullName}】关底首领 <b class="text-red-300">${chObj.bossName}</b>`;
 
         const chapStrip = document.getElementById('lobby-chapter-strip');
         if (chapStrip) {
@@ -3099,12 +3293,12 @@
                 const active = idx === state.chapterIdx;
                 const mapEntry = ASSETS.maps[ch.id];
                 const bgHtml = (mapEntry && mapEntry.loaded)
-                    ? `<img src="${mapEntry.path}" class="w-full h-full object-cover opacity-85">`
+                    ? `<img src="${mapEntry.path}" class="w-full h-full object-cover opacity-90">`
                     : `<div class="w-full h-full flex items-center justify-center" style="background:${ch.bg}"><span class="text-base">🗺️</span></div>`;
                 return `
-                    <div onclick="window.GameApp.selectChapterInLobby(${idx})" class="h-14 rounded-xl border-2 ${active ? 'border-yellow-300 scale-105 shadow-lg' : 'border-stone-700 opacity-70'} bg-stone-900 overflow-hidden relative cursor-pointer transition flex items-center justify-center">
+                    <div onclick="window.GameApp.selectChapterInLobby(${idx})" class="h-12 rounded-xl border-2 ${active ? 'border-yellow-300 scale-105 shadow-lg' : 'border-white/20 opacity-75'} bg-stone-900 overflow-hidden relative cursor-pointer transition flex items-center justify-center">
                         ${bgHtml}
-                        <span class="absolute bottom-0 inset-x-0 bg-black/80 text-[8.5px] font-black text-center ${active ? 'text-yellow-300' : 'text-stone-300'} py-0.5 truncate px-0.5">
+                        <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[8.5px] font-black text-center ${active ? 'text-yellow-300' : 'text-stone-200'} py-0.2 truncate px-0.5">
                             ${ch.shortName}
                         </span>
                     </div>
@@ -3130,7 +3324,12 @@
         if (langShort) langShort.innerText = langObj.short;
 
         const autoBtn = document.getElementById('btn-auto-ult');
-        if (autoBtn) autoBtn.innerText = state.autoUlt ? '🤖 ON' : '🤖 OFF';
+        if (autoBtn) {
+            autoBtn.innerText = state.autoUlt ? '🤖 自动:开' : '🤖 自动:关';
+            autoBtn.className = state.autoUlt
+                ? 'slg-pill px-2 py-1 rounded-full text-[9.5px] font-black text-emerald-300 border-emerald-400/60 active:scale-95 cursor-pointer'
+                : 'slg-pill px-2 py-1 rounded-full text-[9.5px] font-black text-stone-300 active:scale-95 cursor-pointer';
+        }
 
         const ownedCount = Object.values(state.roster).filter(r => r.owned).length;
         const libBadge = document.getElementById('lib-count-badge');
@@ -3166,7 +3365,7 @@
             if (!unlocked) {
                 const isSlot5 = (i === 4);
                 html += `
-                    <div onclick="window.GameApp.onSlotClicked(${i})" class="h-full rounded-xl border border-dashed ${isSlot5 ? 'border-emerald-400/85' : 'border-yellow-400/85'} bg-stone-950/90 flex flex-col items-center justify-center cursor-pointer active:scale-95 px-0.5 text-center">
+                    <div onclick="window.GameApp.onSlotClicked(${i})" class="h-full rounded-xl border border-dashed ${isSlot5 ? 'border-emerald-400/85' : 'border-yellow-400/85'} bg-black/45 flex flex-col items-center justify-center cursor-pointer active:scale-95 px-0.5 text-center">
                         <span class="text-xs">${isSlot5 ? '🎬' : '🔒'}</span>
                         <span class="text-[7.5px] font-black ${isSlot5 ? 'text-emerald-300' : 'text-yellow-300'} leading-tight mt-0.5">
                             ${isSlot5 ? '#5 广告' : '#6 200金'}
@@ -3175,7 +3374,7 @@
                 `;
             } else if (!heroId) {
                 html += `
-                    <div onclick="window.GameApp.openDeployModal(${i})" class="h-full rounded-xl border border-dashed border-amber-600/70 bg-stone-900/75 flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <div onclick="window.GameApp.openDeployModal(${i})" class="h-full rounded-xl border border-dashed border-amber-500/60 bg-black/35 flex flex-col items-center justify-center cursor-pointer active:scale-95">
                         <span class="text-sm text-amber-400 font-black">+</span>
                         <span class="text-[8px] text-amber-300/80">#${i + 1}</span>
                     </div>
@@ -3204,7 +3403,7 @@
 
         container.innerHTML = html;
         const tpEl = document.getElementById('ui-total-power');
-        if (tpEl) tpEl.innerText = totalPower;
+        if (tpEl) tpEl.innerText = totalPower || getHeroCP(state.lobbyHeroId);
         updateActiveBondsHud();
         checkStarUpBadge();
         applyLanguageUI();
@@ -3224,6 +3423,7 @@
         }
     }
 
+    // 名将录：每张武将卡固定标准宽高 (146px × 216px)，绝不挤压变形
     function renderHeroLibraryGrid() {
         const ownedCount = Object.values(state.roster).filter(r => r.owned).length;
         const ratioEl = document.getElementById('lib-unlocked-ratio');
@@ -3236,19 +3436,26 @@
         grid.innerHTML = list.map(h => {
             const rec = state.roster[h.id];
             const cp = getHeroCP(h.id);
+            const req = rec.star * 10;
             return `
-                <div onclick="window.GameApp.openHeroDetailModal('${h.id}')" class="rounded-2xl border-2 ${rec.owned ? `rarity-${h.rarity} bg-rarity-${h.rarity}` : 'border-stone-700 bg-stone-950/90 opacity-75'} p-2 flex flex-col justify-between cursor-pointer active:scale-95 transition relative overflow-hidden">
+                <div onclick="window.GameApp.openHeroDetailModal('${h.id}')" class="codex-fixed-card rounded-2xl border-2 ${rec.owned ? `rarity-${h.rarity} bg-rarity-${h.rarity}` : 'border-stone-700 bg-stone-950/90 opacity-75'} p-2 flex flex-col justify-between cursor-pointer active:scale-95 transition relative overflow-hidden">
                     <div class="flex justify-between items-center text-[9.5px] font-black z-10">
-                        <span class="px-1.5 py-0.5 rounded bg-black/55 text-white">${h.rarity}·${h.faction}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-black/60 text-white">${h.rarity}·${h.faction}</span>
                         <span class="text-yellow-300">${rec.owned ? '★'.repeat(rec.star) : '🔒'}</span>
                     </div>
-                    <div class="w-full h-32 my-0.5 flex items-center justify-center relative">
-                        <div class="pedestal-glow absolute bottom-1 w-28 h-7 rounded-full"></div>
-                        <div class="w-28 h-28 flex items-center justify-center z-10">${renderHeroAvatarHTML(h.id, !rec.owned)}</div>
+                    <div class="w-full h-28 my-0.5 flex items-center justify-center relative shrink-0">
+                        <div class="pedestal-glow absolute bottom-1 w-24 h-6 rounded-full"></div>
+                        <div class="w-24 h-24 flex items-center justify-center z-10">${renderHeroAvatarHTML(h.id, !rec.owned)}</div>
                     </div>
-                    <div class="bg-black/65 rounded-xl px-2 py-1 flex items-center justify-between z-10">
-                        <span class="font-guochao text-xs font-black text-white">${h.name}</span>
-                        <span class="text-[9.5px] text-emerald-300 font-black">⚔️${cp}</span>
+                    <div class="bg-black/70 rounded-xl px-2 py-1 z-10 space-y-0.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-guochao text-xs font-black text-white truncate">${h.name}</span>
+                            <span class="text-[9.5px] text-emerald-300 font-black">⚔️${cp}</span>
+                        </div>
+                        <div class="text-[8.5px] text-amber-200/85 flex justify-between">
+                            <span>${h.weapon}</span>
+                            <span>${rec.owned ? (rec.star >= 5 ? 'MAX' : `碎片 ${rec.shards}/${req}`) : '未解锁'}</span>
+                        </div>
                     </div>
                 </div>
             `;
@@ -3304,7 +3511,7 @@
         const hudEl = document.getElementById('hud-active-bonds');
         if (hudEl) {
             hudEl.innerHTML = active.map(b => `
-                <div class="bg-amber-950/90 border border-amber-400/80 px-1.5 py-0.5 rounded text-[9.5px] font-black text-yellow-300 shadow">${b.icon} ${b.name}</div>
+                <div class="slg-pill border-amber-400/70 px-2 py-0.5 rounded-full text-[9.5px] font-black text-yellow-300">${b.icon} ${b.name}</div>
             `).join('');
         }
 
@@ -3339,7 +3546,7 @@
         if (optEl) {
             optEl.innerHTML = picks.map(s => `
                 <button onclick="window.GameApp.selectStratagem(${WAVE_TACTICS_DB.indexOf(s)})" class="w-full bg-gradient-to-r from-amber-950 to-stone-900 border border-amber-500/70 rounded-xl p-3 flex items-center justify-center space-x-3 active:scale-98 cursor-pointer">
-                    <span class="text-2xl">${s.icon}</span>
+                    <span class="w-8 h-8 inline-flex items-center justify-center shrink-0">${renderCustomUiIconHTML(s.iconKey)}</span>
                     <span class="text-sm font-black text-yellow-300">${s.name}</span>
                 </button>
             `).join('');
@@ -3426,14 +3633,14 @@
         document.getElementById('result-icon').innerText = '💥';
         document.getElementById('result-title').innerText = `战败撤退 ·【${curCh.fullName}】`;
 
-        state.silver += 100;
+        state.silver += 50;
         updateHeaderUI();
 
         document.getElementById('result-loot').innerHTML = `
             <div class="text-[10px] font-black text-amber-300 mb-1.5">军饷抚恤补给</div>
             <div class="flex items-center justify-center space-x-2">
                 ${renderCurrencyIcon('silver', 'w-6 h-6')}
-                <span class="text-sm font-black text-amber-200">+100 银两</span>
+                <span class="text-sm font-black text-amber-200">+50 银两</span>
             </div>
         `;
 
@@ -3462,12 +3669,71 @@
         openModal('modal-stage-intro');
     }
 
+    // 渲染单抽专属【🎉 恭喜获得名将/碎片】特写界面
+    function renderSinglePullShowcase(hero, isNew) {
+        state.singlePullHeroId = hero.id;
+        const rec = state.roster[hero.id];
+        const req = rec.star * 10;
+        const canStarUpNow = (!isNew && rec.star < 5 && rec.shards >= req);
+
+        document.getElementById('sp-hero-portrait').innerHTML = renderHeroAvatarHTML(hero.id, false);
+        const rarBadge = document.getElementById('sp-rarity-badge');
+        rarBadge.innerText = `${hero.rarity} · ${hero.faction}`;
+        rarBadge.className = `text-[10px] font-black px-2 py-0.5 rounded bg-rarity-${hero.rarity} text-white border border-yellow-300`;
+
+        document.getElementById('sp-hero-name').innerText = hero.name;
+        document.getElementById('sp-hero-stars').innerText = `${'★'.repeat(rec.star)}${'☆'.repeat(5 - rec.star)}`;
+
+        const statusEl = document.getElementById('sp-acquire-status');
+        if (isNew) {
+            statusEl.innerText = '✨ 新名将正式加入麾下！';
+            statusEl.className = 'z-10 mt-1 text-[11px] font-black text-emerald-300 bg-black/65 px-3 py-0.5 rounded-full border border-emerald-500/50';
+        } else {
+            statusEl.innerText = rec.star >= 5
+                ? '✦ 已达 5★ 巅峰（转化为 10 枚武魂碎片）'
+                : `🧩 已拥有该名将 · 转化为 +10 碎片 (${rec.shards}/${req})`;
+            statusEl.className = 'z-10 mt-1 text-[11px] font-black text-amber-300 bg-black/65 px-3 py-0.5 rounded-full border border-amber-500/50';
+        }
+
+        document.getElementById('sp-stat-atk').innerText = getHeroFinalAtk(hero.id);
+        document.getElementById('sp-stat-spd').innerText = `${getHeroFinalSpd(hero.id).toFixed(2)}`;
+        document.getElementById('sp-stat-rng').innerText = hero.rng;
+        document.getElementById('sp-stat-weapon').innerText = hero.weapon;
+        document.getElementById('sp-ult-name').innerText = hero.ultName;
+        document.getElementById('sp-ult-desc').innerText = hero.ultDesc;
+
+        const btnBox = document.getElementById('sp-action-buttons');
+        const returnText = state.screen === 'battle' ? '✅ 收下并返回战斗' : '✅ 收下并返回大厅';
+
+        if (canStarUpNow) {
+            btnBox.className = 'grid grid-cols-2 gap-2';
+            btnBox.innerHTML = `
+                <button onclick="window.GameApp.starUpFromSinglePull()" class="gold-btn py-2.5 rounded-xl font-black text-xs flex items-center justify-center space-x-1">
+                    <span class="w-4 h-4 inline-flex items-center justify-center">${renderCustomUiIconHTML('btn_starup')}</span>
+                    <span>立即升星 (${req}片)</span>
+                </button>
+                <button onclick="window.GameApp.confirmSinglePullReturn()" class="emerald-btn py-2.5 rounded-xl font-black text-xs">
+                    ${returnText}
+                </button>
+            `;
+        } else {
+            btnBox.className = 'grid grid-cols-1 gap-2';
+            btnBox.innerHTML = `
+                <button onclick="window.GameApp.confirmSinglePullReturn()" class="gold-btn w-full py-3 rounded-xl font-guochao text-sm font-black tracking-wide">
+                    ${returnText}
+                </button>
+            `;
+        }
+    }
+
     function updateHeaderUI() {
         const chObj = CHAPTERS[state.chapterIdx];
-        const chBadge = document.getElementById('ui-chapter-badge');
-        if (chBadge) chBadge.innerText = `第${chObj.id}章·${chObj.shortName}`;
+        const progEl = document.getElementById('top-stage-progress');
+        if (progEl) progEl.innerText = `${chObj.id}/5 · ${chObj.shortName}`;
+
         const wBadge = document.getElementById('ui-wave-badge');
-        if (wBadge) wBadge.innerText = `${state.wave}/${state.maxWaves}`;
+        if (wBadge) wBadge.innerText = `第 ${state.wave}/${state.maxWaves} 波`;
+
         const sEl = document.getElementById('ui-silver');
         if (sEl) sEl.innerText = state.silver;
         const gEl = document.getElementById('ui-gold');
@@ -3520,14 +3786,16 @@
     }
 
     let bannerTimeout = null;
-    function showBanner(msg) {
+    function showBanner(msg, uiIconKey = 'btn_tactic') {
         const el = document.getElementById('banner-alert');
         const txt = document.getElementById('banner-text');
+        const iconBox = document.getElementById('banner-icon');
         if (!el || !txt) return;
+        if (iconBox) iconBox.innerHTML = renderCustomUiIconHTML(uiIconKey);
         txt.innerText = msg;
         el.classList.remove('opacity-0');
         clearTimeout(bannerTimeout);
-        bannerTimeout = setTimeout(() => el.classList.add('opacity-0'), 2400);
+        bannerTimeout = setTimeout(() => el.classList.add('opacity-0'), 2500);
     }
 
     let toastTimeout = null;
@@ -3567,15 +3835,15 @@
         pendingAdType = type;
         const titles = {
             gold: `${renderCurrencyIcon('gold', 'w-5 h-5')}<span>+100 金元宝</span>`,
-            speed3x: `<span>⚡ 开启 3 倍战斗加速</span>`,
+            speed3x: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('btn_speed')}</span><span>开启 3 倍战斗加速</span>`,
             slot5: `<span>🛡️ 解锁第5帅位（主城左禁卫）</span>`,
             slot6: `<span>🏯 解锁第6帅位（主城右禁卫）</span>`,
             summon: `${renderCurrencyIcon('chest', 'w-5 h-5')}<span>免费名将招募 ×1</span>`,
             double_loot: `${renderCurrencyIcon('gold', 'w-5 h-5')}<span>过关战利品双倍领取</span>`,
-            strat_fire: `<span>🔥 火烧连营锦囊 +1</span>`,
-            strat_thunder: `<span>⚡ 呼风唤雨锦囊 +1</span>`,
-            strat_frost: `<span>❄️ 冰封千里锦囊 +1</span>`,
-            strat_morale: `<span>👑 金蝉脱壳锦囊 +1</span>`
+            strat_fire: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_fire')}</span><span>火烧连营锦囊 +1</span>`,
+            strat_thunder: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_thunder')}</span><span>呼风唤雨锦囊 +1</span>`,
+            strat_frost: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_freeze')}</span><span>冰封千里锦囊 +1</span>`,
+            strat_morale: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_rage')}</span><span>金蝉脱壳锦囊 +1</span>`
         };
         document.getElementById('ad-reward-title').innerHTML = titles[type] || '<span>激励视频奖励</span>';
         const btn = document.getElementById('btn-ad-done');
@@ -3605,7 +3873,7 @@
 
     /**
      * ============================================================================
-     * 11. 全局唯一安全控制器 `window.GameApp` (确保所有内联 onclick 100% 绑定)
+     * 11. 全局唯一安全控制器 `window.GameApp`
      * ============================================================================
      */
     window.GameApp = {
@@ -3627,14 +3895,17 @@
             document.getElementById('battleView').classList.remove('hidden');
             document.getElementById('battleView').classList.add('flex');
             document.getElementById('btn-back-lobby').classList.remove('hidden');
+            document.getElementById('lobby-left-floats').classList.add('hidden');
 
             resizeBattleCanvas();
             updateHeaderUI();
             renderBottomPartyStrip();
             updateStratagemCountsUI();
 
+            // 开战出征时播放当前出战主帅的 {id}_intro.mp3
             voiceActor.pendingInitialIntro = false;
-            voiceActor.speakHeroLine(state.lobbyHeroId, 'intro');
+            const firstHero = state.slots.find(id => id) || state.lobbyHeroId;
+            voiceActor.speakHeroLine(firstHero, 'intro');
 
             if (enemies.length === 0 && !spawner.active) {
                 showStageStartOverlay();
@@ -3652,6 +3923,7 @@
             document.getElementById('mainLobby').classList.remove('hidden');
             document.getElementById('mainLobby').classList.add('flex');
             document.getElementById('btn-back-lobby').classList.add('hidden');
+            document.getElementById('lobby-left-floats').classList.remove('hidden');
 
             refreshLobbyUI();
         },
@@ -3671,8 +3943,6 @@
             idx = (idx + dir + pool.length) % pool.length;
             state.lobbyHeroId = pool[idx].id;
             refreshLobbyUI();
-            voiceActor.pendingInitialIntro = false;
-            voiceActor.speakHeroLine(state.lobbyHeroId, 'intro');
         },
 
         selectChapterInLobby(idx) {
@@ -3692,22 +3962,20 @@
             updateHeaderUI();
         },
 
+        // 大厅点击刘备/中央武将时直接播放 assets/voices/{id}_intro.mp3
         speakHeroLobbyLine() {
             sfx.init();
-            sfx.click();
             voiceActor.pendingInitialIntro = false;
             voiceActor.speakHeroLine(state.lobbyHeroId, 'intro');
         },
 
         speakDetailVoice(mode) {
             sfx.init();
-            sfx.click();
             voiceActor.speakHeroLine(state.currentDetailHeroId, mode);
         },
 
         testVoice(heroId, mode) {
             sfx.init();
-            sfx.click();
             voiceActor.speakHeroLine(heroId, mode);
         },
 
@@ -3832,7 +4100,7 @@
             `;
 
             openModal('modal-hero-detail');
-            voiceActor.speakHeroLine(targetId, 'intro');
+            // 打开名将录详情鉴赏不再自动播放语音（仅在点击试听按钮或派驻上阵时播放）
         },
 
         doStarUpFromDetail(heroId) {
@@ -3848,7 +4116,6 @@
                 closeModal('modal-hero-detail');
                 closeModal('modal-hero-library');
                 refreshLobbyUI();
-                voiceActor.speakHeroLine(heroId, 'intro');
                 showToast(`👑 已设 ${HERO_ROSTER_DB.find(x => x.id === heroId).name} 为大厅主角`);
                 return;
             }
@@ -3856,14 +4123,15 @@
             if (targetSlot === -1) targetSlot = 0;
 
             state.slots[targetSlot] = heroId;
-            state.rage[targetSlot] = 30;
+            state.rage[targetSlot] = 15;
             sfx.starUp();
+            // 派遣上阵时自动播放 {id}_intro.mp3
             voiceActor.speakHeroLine(heroId, 'intro');
             closeModal('modal-hero-detail');
             closeModal('modal-hero-library');
             renderBottomPartyStrip();
             refreshLobbyUI();
-            showToast(`⚔️ #${targetSlot + 1} ${HERO_ROSTER_DB.find(x => x.id === heroId).name}`);
+            showToast(`⚔️ #${targetSlot + 1} ${HERO_ROSTER_DB.find(x => x.id === heroId).name} 奉命出战！`);
         },
 
         openDeployModal(slotIdx) {
@@ -3914,8 +4182,9 @@
             const oldIdx = state.slots.indexOf(heroId);
             if (oldIdx !== -1) { state.slots[oldIdx] = null; state.rage[oldIdx] = 0; }
             state.slots[state.selectedSlotIdx] = heroId;
-            state.rage[state.selectedSlotIdx] = 30;
+            state.rage[state.selectedSlotIdx] = 15;
             sfx.click();
+            // 武将上场：自动播放 assets/voices/{heroId}_intro.mp3
             voiceActor.speakHeroLine(heroId, 'intro');
             closeModal('modal-deploy');
             renderBottomPartyStrip();
@@ -3978,8 +4247,17 @@
                 pulls.push({ hero: picked, isNew });
             }
 
-            const featured = pulls.find(p => p.isNew) || pulls[0];
-            if (featured) voiceActor.speakHeroLine(featured.hero.id, 'intro');
+            // 招募时不再自动播报武将 MP3 语音（仅保留清脆礼盒音效）
+            renderBottomPartyStrip();
+            refreshLobbyUI();
+
+            if (count === 1) {
+                // 单抽成功：关闭招募盲盒面板，弹出专属【🎉 恭喜获得名将/碎片】特写界面
+                closeModal('modal-recruit');
+                renderSinglePullShowcase(pulls[0].hero, pulls[0].isNew);
+                openModal('modal-single-pull');
+                return;
+            }
 
             document.getElementById('recruit-result-box').innerHTML = pulls.map(p => `
                 <div onclick="window.GameApp.closeModal('modal-recruit'); window.GameApp.openHeroDetailModal('${p.hero.id}');" class="rounded-lg border rarity-${p.hero.rarity} bg-stone-950/90 p-1 flex flex-col items-center text-center cursor-pointer active:scale-95">
@@ -3988,9 +4266,26 @@
                     <div class="text-[8px] font-bold ${p.isNew ? 'text-emerald-300' : 'text-amber-300'}">${p.isNew ? 'NEW' : '+10片'}</div>
                 </div>
             `).join('');
+        },
 
-            renderBottomPartyStrip();
-            refreshLobbyUI();
+        starUpFromSinglePull() {
+            const heroId = state.singlePullHeroId;
+            if (!heroId) return;
+            this.doStarUp(heroId);
+            renderSinglePullShowcase(HERO_ROSTER_DB.find(x => x.id === heroId), false);
+        },
+
+        confirmSinglePullReturn() {
+            sfx.click();
+            closeModal('modal-single-pull');
+            // 自动回到上一页（若在战斗中则直接恢复战斗，若在主页大厅则保留在主页大厅）
+            if (state.screen === 'battle') {
+                state.paused = false;
+                const ov = document.getElementById('pause-overlay');
+                if (ov) ov.classList.add('hidden');
+            } else {
+                refreshLobbyUI();
+            }
         },
 
         openStarUpModal() {
@@ -4006,7 +4301,7 @@
             rec.shards -= req;
             rec.star += 1;
             sfx.starUp();
-            voiceActor.speakHeroLine(heroId, 'ult');
+            // 升星时不自动播放武将大招/登场语音，仅播放清脆升星音效
             renderStarUpGrid();
             renderBottomPartyStrip();
             refreshLobbyUI();
@@ -4040,7 +4335,8 @@
         cycleGameSpeed() {
             sfx.click();
             state.speed = state.speed === 1 ? 2 : 1;
-            document.getElementById('btn-speed').innerText = `⚡${state.speed}x`;
+            const lbl = document.getElementById('btn-speed-label');
+            if (lbl) lbl.innerText = `${state.speed}x`;
         },
 
         toggleAutoUlt() {
@@ -4084,7 +4380,8 @@
                 showToastHTML(`${renderCurrencyIcon('gold', 'w-4 h-4')}<span>+100 金元宝</span>`);
             } else if (pendingAdType === 'speed3x') {
                 state.speed = 3;
-                document.getElementById('btn-speed').innerText = '⚡3x';
+                const lbl = document.getElementById('btn-speed-label');
+                if (lbl) lbl.innerText = '3x';
                 showToast('⚡ 已开启 3 倍战斗加速');
             } else if (pendingAdType === 'slot5') {
                 state.slot5Unlocked = true;
@@ -4095,7 +4392,6 @@
                 renderBottomPartyStrip();
                 showToast('🏯 第6帅位（主城右禁卫）已解锁！');
             } else if (pendingAdType === 'summon') {
-                this.openRecruitModal();
                 this.summonHeroes(1, true);
             } else if (pendingAdType === 'double_loot') {
                 if (!state.lastVictoryLoot.doubled) {
@@ -4124,7 +4420,7 @@
 
         switchLanguage(code) {
             state.lang = code;
-            try { localStorage.setItem('sg_td_v196_lang', code); } catch (e) {}
+            try { localStorage.setItem('sg_td_v210_lang', code); } catch (e) {}
             sfx.click();
             applyLanguageUI();
             closeModal('modal-lang');
@@ -4140,7 +4436,7 @@
         toggleVoiceActor() {
             sfx.click();
             voiceActor.enabled = !voiceActor.enabled;
-            try { localStorage.setItem('sg_td_v196_voice', voiceActor.enabled ? '1' : '0'); } catch (e) {}
+            try { localStorage.setItem('sg_td_v210_voice', voiceActor.enabled ? '1' : '0'); } catch (e) {}
             if (!voiceActor.enabled) voiceActor.stopCurrent();
             this.updateVoiceToggleUI();
         },
@@ -4148,7 +4444,7 @@
         toggleWatermarkTrim() {
             sfx.click();
             voiceActor.trimAiWatermark = !voiceActor.trimAiWatermark;
-            try { localStorage.setItem('sg_td_v196_trim_wm', voiceActor.trimAiWatermark ? '1' : '0'); } catch (e) {}
+            try { localStorage.setItem('sg_td_v210_trim_wm', voiceActor.trimAiWatermark ? '1' : '0'); } catch (e) {}
             this.updateVoiceToggleUI();
             showToast(voiceActor.trimAiWatermark ? `✂️ ON (${voiceActor.watermarkTrimSeconds.toFixed(2)}s)` : '✂️ OFF');
         },
@@ -4156,7 +4452,7 @@
         updateTrimSeconds() {
             const val = parseInt(document.getElementById('slider-trim-sec').value, 10) / 100;
             voiceActor.watermarkTrimSeconds = val;
-            try { localStorage.setItem('sg_td_v196_trim_sec', val.toFixed(2)); } catch (e) {}
+            try { localStorage.setItem('sg_td_v210_trim_sec', val.toFixed(2)); } catch (e) {}
             document.getElementById('lbl-trim-sec').innerText = `${val.toFixed(2)}s`;
         },
 
@@ -4196,7 +4492,7 @@
         toggleAutoCutout() {
             sfx.click();
             autoCutoutEnabled = !autoCutoutEnabled;
-            try { localStorage.setItem('sg_td_v196_cutout', autoCutoutEnabled ? '1' : '0'); } catch (e) {}
+            try { localStorage.setItem('sg_td_v210_cutout', autoCutoutEnabled ? '1' : '0'); } catch (e) {}
             [ASSETS.heroes, ASSETS.bosses, ASSETS.enemies, ASSETS.ui].forEach(bucket => {
                 Object.values(bucket).forEach(rec => {
                     if (rec && rec.loaded && rec.rawImg) {
@@ -4229,7 +4525,7 @@
             const c = getAssetCounts();
             document.getElementById('diag-counts-grid').innerHTML = `
                 <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">🖼️ / 🗺️</div><div class="font-black text-emerald-300 text-xs">${c.heroesOk}/20 · ${c.mapsOk}/5</div></div>
-                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">👹 / ⚔️ / UI</div><div class="font-black text-sky-300 text-xs">${c.bossesOk}/5 · ${c.enemiesOk}/5 · ${c.uiOk}/11</div></div>
+                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">👹 / ⚔️ / UI</div><div class="font-black text-sky-300 text-xs">${c.bossesOk}/5 · ${c.enemiesOk}/5 · ${c.uiOk}/13</div></div>
                 <div class="bg-stone-950/90 border border-yellow-400/70 rounded-lg p-1.5"><div class="text-yellow-300/90">🎙️ MP3</div><div class="font-black text-yellow-300 text-xs">${c.voicesOk} / ${c.voicesTotal}</div></div>
             `;
             const voiceItems = Object.entries(voiceActor.mp3Cache).map(([k, rec]) => ({
@@ -4238,7 +4534,7 @@
                 extra: rec.loaded ? `✅ ${voiceActor.getEffectiveDuration(k, 4.5).toFixed(1)}s` : '⚠️ TTS'
             }));
             const visualItems = [
-                ...UI_IDS_11.map(id => ({ path: `ui/${id}.png`, ok: ASSETS.ui[id]?.loaded, extra: ASSETS.ui[id]?.loaded ? '✅' : '🎨 内置矢量' })),
+                ...UI_IDS_13.map(id => ({ path: `ui/${id}.png`, ok: ASSETS.ui[id]?.loaded, extra: ASSETS.ui[id]?.loaded ? '✅' : '🎨 内置矢量' })),
                 ...[1, 2, 3, 4, 5].map(i => ({ path: `maps/map${i}.jpg`, ok: ASSETS.maps[i]?.loaded, extra: ASSETS.maps[i]?.loaded ? '✅' : '🎨 内置沙盘' })),
                 ...HERO_IDS_20.map(id => ({ path: `heroes/${id}.png`, ok: ASSETS.heroes[id]?.loaded, extra: ASSETS.heroes[id]?.loaded ? '✅' : '🎨 内置积木' }))
             ];
@@ -4271,14 +4567,14 @@
         }
     };
 
-    // 首次交互解锁音频并播报刘备登场语音
-    ['pointerdown', 'touchstart', 'click'].forEach(evtName => {
-        document.addEventListener(evtName, () => {
+    // 首次交互解锁音频并播报刘备登场语音（仅当直接点击主城空白处而非具体按钮时触发）
+    ['pointerdown', 'touchstart'].forEach(evtName => {
+        document.addEventListener(evtName, (e) => {
             sfx.init();
             if (voiceActor.pendingInitialIntro) {
                 voiceActor.pendingInitialIntro = false;
-                if (state.screen === 'lobby') {
-                    voiceActor.speakHeroLine('liubei', 'intro');
+                if (state.screen === 'lobby' && (!e.target.closest || !e.target.closest('button'))) {
+                    voiceActor.speakHeroLine(state.lobbyHeroId, 'intro');
                 }
             }
         }, { once: true, passive: true });
@@ -4305,16 +4601,16 @@
         requestAnimationFrame(mainLoop);
     }
 
-    // 立即安全初始化（不依赖外部资源加载完成，防止任何异步阻塞）
+    // 立即安全初始化
     function bootGame() {
-        try { applyCustomUiIcons(); } catch (e) { console.error(e); }
-        try { applyLanguageUI(); } catch (e) { console.error(e); }
-        try { updateHeaderUI(); } catch (e) { console.error(e); }
-        try { refreshLobbyUI(); } catch (e) { console.error(e); }
-        try { renderBottomPartyStrip(); } catch (e) { console.error(e); }
-        try { updateStratagemCountsUI(); } catch (e) { console.error(e); }
-        try { window.GameApp.updateVoiceToggleUI(); } catch (e) { console.error(e); }
-        try { preloadAllLocalAssets(); } catch (e) { console.error(e); }
+        try { applyCustomUiIcons(); } catch (e) {}
+        try { applyLanguageUI(); } catch (e) {}
+        try { updateHeaderUI(); } catch (e) {}
+        try { refreshLobbyUI(); } catch (e) {}
+        try { renderBottomPartyStrip(); } catch (e) {}
+        try { updateStratagemCountsUI(); } catch (e) {}
+        try { window.GameApp.updateVoiceToggleUI(); } catch (e) {}
+        try { preloadAllLocalAssets(); } catch (e) {}
         requestAnimationFrame(mainLoop);
     }
 
