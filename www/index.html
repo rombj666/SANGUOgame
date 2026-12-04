@@ -827,7 +827,7 @@
         </div>
     </div>
 
-    <!-- 弹窗：系统设置 & 剪映去水印滑块 & MP3检测 -->
+    <!-- 弹窗：系统设置 & MP3检测 -->
     <div id="modal-settings" class="modal-backdrop hidden absolute inset-0 bg-black/90 flex items-center justify-center p-3.5">
         <div class="wood-panel w-full max-w-sm rounded-2xl p-4 border-2 border-yellow-400 shadow-2xl flex flex-col max-h-[88%]">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2.5 shrink-0">
@@ -845,16 +845,6 @@
                         <button id="btn-voice-toggle" onclick="window.GameApp.toggleVoiceActor()" class="emerald-btn px-3 py-1 rounded-xl font-black text-xs">
                             ON
                         </button>
-                    </div>
-
-                    <div class="bg-black/45 px-2.5 py-2 rounded-lg border border-amber-500/40 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-amber-100">✂️ 截断末尾AI水印 (<b id="lbl-trim-sec" class="text-yellow-300">1.90s</b>)</span>
-                            <button id="btn-trim-watermark" onclick="window.GameApp.toggleWatermarkTrim()" class="emerald-btn px-2.5 py-0.5 rounded-lg font-black text-[10px]">
-                                ON
-                            </button>
-                        </div>
-                        <input id="slider-trim-sec" type="range" min="150" max="230" value="190" oninput="window.GameApp.updateTrimSeconds()" class="vol-slider w-full">
                     </div>
 
                     <div>
@@ -918,11 +908,6 @@
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2.5 shrink-0">
                 <h3 class="font-guochao text-base font-black text-emerald-300">🖼️ 素材 & MP3 诊断</h3>
                 <button onclick="window.GameApp.closeModal('modal-asset-diag')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
-            </div>
-
-            <div class="bg-stone-950/95 border border-emerald-500/70 rounded-xl p-2 mb-2 flex items-center justify-between shrink-0">
-                <span class="text-xs font-black text-emerald-300">✨ 智能边缘去白底</span>
-                <button id="btn-cutout-toggle" onclick="window.GameApp.toggleAutoCutout()" class="emerald-btn px-3 py-1 rounded-xl font-black text-xs">ON</button>
             </div>
 
             <div id="diag-counts-grid" class="grid grid-cols-3 gap-1.5 mb-2 text-center text-[10px] shrink-0"></div>
@@ -1069,7 +1054,7 @@
 
     /**
      * ============================================================================
-     * 1. 内建高精矢量 2.5D 潮玩图标库 + 本地 PNG 自动去白底热替换 (全套 13 枚 UI 图标)
+     * 1. 内建高精矢量 2.5D 潮玩图标库 + 本地透明 PNG 图标
      * ============================================================================
      */
     const FALLBACK_UI_SVGS = {
@@ -1101,9 +1086,6 @@
         'btn_codex', 'btn_recruit', 'btn_starup', 'btn_speed', 'btn_tactic'
     ];
 
-    let autoCutoutEnabled = true;
-    try { autoCutoutEnabled = localStorage.getItem('sg_td_v210_cutout') !== '0'; } catch (e) {}
-
     const ASSETS = {
         heroes: {},
         maps: {},
@@ -1128,84 +1110,7 @@
         return FALLBACK_UI_SVGS[uiKey] || '';
     }
 
-    function processImageRemoveWhiteBg(rawImg) {
-        const w = rawImg.naturalWidth || rawImg.width;
-        const h = rawImg.naturalHeight || rawImg.height;
-        const offCanvas = document.createElement('canvas');
-        offCanvas.width = w;
-        offCanvas.height = h;
-        const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
-        offCtx.clearRect(0, 0, w, h);
-        offCtx.drawImage(rawImg, 0, 0, w, h);
-
-        if (!autoCutoutEnabled || w === 0 || h === 0) {
-            let fallbackUrl = rawImg.src;
-            try { fallbackUrl = offCanvas.toDataURL('image/png'); } catch (e) {}
-            return { canvas: offCanvas, dataUrl: fallbackUrl };
-        }
-
-        try {
-            const imgData = offCtx.getImageData(0, 0, w, h);
-            const data = imgData.data;
-            const total = w * h;
-            const visited = new Uint8Array(total);
-            const queue = new Int32Array(total);
-            let head = 0;
-            let tail = 0;
-
-            const isNearWhiteBg = (idx) => {
-                const p = idx << 2;
-                if (data[p + 3] < 20) return true;
-                return data[p] >= 235 && data[p + 1] >= 235 && data[p + 2] >= 235;
-            };
-
-            for (let x = 0; x < w; x++) {
-                const top = x;
-                if (!visited[top] && isNearWhiteBg(top)) { visited[top] = 1; queue[tail++] = top; }
-                const bot = (h - 1) * w + x;
-                if (!visited[bot] && isNearWhiteBg(bot)) { visited[bot] = 1; queue[tail++] = bot; }
-            }
-            for (let y = 1; y < h - 1; y++) {
-                const left = y * w;
-                if (!visited[left] && isNearWhiteBg(left)) { visited[left] = 1; queue[tail++] = left; }
-                const right = y * w + (w - 1);
-                if (!visited[right] && isNearWhiteBg(right)) { visited[right] = 1; queue[tail++] = right; }
-            }
-
-            while (head < tail) {
-                const curr = queue[head++];
-                data[(curr << 2) + 3] = 0;
-                const cx = curr % w;
-                const cy = (curr - cx) / w;
-
-                if (cx > 0) { const n = curr - 1; if (!visited[n] && isNearWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
-                if (cx < w - 1) { const n = curr + 1; if (!visited[n] && isNearWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
-                if (cy > 0) { const n = curr - w; if (!visited[n] && isNearWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
-                if (cy < h - 1) { const n = curr + w; if (!visited[n] && isNearWhiteBg(n)) { visited[n] = 1; queue[tail++] = n; } }
-            }
-
-            for (let y = 1; y < h - 1; y++) {
-                for (let x = 1; x < w - 1; x++) {
-                    const idx = y * w + x;
-                    if (visited[idx]) continue;
-                    const touchesBg = visited[idx - 1] || visited[idx + 1] || visited[idx - w] || visited[idx + w];
-                    if (touchesBg) {
-                        const p = idx << 2;
-                        if (data[p] >= 210 && data[p + 1] >= 210 && data[p + 2] >= 210) {
-                            data[p + 3] = Math.min(data[p + 3], 85);
-                        }
-                    }
-                }
-            }
-
-            offCtx.putImageData(imgData, 0, 0);
-            return { canvas: offCanvas, dataUrl: offCanvas.toDataURL('image/png') };
-        } catch (err) {
-            return { canvas: offCanvas, dataUrl: rawImg.src };
-        }
-    }
-
-    function loadSpriteWithCutout(bucket, key, path, enableCutout, onDone) {
+    function loadLocalAssetImage(bucket, key, path, onDone) {
         try {
             const img = new Image();
             const entry = { loaded: false, rawImg: img, canvas: null, dataUrl: path, path };
@@ -1214,11 +1119,6 @@
             img.onload = () => {
                 if (img.naturalWidth > 0) {
                     entry.loaded = true;
-                    if (enableCutout) {
-                        const res = processImageRemoveWhiteBg(img);
-                        entry.canvas = res.canvas;
-                        entry.dataUrl = res.dataUrl;
-                    }
                     if (onDone) onDone(key);
                 }
             };
@@ -1245,11 +1145,11 @@
     }
 
     function preloadAllLocalAssets() {
-        HERO_IDS_20.forEach(id => loadSpriteWithCutout(ASSETS.heroes, id, `assets/heroes/${id}.png`, true, onAssetUpdated));
-        for (let i = 1; i <= 5; i++) loadSpriteWithCutout(ASSETS.maps, i, `assets/maps/map${i}.jpg`, false, onAssetUpdated);
-        BOSS_IDS_5.forEach(bid => loadSpriteWithCutout(ASSETS.bosses, bid, `assets/bosses/${bid}.png`, true, onAssetUpdated));
-        ENEMY_IDS_5.forEach(eid => loadSpriteWithCutout(ASSETS.enemies, eid, `assets/enemies/${eid}.png`, true, onAssetUpdated));
-        UI_IDS_13.forEach(uid => loadSpriteWithCutout(ASSETS.ui, uid, `assets/ui/${uid}.png`, true, onAssetUpdated));
+        HERO_IDS_20.forEach(id => loadLocalAssetImage(ASSETS.heroes, id, `assets/heroes/${id}.png`, onAssetUpdated));
+        for (let i = 1; i <= 5; i++) loadLocalAssetImage(ASSETS.maps, i, `assets/maps/map${i}.jpg`, onAssetUpdated);
+        BOSS_IDS_5.forEach(bid => loadLocalAssetImage(ASSETS.bosses, bid, `assets/bosses/${bid}.png`, onAssetUpdated));
+        ENEMY_IDS_5.forEach(eid => loadLocalAssetImage(ASSETS.enemies, eid, `assets/enemies/${eid}.png`, onAssetUpdated));
+        UI_IDS_13.forEach(uid => loadLocalAssetImage(ASSETS.ui, uid, `assets/ui/${uid}.png`, onAssetUpdated));
         voiceActor.preloadAllMp3Voices();
     }
 
@@ -1330,23 +1230,18 @@
 
     /**
      * ============================================================================
-     * 2. 真人MP3语音引擎（仅部署上场 intro、大招 ult 与 4 大锦囊播放 + 1.90s AI 水印截断）
+     * 2. 真人MP3语音引擎
      * ============================================================================
      */
     class RealMp3VoiceEngine {
         constructor() {
             this.enabled = true;
-            this.trimAiWatermark = true;
-            this.watermarkTrimSeconds = 1.90;
             try {
                 this.enabled = localStorage.getItem('sg_td_v210_voice') !== '0';
-                this.trimAiWatermark = localStorage.getItem('sg_td_v210_trim_wm') !== '0';
-                this.watermarkTrimSeconds = parseFloat(localStorage.getItem('sg_td_v210_trim_sec') || '1.90');
             } catch (e) {}
             this.volume = 1.0;
             this.mp3Cache = {};
             this.currentAudio = null;
-            this.trimTimer = null;
             this.pendingInitialIntro = true;
             this.zhMaleVoice = null;
             this.zhFemaleVoice = null;
@@ -1427,9 +1322,12 @@
                 try {
                     const testPlayer = new Audio(rec.url);
                     testPlayer.volume = this.volume;
+                    this.currentAudio = testPlayer;
+                    testPlayer.addEventListener('ended', () => {
+                        if (this.currentAudio === testPlayer) this.currentAudio = null;
+                    }, { once: true });
                     testPlayer.play().then(() => {
                         this.pendingInitialIntro = false;
-                        this.setupAutoWatermarkCut(testPlayer, rec.duration);
                     }).catch(() => {});
                 } catch (e) {}
             }
@@ -1438,16 +1336,12 @@
         getEffectiveDuration(key, fallbackSec = 4.2) {
             const rec = this.mp3Cache[key];
             if (rec && rec.loaded && rec.duration > 0.3) {
-                if (this.trimAiWatermark && rec.duration > 2.4) {
-                    return Math.max(1.3, rec.duration - this.watermarkTrimSeconds);
-                }
                 return rec.duration;
             }
             return fallbackSec;
         }
 
         stopCurrent() {
-            clearInterval(this.trimTimer);
             if (this.currentAudio) {
                 try {
                     this.currentAudio.pause();
@@ -1458,35 +1352,6 @@
             try {
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             } catch (e) {}
-        }
-
-        setupAutoWatermarkCut(player, rawDuration) {
-            this.currentAudio = player;
-            clearInterval(this.trimTimer);
-            if (!this.trimAiWatermark || !rawDuration || rawDuration <= 2.4) return;
-
-            const stopAt = Math.max(1.3, rawDuration - this.watermarkTrimSeconds);
-            const checkCut = () => {
-                if (!this.currentAudio || this.currentAudio !== player) {
-                    clearInterval(this.trimTimer);
-                    return;
-                }
-                if (player.currentTime >= stopAt - 0.14) {
-                    player.volume = Math.max(0, player.volume * 0.35);
-                }
-                if (player.currentTime >= stopAt || player.ended) {
-                    clearInterval(this.trimTimer);
-                    try {
-                        player.volume = 0;
-                        player.pause();
-                        player.currentTime = 0;
-                    } catch (e) {}
-                    if (this.currentAudio === player) this.currentAudio = null;
-                }
-            };
-
-            player.addEventListener('timeupdate', checkCut);
-            this.trimTimer = setInterval(checkCut, 25);
         }
 
         playKeyWithFallback(key, fallbackText, voiceProfile, fallbackDuration = 4.2, directUrlOverride = null) {
@@ -1508,14 +1373,13 @@
                                 rec.loaded = true;
                                 rec.duration = player.duration;
                             }
-                            this.setupAutoWatermarkCut(player, player.duration);
                         }
                     }, { once: true });
 
-                    if (rec && rec.loaded) {
-                        this.setupAutoWatermarkCut(player, rec.duration);
-                    }
-
+                    this.currentAudio = player;
+                    player.addEventListener('ended', () => {
+                        if (this.currentAudio === player) this.currentAudio = null;
+                    }, { once: true });
                     player.play().catch(() => {
                         this.speakStrictGenderTTS(fallbackText, voiceProfile);
                     });
@@ -4441,21 +4305,6 @@
             this.updateVoiceToggleUI();
         },
 
-        toggleWatermarkTrim() {
-            sfx.click();
-            voiceActor.trimAiWatermark = !voiceActor.trimAiWatermark;
-            try { localStorage.setItem('sg_td_v210_trim_wm', voiceActor.trimAiWatermark ? '1' : '0'); } catch (e) {}
-            this.updateVoiceToggleUI();
-            showToast(voiceActor.trimAiWatermark ? `✂️ ON (${voiceActor.watermarkTrimSeconds.toFixed(2)}s)` : '✂️ OFF');
-        },
-
-        updateTrimSeconds() {
-            const val = parseInt(document.getElementById('slider-trim-sec').value, 10) / 100;
-            voiceActor.watermarkTrimSeconds = val;
-            try { localStorage.setItem('sg_td_v210_trim_sec', val.toFixed(2)); } catch (e) {}
-            document.getElementById('lbl-trim-sec').innerText = `${val.toFixed(2)}s`;
-        },
-
         updateVolumes() {
             const b = parseInt(document.getElementById('slider-bgm').value, 10);
             const s = parseInt(document.getElementById('slider-sfx').value, 10);
@@ -4476,52 +4325,10 @@
                     ? 'emerald-btn px-3 py-1 rounded-xl font-black text-xs'
                     : 'bg-stone-800 border border-stone-600 text-stone-400 px-3 py-1 rounded-xl font-black text-xs';
             }
-            const trimBtn = document.getElementById('btn-trim-watermark');
-            if (trimBtn) {
-                trimBtn.innerText = voiceActor.trimAiWatermark ? 'ON' : 'OFF';
-                trimBtn.className = voiceActor.trimAiWatermark
-                    ? 'emerald-btn px-2.5 py-0.5 rounded-lg font-black text-[10px]'
-                    : 'bg-stone-800 border border-stone-600 text-stone-400 px-2.5 py-0.5 rounded-lg font-black text-[10px]';
-            }
-            const slider = document.getElementById('slider-trim-sec');
-            const lbl = document.getElementById('lbl-trim-sec');
-            if (slider) slider.value = Math.round(voiceActor.watermarkTrimSeconds * 100);
-            if (lbl) lbl.innerText = `${voiceActor.watermarkTrimSeconds.toFixed(2)}s`;
-        },
-
-        toggleAutoCutout() {
-            sfx.click();
-            autoCutoutEnabled = !autoCutoutEnabled;
-            try { localStorage.setItem('sg_td_v210_cutout', autoCutoutEnabled ? '1' : '0'); } catch (e) {}
-            [ASSETS.heroes, ASSETS.bosses, ASSETS.enemies, ASSETS.ui].forEach(bucket => {
-                Object.values(bucket).forEach(rec => {
-                    if (rec && rec.loaded && rec.rawImg) {
-                        const res = processImageRemoveWhiteBg(rec.rawImg);
-                        rec.canvas = res.canvas;
-                        rec.dataUrl = res.dataUrl;
-                    }
-                });
-            });
-            const btn = document.getElementById('btn-cutout-toggle');
-            if (btn) {
-                btn.innerText = autoCutoutEnabled ? 'ON' : 'OFF';
-                btn.className = autoCutoutEnabled
-                    ? 'emerald-btn px-3 py-1 rounded-xl font-black text-xs'
-                    : 'bg-stone-800 border border-stone-600 text-stone-400 px-3 py-1 rounded-xl font-black text-xs';
-            }
-            onAssetUpdated(state.lobbyHeroId);
-            showToast(autoCutoutEnabled ? '✨ 去白底 ON' : '🖼️ 去白底 OFF');
         },
 
         openAssetDiagnosticModal() {
             sfx.click();
-            const btn = document.getElementById('btn-cutout-toggle');
-            if (btn) {
-                btn.innerText = autoCutoutEnabled ? 'ON' : 'OFF';
-                btn.className = autoCutoutEnabled
-                    ? 'emerald-btn px-3 py-1 rounded-xl font-black text-xs'
-                    : 'bg-stone-800 border border-stone-600 text-stone-400 px-3 py-1 rounded-xl font-black text-xs';
-            }
             const c = getAssetCounts();
             document.getElementById('diag-counts-grid').innerHTML = `
                 <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">🖼️ / 🗺️</div><div class="font-black text-emerald-300 text-xs">${c.heroesOk}/20 · ${c.mapsOk}/5</div></div>
