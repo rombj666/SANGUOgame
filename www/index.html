@@ -252,7 +252,7 @@
                 </button>
 
                 <!-- 进度药丸 (如 1/15 · 讨伐黄巾) -->
-                <button onclick="window.GameApp.openModal('modal-rank')" class="slg-pill px-2.5 py-1 rounded-full flex items-center space-x-1.5 active:scale-95 cursor-pointer">
+                <button onclick="window.GameApp.openRankModal()" class="slg-pill px-2.5 py-1 rounded-full flex items-center space-x-1.5 active:scale-95 cursor-pointer">
                     <span class="text-xs">🚩</span>
                     <span id="top-stage-progress" class="text-[11px] font-black text-white tracking-wide">1/15 · 讨伐黄巾</span>
                 </button>
@@ -266,12 +266,12 @@
 
             <!-- 左上无框浮空快捷入口（大厅时显示：官爵 / 礼包码） -->
             <div id="lobby-left-floats" class="flex flex-col items-start space-y-2 pt-1 pl-0.5">
-                <button onclick="window.GameApp.openModal('modal-rank')" class="flex flex-col items-center active:scale-90 cursor-pointer group">
-                    <div class="w-11 h-11 rounded-full slg-pill flex items-center justify-center text-xl border-amber-400/50">
-                        <span id="top-rank-icon">🌾</span>
+                <button onclick="window.GameApp.openRankModal()" class="flex flex-col items-center active:scale-90 cursor-pointer group">
+                    <div class="relative w-16 h-16 rounded-full slg-pill flex items-center justify-center border-amber-400/50">
+                        <span id="top-rank-icon" class="w-full h-full flex items-center justify-center">🌾</span>
                     </div>
-                    <span class="stroke-label text-[10px] font-black leading-none mt-0.5">
-                        官爵·<b id="top-rank-stars" class="text-yellow-300">0★</b>
+                    <span class="stroke-label text-[8px] font-black leading-tight mt-0.5 text-center">
+                        <b id="top-rank-name">布衣</b> · <b id="top-rank-stars" class="text-yellow-300">0★</b>
                     </span>
                 </button>
 
@@ -1021,12 +1021,30 @@
 
     <!-- 弹窗：历史羁绊录 -->
     <div id="modal-bonds" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-3.5">
-        <div class="wood-panel w-full max-w-sm rounded-2xl p-4 border-2 border-amber-400 shadow-2xl flex flex-col max-h-[84%]">
+        <div class="wood-panel w-full max-w-lg rounded-2xl p-3 border-2 border-amber-400 shadow-2xl flex flex-col max-h-[90%]">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2 shrink-0">
-                <h3 class="font-guochao text-base font-black text-yellow-300">🔗 武将羁绊</h3>
+                <h3 class="font-guochao text-sm font-black text-yellow-300">🔗 武将羁绊</h3>
                 <button onclick="window.GameApp.closeModal('modal-bonds')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
             <div id="bonds-modal-list" class="space-y-2 overflow-y-auto no-scrollbar flex-1"></div>
+        </div>
+    </div>
+
+    <div id="modal-bond-art" class="modal-backdrop hidden absolute inset-0 bg-black/95 flex items-center justify-center p-3" onclick="window.GameApp.closeModal('modal-bond-art')">
+        <div class="wood-panel w-full max-w-xl rounded-2xl p-3 border-2 border-amber-400 shadow-2xl flex flex-col max-h-[94%] overflow-y-auto no-scrollbar" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center border-b border-amber-700/60 pb-1.5 mb-2 shrink-0">
+                <h3 id="bond-art-name" class="font-guochao text-sm font-black text-yellow-300"></h3>
+                <button onclick="window.GameApp.closeModal('modal-bond-art')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
+            </div>
+            <div class="w-full aspect-square max-h-[62vh] mx-auto rounded-xl bg-gradient-to-b from-stone-800 to-amber-950/80 border border-amber-700/50 overflow-hidden">
+                <img id="bond-art-image" class="w-full h-full object-contain" alt="">
+            </div>
+            <div class="mt-2 px-1 text-center">
+                <h4 id="bond-art-story-title" class="text-[11px] font-black text-amber-300"></h4>
+                <p id="bond-art-heroes" class="text-[9px] text-stone-300 mt-0.5"></p>
+                <p id="bond-art-story" class="text-[10px] text-amber-100/85 leading-relaxed mt-1"></p>
+                <p id="bond-art-video" class="text-[9px] text-sky-200/85 leading-relaxed mt-1"></p>
+            </div>
         </div>
     </div>
 
@@ -1112,10 +1130,14 @@
         'lvbu', 'diaochan', 'dongzhuo', 'huatuo', 'zhangjiao'
     ];
     const ENEMY_IDS_5 = ['militia', 'cavalry', 'shield', 'archer', 'heavy'];
-    const UI_IDS_13 = [
+    const UI_ASSET_IDS = [
         'castle', 'gold', 'silver', 'chest',
         'tactic_fire', 'tactic_thunder', 'tactic_freeze', 'tactic_rage',
-        'btn_codex', 'btn_recruit', 'btn_starup', 'btn_speed', 'btn_tactic'
+        'btn_codex', 'btn_recruit', 'btn_starup', 'btn_speed', 'btn_tactic',
+        'rank_00_buyi', 'rank_01_tingzhang', 'rank_02_shizhang', 'rank_03_xiaowei',
+        'rank_04_duwei', 'rank_05_zhonglangjiang', 'rank_06_pijiangjun', 'rank_07_pianjiangjun',
+        'rank_08_qianjiangjun', 'rank_09_houjiangjun', 'rank_10_cheqijiangjun', 'rank_11_weijiangjun',
+        'rank_12_dajiangjun', 'rank_13_liehou', 'rank_14_wangjue', 'rank_15_tianzi'
     ];
 
     const ASSETS = {
@@ -1141,6 +1163,11 @@
             return `<img src="${rec.dataUrl}" alt="${uiKey}" class="w-full h-full object-contain drop-shadow">`;
         }
         return FALLBACK_UI_SVGS[uiKey] || '';
+    }
+
+    function renderRankIconHTML(rank) {
+        if (!rank.assetId) return `<span class="text-2xl">${rank.icon}</span>`;
+        return `<img src="assets/ui/${rank.assetId}.png" alt="${rank.name}" class="w-full h-full object-contain drop-shadow-lg">`;
     }
 
     function loadLocalAssetImage(bucket, key, path, onDone) {
@@ -1186,7 +1213,7 @@
             loadLocalAssetImage(ASSETS.bosses, bossId, chapter.bossPath, onAssetUpdated);
         });
         ENEMY_IDS_5.forEach(eid => loadLocalAssetImage(ASSETS.enemies, eid, `assets/enemies/${eid}.png`, onAssetUpdated));
-        UI_IDS_13.forEach(uid => loadLocalAssetImage(ASSETS.ui, uid, `assets/ui/${uid}.png`, onAssetUpdated));
+        UI_ASSET_IDS.forEach(uid => loadLocalAssetImage(ASSETS.ui, uid, `assets/ui/${uid}.png`, onAssetUpdated));
         voiceActor.preloadAllMp3Voices();
     }
 
@@ -1257,7 +1284,7 @@
             bossesOk: bossIds.filter(id => ASSETS.bosses[id]?.loaded).length,
             bossesTotal: bossIds.length,
             enemiesOk: ENEMY_IDS_5.filter(id => ASSETS.enemies[id]?.loaded).length,
-            uiOk: UI_IDS_13.filter(id => ASSETS.ui[id]?.loaded).length,
+            uiOk: UI_ASSET_IDS.filter(id => ASSETS.ui[id]?.loaded).length,
             voicesOk,
             voicesTotal: voiceKeys.length
         };
@@ -1976,22 +2003,22 @@
     ];
 
     const RANKS_DB = [
-        { stars: 0, name: '布衣', icon: '🌾', atkBonus: 0 },
-        { stars: 1, name: '亭长', icon: '📜', atkBonus: 0.02 },
-        { stars: 2, name: '什长', icon: '🛡️', atkBonus: 0.04 },
-        { stars: 3, name: '校尉', icon: '🗡️', atkBonus: 0.06 },
-        { stars: 4, name: '都尉', icon: '🏹', atkBonus: 0.08 },
-        { stars: 5, name: '中郎将', icon: '⚔️', atkBonus: 0.10 },
-        { stars: 6, name: '裨将军', icon: '🐎', atkBonus: 0.12 },
-        { stars: 7, name: '偏将军', icon: '🛡️', atkBonus: 0.14 },
-        { stars: 8, name: '前将军', icon: '⚔️', atkBonus: 0.16 },
-        { stars: 9, name: '后将军', icon: '🏹', atkBonus: 0.18 },
-        { stars: 10, name: '车骑将军', icon: '🐉', atkBonus: 0.20 },
-        { stars: 11, name: '卫将军', icon: '🦅', atkBonus: 0.22 },
-        { stars: 12, name: '大将军', icon: '👑', atkBonus: 0.24 },
-        { stars: 13, name: '列侯', icon: '🏯', atkBonus: 0.26 },
-        { stars: 14, name: '王爵', icon: '🐲', atkBonus: 0.28 },
-        { stars: 15, name: '天子', icon: '👑', atkBonus: 0.30 }
+        { stars: 0, name: '布衣', icon: '🌾', assetId: 'rank_00_buyi', atkBonus: 0 },
+        { stars: 1, name: '亭长', icon: '📜', assetId: 'rank_01_tingzhang', atkBonus: 0.02 },
+        { stars: 2, name: '什长', icon: '🛡️', assetId: 'rank_02_shizhang', atkBonus: 0.04 },
+        { stars: 3, name: '校尉', icon: '🗡️', assetId: 'rank_03_xiaowei', atkBonus: 0.06 },
+        { stars: 4, name: '都尉', icon: '🏹', assetId: 'rank_04_duwei', atkBonus: 0.08 },
+        { stars: 5, name: '中郎将', icon: '⚔️', assetId: 'rank_05_zhonglangjiang', atkBonus: 0.10 },
+        { stars: 6, name: '裨将军', icon: '🐎', assetId: 'rank_06_pijiangjun', atkBonus: 0.12 },
+        { stars: 7, name: '偏将军', icon: '🛡️', assetId: 'rank_07_pianjiangjun', atkBonus: 0.14 },
+        { stars: 8, name: '前将军', icon: '⚔️', assetId: 'rank_08_qianjiangjun', atkBonus: 0.16 },
+        { stars: 9, name: '后将军', icon: '🏹', assetId: 'rank_09_houjiangjun', atkBonus: 0.18 },
+        { stars: 10, name: '车骑将军', icon: '🐉', assetId: 'rank_10_cheqijiangjun', atkBonus: 0.20 },
+        { stars: 11, name: '卫将军', icon: '🦅', assetId: 'rank_11_weijiangjun', atkBonus: 0.22 },
+        { stars: 12, name: '大将军', icon: '👑', assetId: 'rank_12_dajiangjun', atkBonus: 0.24 },
+        { stars: 13, name: '列侯', icon: '🏯', assetId: 'rank_13_liehou', atkBonus: 0.26 },
+        { stars: 14, name: '王爵', icon: '🐲', assetId: 'rank_14_wangjue', atkBonus: 0.28 },
+        { stars: 15, name: '天子', icon: '👑', assetId: 'rank_15_tianzi', atkBonus: 0.30 }
     ];
 
     const LOBBY_BG_TIERS = [
@@ -3728,28 +3755,57 @@
                     const h = HERO_ROSTER_DB.find(x => x.id === hid);
                     const onField = deployedIds.includes(hid);
                     const owned = state.roster[hid].owned;
-                    return `<span onclick="window.GameApp.closeModal('modal-bonds'); window.GameApp.openHeroDetailModal('${hid}');" class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                    return `<span onclick="window.GameApp.closeModal('modal-bonds'); window.GameApp.openHeroDetailModal('${hid}');" class="inline-flex items-center space-x-1 px-1 py-0.5 rounded text-[8px] font-bold border cursor-pointer ${
                         onField ? 'bg-amber-700/85 border-yellow-300 text-white' : owned ? 'bg-stone-900 border-stone-600 text-stone-200' : 'bg-stone-950 border-stone-800 text-stone-500'
                     }"><span class="w-4 h-4 inline-block">${renderHeroAvatarHTML(hid, false)}</span><span>${h.name}</span></span>`;
                 }).join(' ');
                 return `
-                    <div class="rounded-xl p-2.5 border ${isAct ? 'bg-amber-950/90 border-yellow-400' : 'bg-stone-950/80 border-stone-700'}">
-                        <div class="flex justify-between items-center mb-1">
-                            <span class="text-xs font-black text-yellow-300">${b.icon} ${b.name}</span>
-                            <span class="text-[10px] font-black ${storyUnlocked ? 'text-emerald-300' : 'text-stone-400'}">${storyUnlocked ? `📜 故事已解锁 · ${b.desc}` : `收集 ${collectedCount}/${b.heroes.length} · ${b.desc}`}</span>
-                        </div>
-                        <div class="flex flex-wrap gap-1 mt-1">${badges}</div>
-                        ${storyUnlocked ? `
-                            <div class="mt-2 rounded-lg border border-amber-700/60 bg-black/35 p-2">
-                                <div class="text-[10px] font-black text-amber-300">📖 ${b.storyTitle}</div>
-                                <p class="text-[10px] text-amber-100/85 leading-relaxed mt-1">${b.story}</p>
-                                <p class="text-[9px] text-sky-200/85 leading-relaxed mt-1">🎬 短片方向：${b.videoBrief}</p>
+                    <div class="rounded-xl p-2 border ${isAct ? 'bg-amber-950/90 border-yellow-400' : 'bg-stone-950/80 border-stone-700'}">
+                        <div class="flex items-start gap-2.5">
+                            <button onclick="window.GameApp.openBondArt('${b.id}')" aria-label="放大查看${b.name}" class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-lg border border-amber-700/50 bg-gradient-to-b from-stone-800 to-amber-950/80 overflow-hidden active:scale-95">
+                                <img src="assets/bonds/bond_${b.id}.png" alt="${b.name}" loading="lazy" decoding="async" class="w-full h-full object-contain">
+                                <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-bold text-amber-100 py-0.5">点击放大</span>
+                            </button>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[11px] font-black text-yellow-300 truncate">${b.name}</span>
+                                    <span class="text-[8px] font-black shrink-0 ${isAct ? 'text-emerald-300' : 'text-stone-400'}">${isAct ? '已激活' : '未激活'}</span>
+                                </div>
+                                <div class="text-[8px] text-amber-200/80 mt-0.5">${b.desc}</div>
+                                <div class="text-[8px] text-stone-400 mt-0.5">${storyUnlocked ? '📜 故事已解锁' : `收集 ${collectedCount}/${b.heroes.length}`}</div>
+                                <div class="flex flex-wrap gap-1 mt-1.5">${badges}</div>
                             </div>
-                        ` : ''}
+                        </div>
+                        <div class="text-[8px] text-stone-400 mt-1">${storyUnlocked ? '点击图案阅读组合故事' : `集齐 ${b.heroes.length} 位武将解锁故事`}</div>
                     </div>
                 `;
             }).join('');
         }
+    }
+
+    function openBondArt(bondId) {
+        const bond = BONDS_DB.find(item => item.id === bondId);
+        if (!bond) {
+            console.error('Cannot open artwork for unknown bond:', bondId);
+            return;
+        }
+
+        const collectedCount = bond.heroes.filter(id => state.roster[id].owned).length;
+        const storyUnlocked = collectedCount === bond.heroes.length;
+        const image = document.getElementById('bond-art-image');
+        const storyTitle = document.getElementById('bond-art-story-title');
+        const story = document.getElementById('bond-art-story');
+        const videoBrief = document.getElementById('bond-art-video');
+        const heroNames = bond.heroes.map(id => HERO_ROSTER_DB.find(hero => hero.id === id)?.name || id);
+
+        image.src = `assets/bonds/bond_${bond.id}.png`;
+        image.alt = bond.name;
+        document.getElementById('bond-art-name').innerText = bond.name;
+        storyTitle.innerText = storyUnlocked ? bond.storyTitle : '羁绊故事尚未解锁';
+        document.getElementById('bond-art-heroes').innerText = `组合武将：${heroNames.join('、')}`;
+        story.innerText = storyUnlocked ? bond.story : `集齐 ${bond.heroes.length} 位组合武将后解锁故事。当前 ${collectedCount}/${bond.heroes.length}。`;
+        videoBrief.innerText = storyUnlocked ? `短片方向：${bond.videoBrief}` : '';
+        openModal('modal-bond-art');
     }
 
     function openStratagemModal() {
@@ -4013,7 +4069,9 @@
 
         const r = getCurrentRank();
         const rIcon = document.getElementById('top-rank-icon');
-        if (rIcon) rIcon.innerText = r.icon;
+        if (rIcon) rIcon.innerHTML = renderRankIconHTML(r);
+        const rName = document.getElementById('top-rank-name');
+        if (rName) rName.innerText = r.name;
         const rStars = document.getElementById('top-rank-stars');
         if (rStars) rStars.innerText = `${state.rankStars}★`;
 
@@ -4024,16 +4082,23 @@
                 ? `下一阶：${RANKS_DB[state.rankStars + 1].name}`
                 : `下一阶：天子·${state.rankStars - RANKS_DB.length + 2}重`;
             rList.innerHTML = `
-                <div class="rounded-lg border border-yellow-500/60 bg-amber-950/80 p-2 mb-2">
-                    <div class="font-black text-yellow-300">${r.icon} 当前官阶：${r.name} (+${Math.round(r.atkBonus * 100)}%)</div>
-                    <div class="text-[10px] text-amber-100/85 mt-1">战勋 ${state.rankStars} · 第 ${state.endlessCycle + 1} 周目 · ${nextRankLabel}</div>
+                <div class="rounded-lg border border-yellow-500/60 bg-amber-950/80 p-2 mb-2 flex items-center gap-2">
+                    <div class="w-16 h-16 shrink-0">${renderRankIconHTML(r)}</div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-black text-yellow-300">当前官阶：${r.name} · 攻击 +${Math.round(r.atkBonus * 100)}%</div>
+                        <div class="text-[9px] text-amber-100/85 mt-1">战勋 ${state.rankStars} · 第 ${state.endlessCycle + 1} 周目</div>
+                        <div class="text-[9px] text-amber-200/75 mt-0.5">${nextRankLabel}</div>
+                    </div>
                 </div>
                 ${RANKS_DB.map(item => `
-                <div class="flex justify-between items-center p-2 rounded-lg border ${
+                <div class="flex justify-between items-center gap-2 p-1.5 rounded-lg border ${
                     item.stars === activeRankStars ? 'bg-amber-900/90 border-yellow-400 text-yellow-300 font-black' : 'bg-stone-950/70 border-stone-800 text-amber-200/80'
                 }">
-                    <span>${item.icon} ${item.name} (+${Math.round(item.atkBonus * 100)}%)</span>
-                    <span>${item.stars}★</span>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-11 h-11 shrink-0 inline-flex items-center justify-center">${renderRankIconHTML(item)}</span>
+                        <span class="text-[9px] font-bold truncate">${item.name} · 攻击 +${Math.round(item.atkBonus * 100)}%</span>
+                    </div>
+                    <span class="text-[9px] shrink-0">${item.stars}★</span>
                 </div>
                 `).join('')}
             `;
@@ -4150,6 +4215,11 @@
     window.GameApp = {
         openModal,
         closeModal,
+        openBondArt,
+        openRankModal() {
+            refreshLobbyUI();
+            openModal('modal-rank');
+        },
         onSlotClicked,
         triggerHeroUltimate,
         triggerAdReward,
@@ -4792,7 +4862,7 @@
             const bossIds = [...new Set(CHAPTERS.map(ch => ch.bossId))];
             document.getElementById('diag-counts-grid').innerHTML = `
                 <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">🖼️ / 🗺️</div><div class="font-black text-emerald-300 text-xs">${c.heroesOk}/${getHeroIds().length} · ${c.mapsOk}/${c.mapsTotal}</div></div>
-                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">👹 / ⚔️ / UI</div><div class="font-black text-sky-300 text-xs">${c.bossesOk}/${c.bossesTotal} · ${c.enemiesOk}/5 · ${c.uiOk}/13</div></div>
+                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">👹 / ⚔️ / UI</div><div class="font-black text-sky-300 text-xs">${c.bossesOk}/${c.bossesTotal} · ${c.enemiesOk}/5 · ${c.uiOk}/${UI_ASSET_IDS.length}</div></div>
                 <div class="bg-stone-950/90 border border-yellow-400/70 rounded-lg p-1.5"><div class="text-yellow-300/90">🎙️ MP3</div><div class="font-black text-yellow-300 text-xs">${c.voicesOk} / ${c.voicesTotal}</div></div>
             `;
             const voiceItems = Object.entries(voiceActor.mp3Cache).map(([k, rec]) => ({
@@ -4801,7 +4871,7 @@
                 extra: rec.loaded ? `✅ ${voiceActor.getEffectiveDuration(k, 4.5).toFixed(1)}s` : '⚠️ TTS'
             }));
             const visualItems = [
-                ...UI_IDS_13.map(id => ({ path: `ui/${id}.png`, ok: ASSETS.ui[id]?.loaded, extra: ASSETS.ui[id]?.loaded ? '✅' : '🎨 内置矢量' })),
+                ...UI_ASSET_IDS.map(id => ({ path: `ui/${id}.png`, ok: ASSETS.ui[id]?.loaded, extra: ASSETS.ui[id]?.loaded ? '✅' : '🎨 内置矢量' })),
                 ...CHAPTERS.map(ch => ({ path: ch.mapPath.replace(/^assets\//, ''), ok: ASSETS.maps[ch.id]?.loaded, extra: ASSETS.maps[ch.id]?.loaded ? '✅' : '⚠️ 未载入' })),
                 ...bossIds.map(id => {
                     const chapter = CHAPTERS.find(ch => ch.bossId === id);
