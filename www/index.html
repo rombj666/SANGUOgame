@@ -55,6 +55,7 @@
         #mainLobby { position: relative; z-index: 200; }
         #battleView { position: relative; z-index: 100; }
         .modal-backdrop { z-index: 500; }
+        #modal-hero-detail { z-index: 620; }
         .modal-backdrop.hidden { display: none !important; pointer-events: none !important; }
         .non-blocking-hud { pointer-events: none !important; }
 
@@ -208,6 +209,13 @@
             border-color: #fef08a !important;
         }
 
+        @keyframes starUpSuccessGlow {
+            0%, 100% { filter: drop-shadow(0 0 0 rgba(253, 224, 71, 0)); transform: scale(1); }
+            35% { filter: drop-shadow(0 0 22px rgba(253, 224, 71, 1)); transform: scale(1.08); }
+            70% { filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.9)); transform: scale(1.03); }
+        }
+        .star-up-success-glow { animation: starUpSuccessGlow 1s ease-out; }
+
         @keyframes congratsBurst {
             0% { transform: scale(0.75); opacity: 0; }
             70% { transform: scale(1.04); opacity: 1; }
@@ -270,12 +278,13 @@
                     <div class="relative w-16 h-16 rounded-full slg-pill flex items-center justify-center border-amber-400/50">
                         <span id="top-rank-icon" class="w-full h-full flex items-center justify-center">🌾</span>
                     </div>
-                    <span class="stroke-label text-[8px] font-black leading-tight mt-0.5 text-center">
+                    <span class="stroke-label text-[8px] font-black leading-tight mt-0.5 text-center inline-flex items-center justify-center space-x-0.5">
+                        <img src="assets/ui/ui_rank_badge.png" alt="" class="w-4 h-4 object-contain drop-shadow">
                         <b id="top-rank-name">布衣</b> · <b id="top-rank-stars" class="text-yellow-300">0★</b>
                     </span>
                 </button>
 
-                <button onclick="window.GameApp.openSettingsModal()" class="flex flex-col items-center active:scale-90 cursor-pointer">
+                <button onclick="window.GameApp.openGiftCodeModal()" class="flex flex-col items-center active:scale-90 cursor-pointer" aria-label="礼包兑换">
                     <div id="left-float-chest" class="w-11 h-11 flex items-center justify-center"></div>
                     <span class="stroke-label text-[10px] font-black leading-none mt-0.5">礼包码</span>
                 </button>
@@ -320,7 +329,7 @@
         <div class="non-blocking-hud absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/75 z-0"></div>
 
         <!-- 顶部主标题 -->
-        <div class="relative z-10 text-center pt-10 pointer-events-none">
+        <div class="relative z-10 text-center pt-16 pointer-events-none">
             <h1 data-i18n="app_title" class="font-guochao text-xl font-black text-yellow-300 stroke-label tracking-widest">
                 三国塔防：主公请留步
             </h1>
@@ -333,32 +342,32 @@
                  ontouchmove="window.GameApp.tiltLobbyToyTouch(event)"
                  ontouchend="window.GameApp.resetLobbyToy()"
                  class="relative z-10 flex-1 flex flex-col items-center justify-center px-3 my-auto">
-            <div class="w-full flex items-center justify-between">
-                <button onclick="window.GameApp.cycleLobbyHero(-1)" class="slg-pill w-9 h-9 rounded-full text-yellow-300 font-black text-sm flex items-center justify-center active:scale-90 cursor-pointer">
-                    ◀
-                </button>
-
+            <div class="relative flex items-center justify-center">
                 <div onclick="window.GameApp.speakHeroLobbyLine()" class="relative flex flex-col items-center justify-center cursor-pointer" title="点击播放武将登场配音">
                     <div class="pedestal-glow absolute bottom-2 w-56 h-12 rounded-full non-blocking-hud"></div>
                     <div id="lobby-toy-model" class="w-56 h-56 sm:w-60 sm:h-60 flex items-center justify-center toy-showcase-float"></div>
                 </div>
-
-                <button onclick="window.GameApp.cycleLobbyHero(1)" class="slg-pill w-9 h-9 rounded-full text-yellow-300 font-black text-sm flex items-center justify-center active:scale-90 cursor-pointer">
-                    ▶
-                </button>
             </div>
 
             <!-- 底部轻量化名将铭牌胶囊 + 语音/鉴赏按钮 -->
-            <div class="flex items-center space-x-2 mt-1">
+            <div class="flex items-center justify-center space-x-1 mt-1">
                 <button onclick="window.GameApp.speakHeroLobbyLine()" class="slg-pill w-8 h-8 rounded-full flex items-center justify-center text-sm text-emerald-300 active:scale-90 cursor-pointer" title="试听语音">
                     🔊
                 </button>
 
-                <div onclick="window.GameApp.openHeroDetailModal()" class="slg-pill rounded-full px-4 py-1 flex items-center space-x-2 cursor-pointer active:scale-95">
+                <button onclick="window.GameApp.cycleLobbyHero(-1)" class="slg-pill w-8 h-8 shrink-0 rounded-full text-yellow-300 font-black text-sm flex items-center justify-center active:scale-90 cursor-pointer" aria-label="上一位武将">
+                    ◀
+                </button>
+
+                <div onclick="window.GameApp.openHeroDetailModal()" class="slg-pill rounded-full px-3 py-1 flex items-center space-x-1.5 cursor-pointer active:scale-95 min-w-0">
                     <span id="lobby-hero-badge" class="text-[10px] font-black px-1.5 py-0.2 rounded bg-sky-600 text-white">R·蜀</span>
-                    <span id="lobby-hero-name" class="font-guochao text-sm font-black text-white">刘备</span>
-                    <span id="lobby-hero-stars" class="text-xs text-yellow-400 font-black">★☆☆☆☆</span>
+                    <span id="lobby-hero-name" class="font-guochao text-sm font-black text-white whitespace-nowrap">刘备</span>
+                    <span id="lobby-hero-stars" class="text-[10px] text-yellow-400 font-black whitespace-nowrap">★☆☆☆☆</span>
                 </div>
+
+                <button onclick="window.GameApp.cycleLobbyHero(1)" class="slg-pill w-8 h-8 shrink-0 rounded-full text-yellow-300 font-black text-sm flex items-center justify-center active:scale-90 cursor-pointer" aria-label="下一位武将">
+                    ▶
+                </button>
 
                 <button onclick="window.GameApp.openHeroDetailModal()" class="slg-pill w-8 h-8 rounded-full flex items-center justify-center text-sm text-yellow-300 active:scale-90 cursor-pointer" title="3D鉴赏">
                     🔍
@@ -429,7 +438,9 @@
 
                 <button onclick="window.GameApp.openModal('modal-bonds')" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
                     <span id="lobby-bond-count" class="absolute -top-0.5 right-1 bg-amber-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300">0/0</span>
-                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center text-xl">🔗</div>
+                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
+                        <img src="assets/ui/ui_bond_badge.png" alt="" class="w-9 h-9 object-contain drop-shadow">
+                    </div>
                     <span class="stroke-label font-guochao text-[11px] font-black mt-1">武将羁绊</span>
                 </button>
             </nav>
@@ -459,7 +470,7 @@
                 </div>
 
                 <button onclick="window.GameApp.openModal('modal-bonds')" class="slg-pill px-2 py-0.5 rounded-full text-[10px] font-black text-amber-200 flex items-center space-x-0.5 active:scale-95 cursor-pointer">
-                    <span>🔗</span><span id="ui-bond-count">0</span>
+                    <img src="assets/ui/ui_bond_badge.png" alt="" class="w-4 h-4 object-contain"><span id="ui-bond-count">0</span>
                 </button>
             </div>
 
@@ -523,8 +534,8 @@
             </div>
 
             <!-- 电影级无双大招 Cut-in 特写横幅 -->
-            <div id="ult-cutin-overlay" class="non-blocking-hud hidden absolute top-16 inset-x-0 z-30 overflow-hidden py-1">
-                <div class="mx-2.5 rounded-2xl border-2 border-yellow-300 bg-gradient-to-r from-black/95 via-red-950/95 to-amber-900/95 px-3 py-1.5 shadow-[0_0_32px_rgba(251,191,36,0.95)] flex flex-col">
+            <div id="ult-cutin-overlay" class="non-blocking-hud hidden absolute top-[40%] inset-x-0 z-30 overflow-hidden py-1">
+                <div class="mx-2.5 rounded-2xl border border-yellow-300/70 bg-gradient-to-r from-black/55 via-red-950/65 to-amber-900/65 px-3 py-1.5 shadow-[0_0_18px_rgba(251,191,36,0.45)] flex flex-col">
                     <div class="flex items-center space-x-3">
                         <div id="ult-cutin-portrait" class="w-14 h-14 shrink-0 flex items-center justify-center drop-shadow-lg"></div>
                         <div class="min-w-0 flex-1">
@@ -651,7 +662,7 @@
                 </div>
             </div>
 
-            <!-- 底部交互按钮：若碎片足够升星则显示【⭐ 立即升星】+【收下并返回】 -->
+            <!-- 招募结束后可继续招募，或返回进入招募前的页面 -->
             <div id="sp-action-buttons" class="grid grid-cols-1 gap-2"></div>
         </div>
     </div>
@@ -816,7 +827,7 @@
                      ontouchend="window.GameApp.resetShowcaseToy()"
                      class="relative rounded-2xl border-2 border-amber-500/70 bg-gradient-to-b from-stone-900 via-amber-950/60 to-stone-950 p-3 flex flex-col items-center justify-center overflow-hidden cursor-pointer">
                     <div class="pedestal-glow absolute bottom-2 w-52 h-12 rounded-full non-blocking-hud"></div>
-                    <div id="det-toy-container" class="w-44 h-44 flex items-center justify-center toy-showcase-float z-10"></div>
+                    <div id="det-toy-container" class="w-52 h-52 flex items-center justify-center toy-showcase-float z-10"></div>
 
                     <div class="text-center z-10 mt-1">
                         <div class="flex items-center justify-center space-x-2">
@@ -920,14 +931,24 @@
                     <span id="settings-asset-summary" class="bg-black/40 px-2 py-0.5 rounded text-[10px] text-yellow-300">...</span>
                 </button>
 
-                <div class="bg-stone-950/85 border border-amber-600/50 rounded-xl p-2.5">
-                    <div class="flex space-x-1.5">
-                        <input id="promo-input" type="text" placeholder="VIP666 / SANGUO888" class="flex-1 bg-stone-900 border border-amber-500/60 rounded-lg px-2.5 py-1.5 text-xs font-black text-yellow-300 uppercase focus:outline-none">
-                        <button onclick="window.GameApp.redeemPromoCode()" class="gold-btn px-3 py-1.5 rounded-lg font-black text-xs flex items-center justify-center">
-                            <span id="promo-chest-icon" class="w-4 h-4 inline-flex items-center justify-center"></span>
-                        </button>
-                    </div>
-                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 独立兑换码输入框 -->
+    <div id="modal-gift-code" class="modal-backdrop hidden absolute inset-0 bg-black/90 flex items-center justify-center p-4">
+        <div class="wood-panel w-full max-w-xs rounded-2xl p-4 border-2 border-yellow-400 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-amber-700/60 pb-2 mb-3">
+                <h3 class="font-guochao text-base font-black text-yellow-300">🎁 礼包兑换</h3>
+                <button onclick="window.GameApp.closeModal('modal-gift-code')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
+            </div>
+            <label for="promo-input" class="block text-[10px] font-bold text-amber-200 mb-1.5">请输入礼包码</label>
+            <div class="flex space-x-1.5">
+                <input id="promo-input" type="text" placeholder="VIP666 / SANGUO888" class="flex-1 min-w-0 bg-stone-900 border border-amber-500/60 rounded-lg px-2.5 py-2 text-xs font-black text-yellow-300 uppercase focus:outline-none">
+                <button onclick="window.GameApp.redeemPromoCode()" class="gold-btn px-3 py-2 rounded-lg font-black text-xs flex items-center justify-center space-x-1">
+                    <span id="promo-chest-icon" class="w-4 h-4 inline-flex items-center justify-center"></span>
+                    <span>兑换</span>
+                </button>
             </div>
         </div>
     </div>
@@ -975,55 +996,113 @@
         </div>
     </div>
 
-    <!-- 弹窗：名将招募盲盒 -->
-    <div id="modal-recruit" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-3.5">
-        <div class="wood-panel w-full max-w-sm rounded-2xl p-4 border-2 border-amber-400 shadow-2xl text-center">
-            <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-3">
-                <div class="flex items-center space-x-1.5">
-                    <span id="recruit-title-chest" class="w-5 h-5 inline-flex items-center justify-center"></span>
+    <!-- 独立页面：名将招募 -->
+    <div id="modal-recruit" class="modal-backdrop hidden absolute inset-0 flex flex-col overflow-hidden text-white"
+         style="background-image: linear-gradient(180deg, rgba(20, 12, 8, 0.3) 0%, rgba(10, 7, 5, 0.58) 100%), url('assets/backgrounds/recruit_hall.jpg'); background-size: cover; background-position: center;">
+        <header class="shrink-0 flex items-center justify-between gap-2 px-3 pt-3 pb-2 border-b border-amber-400/50 bg-black/30">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="recruit-title-chest" class="w-7 h-7 shrink-0 inline-flex items-center justify-center"></span>
+                <div class="min-w-0">
                     <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="menu_gacha">名将招募</h3>
+                    <div class="text-[9px] text-amber-100/80">广纳天下英才</div>
                 </div>
-                <button onclick="window.GameApp.closeModal('modal-recruit')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
-            <div id="recruit-preview-row" class="grid grid-cols-5 gap-1.5 mb-3"></div>
-            <div class="grid grid-cols-2 gap-2 mb-2.5">
-                <button onclick="window.GameApp.summonHeroes(1)" class="wood-panel py-2.5 rounded-xl font-black text-xs text-amber-200 active:scale-95 flex items-center justify-center space-x-1 cursor-pointer">
-                    <span>招募 ×1 ·</span>
-                    <span id="recruit-gold-1" class="w-4 h-4 inline-flex items-center justify-center"></span>
-                    <span>100</span>
-                </button>
-                <button onclick="window.GameApp.summonHeroes(5)" class="gold-btn py-2.5 rounded-xl font-black text-xs active:scale-95 flex items-center justify-center space-x-1">
-                    <span>五连 ×5 ·</span>
-                    <span id="recruit-gold-5" class="w-4 h-4 inline-flex items-center justify-center"></span>
-                    <span>450</span>
-                </button>
+            <div class="shrink-0 rounded-full bg-black/55 border border-yellow-500/50 px-2.5 py-1 text-[10px] font-black text-yellow-200">
+                <span id="recruit-gold-header-icon" class="w-4 h-4 inline-flex items-center justify-center align-middle"></span>
+                <span id="recruit-gold-balance">600</span>
             </div>
-            <button onclick="window.GameApp.triggerAdReward('summon')" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs">
-                🎬 观看激励广告免费招募 1 次
-            </button>
-            <div id="recruit-result-box" class="mt-3 grid grid-cols-5 gap-1.5"></div>
-        </div>
+        </header>
+        <main class="flex-1 min-h-0 flex flex-col p-2.5">
+            <section class="flex-1 min-h-0 flex flex-col items-center justify-center text-center">
+                <div class="pedestal-glow w-40 h-8 rounded-full"></div>
+                <div id="recruit-selected-portrait" class="w-44 h-44 sm:w-52 sm:h-52 -mt-7 flex items-center justify-center drop-shadow-2xl"></div>
+                <div class="bg-black/65 border border-amber-400/70 rounded-full px-5 py-1.5 -mt-1">
+                    <div id="recruit-selected-name" class="font-guochao text-lg font-black text-yellow-200">关羽</div>
+                    <div id="recruit-selected-badge" class="text-[9px] font-black text-amber-100">SSR · 蜀</div>
+                </div>
+            </section>
+            <section class="shrink-0 max-h-[60%] flex flex-col overflow-hidden rounded-2xl border border-amber-400/60 bg-black/65">
+                <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-2">
+                    <div class="text-[9px] font-black text-amber-200 mb-1">本期名将展示 · 招募结果随机</div>
+                    <div id="recruit-preview-row" class="grid grid-cols-5 gap-1.5 mb-2"></div>
+                    <button onclick="window.GameApp.summonHeroes(1)" class="wood-panel w-full py-2.5 rounded-xl font-black text-xs text-amber-200 active:scale-95 flex items-center justify-center space-x-1 cursor-pointer">
+                        <span>招募 ×1 ·</span>
+                        <span class="w-4 h-4 inline-flex items-center justify-center" id="recruit-gold-1"></span>
+                        <span>100</span>
+                    </button>
+                    <button id="btn-free-recruit-ad" onclick="window.GameApp.triggerAdReward('summon')" class="emerald-btn w-full py-2.5 mt-2 rounded-xl font-black text-xs">
+                        🎬 今日免费招募 0/10
+                    </button>
+                    <div id="free-recruit-ad-limit" class="text-[9px] text-emerald-200/80 mt-1 text-center">每日最多观看广告免费招募 10 次</div>
+                    <div id="recruit-result-box" class="mt-2 grid grid-cols-5 gap-1.5"></div>
+                </div>
+                <div class="shrink-0 flex justify-end p-2 pt-1 border-t border-amber-700/50">
+                    <button onclick="window.GameApp.closeModal('modal-recruit')" class="wood-panel px-4 py-2 rounded-xl text-[10px] font-black text-amber-200 active:scale-95">
+                        <span id="recruit-back-label">返回大厅</span>
+                    </button>
+                </div>
+            </section>
+        </main>
     </div>
 
-    <!-- 弹窗：名将升星殿堂 -->
-    <div id="modal-starup" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-3.5">
-        <div class="wood-panel w-full max-w-sm rounded-2xl p-3.5 border-2 border-amber-400 shadow-2xl flex flex-col max-h-[86%]">
-            <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2 shrink-0">
-                <div class="flex items-center space-x-1.5">
-                    <span id="starup-modal-icon" class="w-5 h-5 inline-flex items-center justify-center"></span>
+    <!-- 独立页面：名将升星 -->
+    <div id="modal-starup" class="modal-backdrop hidden absolute inset-0 flex flex-col overflow-hidden text-white"
+         style="background-image: linear-gradient(180deg, rgba(7, 15, 25, 0.26) 0%, rgba(5, 9, 16, 0.58) 100%), url('assets/backgrounds/starup_hall.jpg'); background-size: cover; background-position: center;">
+        <header class="shrink-0 flex items-center justify-between gap-2 px-3 pt-3 pb-2 border-b border-amber-400/50 bg-black/30">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="starup-modal-icon" class="w-7 h-7 shrink-0 inline-flex items-center justify-center"></span>
+                <div class="min-w-0">
                     <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="menu_starup">名将升星</h3>
+                    <div class="text-[9px] text-amber-100/80">潜心修炼 · 突破武将星级</div>
                 </div>
-                <button onclick="window.GameApp.closeModal('modal-starup')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
-            <div id="starup-heroes-grid" class="grid grid-cols-2 gap-2 overflow-y-auto no-scrollbar flex-1"></div>
-        </div>
+        </header>
+        <main class="flex-1 min-h-0 flex flex-col p-2.5">
+            <section class="flex-1 min-h-0 flex flex-col items-center justify-center text-center">
+                <div class="pedestal-glow w-44 h-9 rounded-full"></div>
+                <div id="starup-selected-portrait" class="w-52 h-52 sm:w-60 sm:h-60 -mt-8 flex items-center justify-center drop-shadow-2xl"></div>
+                <div class="bg-black/65 border border-amber-400/70 rounded-full px-5 py-1.5 -mt-1">
+                    <div id="starup-selected-name" class="font-guochao text-lg font-black text-yellow-200">选择一位名将</div>
+                    <div id="starup-selected-stars" class="text-[10px] font-black text-yellow-300">—</div>
+                </div>
+                <div class="mt-2 flex items-center gap-3 text-[10px] font-black bg-black/55 border border-white/15 rounded-xl px-4 py-1.5">
+                    <span class="text-emerald-300">⚔️ <b id="starup-selected-power">—</b></span>
+                    <span class="text-amber-200">碎片 <b id="starup-selected-shards">—</b></span>
+                </div>
+            </section>
+            <section class="shrink-0 border-t border-amber-400/50 bg-black/70 rounded-t-2xl p-2">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="min-w-0">
+                        <div class="text-[9px] font-black text-amber-200">修炼名将</div>
+                        <div class="text-[8px] text-stone-300">选择武将后可查看升星所需碎片</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="starup-btn-upgrade" onclick="window.GameApp.doSelectedStarUp()" disabled class="px-3 py-2 rounded-xl text-[10px] font-black bg-stone-700 text-stone-400 cursor-not-allowed">选择武将</button>
+                        <button onclick="window.GameApp.closeModal('modal-starup')" class="wood-panel px-3 py-2 rounded-xl text-[10px] font-black text-amber-200 active:scale-95">
+                            <span id="starup-back-label">返回大厅</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex gap-1 mb-2">
+                    <button onclick="window.GameApp.setStarUpFactionFilter('ALL')" id="starup-flt-ALL" class="flex-1 py-1 rounded-lg text-[9px] font-black bg-amber-600 text-white">全部</button>
+                    <button onclick="window.GameApp.setStarUpFactionFilter('魏')" id="starup-flt-魏" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200">魏</button>
+                    <button onclick="window.GameApp.setStarUpFactionFilter('蜀')" id="starup-flt-蜀" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200">蜀</button>
+                    <button onclick="window.GameApp.setStarUpFactionFilter('吴')" id="starup-flt-吴" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200">吴</button>
+                    <button onclick="window.GameApp.setStarUpFactionFilter('群')" id="starup-flt-群" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200">群</button>
+                </div>
+                <div id="starup-heroes-grid" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+            </section>
+        </main>
     </div>
 
     <!-- 弹窗：历史羁绊录 -->
     <div id="modal-bonds" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-3.5">
         <div class="wood-panel w-full max-w-lg rounded-2xl p-3 border-2 border-amber-400 shadow-2xl flex flex-col max-h-[90%]">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2 shrink-0">
-                <h3 class="font-guochao text-sm font-black text-yellow-300">🔗 武将羁绊</h3>
+                <h3 class="font-guochao text-sm font-black text-yellow-300 flex items-center space-x-1.5">
+                    <img src="assets/ui/ui_bond_badge.png" alt="" class="w-6 h-6 object-contain">
+                    <span>武将羁绊</span>
+                </h3>
                 <button onclick="window.GameApp.closeModal('modal-bonds')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
             <div id="bonds-modal-list" class="space-y-2 overflow-y-auto no-scrollbar flex-1"></div>
@@ -1059,11 +1138,29 @@
         </div>
     </div>
 
+    <!-- 锦囊补充：银两购买或观看广告免费领取 -->
+    <div id="modal-stratagem-refill" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-4">
+        <div class="wood-panel w-full max-w-xs rounded-2xl p-4 border-2 border-amber-400 shadow-2xl text-center">
+            <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-3">
+                <h3 id="stratagem-refill-title" class="font-guochao text-sm font-black text-yellow-300"></h3>
+                <button onclick="window.GameApp.closeModal('modal-stratagem-refill')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
+            </div>
+            <p id="stratagem-refill-info" class="text-[10px] text-amber-100/85 leading-relaxed mb-2"></p>
+            <p class="text-[9px] text-stone-300 mb-3">观看激励广告可免费补充 1 次，不消耗银两。</p>
+            <button id="btn-buy-stratagem" onclick="window.GameApp.buySelectedStratagem()" class="gold-btn w-full py-2.5 rounded-xl font-black text-xs mb-2"></button>
+            <button onclick="window.GameApp.watchAdForSelectedStratagem()" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs mb-2">🎬 看广告免费补充 1 次</button>
+            <button onclick="window.GameApp.closeModal('modal-stratagem-refill')" class="w-full py-2 rounded-xl bg-stone-800 text-stone-300 text-xs font-bold cursor-pointer">暂不使用</button>
+        </div>
+    </div>
+
     <!-- 弹窗：官职升迁榜 -->
     <div id="modal-rank" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-4">
         <div class="wood-panel w-full max-w-xs max-h-[85vh] rounded-2xl p-4 border-2 border-yellow-400 shadow-2xl flex flex-col">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2">
-                <h3 class="font-guochao text-base font-black text-yellow-300">👑 升官谱</h3>
+                <h3 class="font-guochao text-base font-black text-yellow-300 flex items-center space-x-1.5">
+                    <img src="assets/ui/ui_rank_badge.png" alt="" class="w-7 h-7 object-contain">
+                    <span>升官谱</span>
+                </h3>
                 <button onclick="window.GameApp.closeModal('modal-rank')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
             <div id="rank-list" class="space-y-1.5 text-xs flex-1 min-h-0 overflow-y-auto pr-1"></div>
@@ -1252,8 +1349,8 @@
         setHtml('left-float-chest', renderCustomUiIconHTML('chest'));
         setHtml('promo-chest-icon', renderCustomUiIconHTML('chest'));
         setHtml('recruit-title-chest', renderCustomUiIconHTML('chest'));
+        setHtml('recruit-gold-header-icon', renderCustomUiIconHTML('gold'));
         setHtml('recruit-gold-1', renderCustomUiIconHTML('gold'));
-        setHtml('recruit-gold-5', renderCustomUiIconHTML('gold'));
 
         setHtml('tactic-icon-fire', renderCustomUiIconHTML('tactic_fire'));
         setHtml('tactic-icon-thunder', renderCustomUiIconHTML('tactic_thunder'));
@@ -1334,11 +1431,11 @@
             } catch (e) {}
         }
 
-        preloadSingleMp3(key, fallbackDuration = 4.2, altUrl = null) {
+        preloadSingleMp3(key, fallbackDuration = 4.2) {
             try {
                 const url = `assets/voices/${key}.mp3`;
                 const audio = new Audio();
-                audio.preload = 'auto';
+                audio.preload = 'none';
                 const rec = { audio, loaded: false, duration: fallbackDuration, url };
                 this.mp3Cache[key] = rec;
 
@@ -1361,12 +1458,7 @@
                 audio.addEventListener('loadedmetadata', onReady, { once: true });
                 audio.addEventListener('canplaythrough', onReady, { once: true });
                 audio.addEventListener('error', () => {
-                    if (altUrl && audio.src.indexOf(altUrl) === -1) {
-                        rec.url = altUrl;
-                        audio.src = altUrl;
-                    } else {
-                        rec.loaded = false;
-                    }
+                    rec.loaded = false;
                 }, { once: true });
                 audio.src = url;
             } catch (e) {}
@@ -1374,7 +1466,7 @@
 
         preloadAllMp3Voices() {
             HERO_VOICE_IDS.forEach(id => {
-                this.preloadSingleMp3(`${id}_intro`, 4.0, `assets/voices/${id}.mp3`);
+                this.preloadSingleMp3(`${id}_intro`, 4.0);
                 this.preloadSingleMp3(`${id}_ult`, 4.8);
             });
             ['fire', 'thunder', 'freeze', 'rage'].forEach(tk => {
@@ -1435,58 +1527,82 @@
                 try {
                     const player = new Audio(targetUrl);
                     player.volume = Math.min(1.0, Math.max(0.0, this.volume));
+                    let fallbackStarted = false;
+                    const fallbackToTTS = () => {
+                        if (fallbackStarted || this.currentAudio !== player) return;
+                        fallbackStarted = true;
+                        this.currentAudio = null;
+                        if (rec) {
+                            rec.loaded = false;
+                            refreshAssetBadges();
+                        }
+                        if (!this.speakStrictGenderTTS(fallbackText, voiceProfile)) {
+                            showToast('语音无法播放，请检查设备的语音服务和音量设置');
+                        }
+                    };
                     player.addEventListener('loadedmetadata', () => {
                         if (player.duration && isFinite(player.duration) && player.duration > 0.3) {
                             if (rec) {
                                 rec.loaded = true;
                                 rec.duration = player.duration;
+                                refreshAssetBadges();
                             }
                         }
                     }, { once: true });
+                    player.addEventListener('error', fallbackToTTS, { once: true });
 
                     this.currentAudio = player;
                     player.addEventListener('ended', () => {
                         if (this.currentAudio === player) this.currentAudio = null;
                     }, { once: true });
-                    player.play().catch(() => {
-                        this.speakStrictGenderTTS(fallbackText, voiceProfile);
-                    });
+                    const playAttempt = player.play();
+                    if (playAttempt && typeof playAttempt.catch === 'function') {
+                        playAttempt.catch(fallbackToTTS);
+                    }
                     return effectiveDuration;
                 } catch (e) {
-                    this.speakStrictGenderTTS(fallbackText, voiceProfile);
+                    if (!this.speakStrictGenderTTS(fallbackText, voiceProfile)) {
+                        showToast('语音无法播放，请检查设备的语音服务和音量设置');
+                    }
                     return fallbackDuration;
                 }
             }
 
-            this.speakStrictGenderTTS(fallbackText, voiceProfile);
+            if (!this.speakStrictGenderTTS(fallbackText, voiceProfile)) {
+                showToast('语音无法播放，请检查设备的语音服务和音量设置');
+            }
             return fallbackDuration;
         }
 
         speakStrictGenderTTS(text, voiceProfile) {
-            if (!text) return;
+            if (!text || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
             const prof = voiceProfile || { gender: 'male', pitch: 0.92, rate: 1.0 };
 
             try {
-                if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
-                    const utter = new SpeechSynthesisUtterance(text);
-                    utter.lang = 'zh-CN';
-                    utter.volume = Math.min(1.0, Math.max(0.0, this.volume));
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'zh-CN';
+                utter.volume = Math.min(1.0, Math.max(0.0, this.volume));
 
-                    if (prof.gender === 'female') {
-                        if (this.zhFemaleVoice) utter.voice = this.zhFemaleVoice;
-                        else if (this.zhFallbackVoice) utter.voice = this.zhFallbackVoice;
-                        utter.pitch = Math.max(1.22, prof.pitch || 1.25);
-                        utter.rate = prof.rate || 1.04;
-                    } else {
-                        if (this.zhMaleVoice) utter.voice = this.zhMaleVoice;
-                        else if (this.zhFallbackVoice) utter.voice = this.zhFallbackVoice;
-                        utter.pitch = this.zhMaleVoice ? (prof.pitch || 0.92) : Math.min(0.82, prof.pitch || 0.78);
-                        utter.rate = prof.rate || 1.00;
-                    }
-
-                    window.speechSynthesis.speak(utter);
+                if (prof.gender === 'female') {
+                    if (this.zhFemaleVoice) utter.voice = this.zhFemaleVoice;
+                    else if (this.zhFallbackVoice) utter.voice = this.zhFallbackVoice;
+                    utter.pitch = Math.max(1.22, prof.pitch || 1.25);
+                    utter.rate = prof.rate || 1.04;
+                } else {
+                    if (this.zhMaleVoice) utter.voice = this.zhMaleVoice;
+                    else if (this.zhFallbackVoice) utter.voice = this.zhFallbackVoice;
+                    utter.pitch = this.zhMaleVoice ? (prof.pitch || 0.92) : Math.min(0.82, prof.pitch || 0.78);
+                    utter.rate = prof.rate || 1.00;
                 }
-            } catch (e) {}
+
+                utter.addEventListener('error', () => {
+                    showToast('系统语音播放失败，请检查设备语音服务');
+                }, { once: true });
+                window.speechSynthesis.speak(utter);
+                return true;
+            } catch (e) {
+                return false;
+            }
         }
 
         // 仅支持 'intro'（上场/大厅展示台点击）与 'ult'（大招爆发）
@@ -2045,6 +2161,19 @@
      * ============================================================================
      */
     const startingStratagem = ['fire', 'thunder', 'frost', 'morale'][Math.floor(Math.random() * 4)];
+    const DAILY_FREE_RECRUIT_AD_LIMIT = 10;
+    const DAILY_FREE_RECRUIT_AD_KEY = 'sg_td_v210_daily_free_summon';
+    const RECRUIT_FEATURED_HERO_IDS = ['guanyu', 'zhugeliang', 'zhouyu', 'caocao', 'lvbu'];
+    const STRATAGEM_NAMES = {
+        fire: '火烧连营',
+        thunder: '呼风唤雨',
+        frost: '冰封千里',
+        morale: '金蝉脱壳'
+    };
+    function getLocalDateKey(date = new Date()) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
     const state = {
         screen: 'lobby',
         lang: 'zh-CN',
@@ -2065,6 +2194,9 @@
         paused: false,
         openModals: 0,
         libraryFilter: 'ALL',
+        starUpFactionFilter: 'ALL',
+        starUpSelectedHeroId: 'liubei',
+        recruitShowcaseHeroId: 'guanyu',
         currentDetailHeroId: 'liubei',
         singlePullHeroId: 'liubei',
 
@@ -2074,6 +2206,8 @@
             frost: startingStratagem === 'frost' ? 1 : 0,
             morale: startingStratagem === 'morale' ? 1 : 0
         },
+        stratagemPurchaseCounts: { fire: 0, thunder: 0, frost: 0, morale: 0 },
+        selectedStratagemKey: null,
 
         slots: [null, null, null, 'liubei', null, null],
         slot5Unlocked: false,
@@ -2092,6 +2226,40 @@
         hitStopTimer: 0,
         redeemedCodes: {}
     };
+
+    function readDailyFreeRecruitAdUsage() {
+        const today = getLocalDateKey();
+        try {
+            const raw = localStorage.getItem(DAILY_FREE_RECRUIT_AD_KEY);
+            if (!raw) return { count: 0, writable: true };
+            const saved = JSON.parse(raw);
+            if (!saved || typeof saved !== 'object' || saved.date !== today) {
+                return { count: 0, writable: true };
+            }
+            if (!Number.isSafeInteger(saved.count) || saved.count < 0) {
+                throw new Error('Invalid daily free-recruit count');
+            }
+            return { count: Math.min(saved.count, DAILY_FREE_RECRUIT_AD_LIMIT), writable: true };
+        } catch (error) {
+            console.error('Unable to read the daily free-recruit limit:', error);
+            return { count: DAILY_FREE_RECRUIT_AD_LIMIT, writable: false };
+        }
+    }
+
+    function recordDailyFreeRecruitAd() {
+        const usage = readDailyFreeRecruitAdUsage();
+        if (!usage.writable || usage.count >= DAILY_FREE_RECRUIT_AD_LIMIT) return false;
+        try {
+            localStorage.setItem(DAILY_FREE_RECRUIT_AD_KEY, JSON.stringify({
+                date: getLocalDateKey(),
+                count: usage.count + 1
+            }));
+            return true;
+        } catch (error) {
+            console.error('Unable to save the daily free-recruit count:', error);
+            return false;
+        }
+    }
 
     try {
         const savedLang = localStorage.getItem('sg_td_v210_lang');
@@ -2444,7 +2612,7 @@
             else if (idx === 5) openModal('modal-slot6');
             return;
         }
-        openDeployModal(idx);
+        window.GameApp.openDeployModal(idx);
     }
 
     /**
@@ -2594,9 +2762,34 @@
         });
     }
 
+    function resetStratagemPurchaseCounts() {
+        state.stratagemPurchaseCounts = { fire: 0, thunder: 0, frost: 0, morale: 0 };
+    }
+
+    function openStratagemRefillModal(key) {
+        if (!Object.prototype.hasOwnProperty.call(STRATAGEM_NAMES, key)) {
+            console.error(`Unknown stratagem refill key: ${key}`);
+            showToast('锦囊信息异常，请重试');
+            return;
+        }
+        state.selectedStratagemKey = key;
+        const purchased = state.stratagemPurchaseCounts[key] || 0;
+        const nextCost = (purchased + 1) * 50;
+        document.getElementById('stratagem-refill-title').innerText = `📜 补充【${STRATAGEM_NAMES[key]}】`;
+        document.getElementById('stratagem-refill-info').innerText =
+            purchased >= 3
+                ? '本关此锦囊的银两购买次数已用完（最多 3 次）。'
+                : `本关已购买 ${purchased}/3 次 · 当前银两 ${state.silver}`;
+        const buyButton = document.getElementById('btn-buy-stratagem');
+        buyButton.disabled = purchased >= 3;
+        buyButton.innerText = purchased >= 3 ? '本关购买次数已用完' : `🪙 花费 ${nextCost} 银两补充 1 次`;
+        buyButton.className = `w-full py-2.5 rounded-xl font-black text-xs mb-2 ${purchased >= 3 ? 'bg-stone-800 text-stone-400' : 'gold-btn'}`;
+        openModal('modal-stratagem-refill');
+    }
+
     function castOnMapStratagem(key) {
         if ((state.stratagems[key] || 0) <= 0) {
-            triggerAdReward(`strat_${key}`);
+            openStratagemRefillModal(key);
             return;
         }
 
@@ -3544,6 +3737,15 @@
         }
     }
 
+    function updateAutoUltButton() {
+        const autoBtn = document.getElementById('btn-auto-ult');
+        if (!autoBtn) return;
+        autoBtn.innerText = state.autoUlt ? '🤖 自动:开' : '🤖 自动:关';
+        autoBtn.className = state.autoUlt
+            ? 'slg-pill px-2 py-1 rounded-full text-[9.5px] font-black text-emerald-300 border-emerald-400/60 active:scale-95 cursor-pointer'
+            : 'slg-pill px-2 py-1 rounded-full text-[9.5px] font-black text-stone-300 active:scale-95 cursor-pointer';
+    }
+
     function applyLanguageUI() {
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const k = el.getAttribute('data-i18n');
@@ -3553,13 +3755,7 @@
         const langShort = document.getElementById('top-lang-short');
         if (langShort) langShort.innerText = langObj.short;
 
-        const autoBtn = document.getElementById('btn-auto-ult');
-        if (autoBtn) {
-            autoBtn.innerText = state.autoUlt ? '🤖 自动:开' : '🤖 自动:关';
-            autoBtn.className = state.autoUlt
-                ? 'slg-pill px-2 py-1 rounded-full text-[9.5px] font-black text-emerald-300 border-emerald-400/60 active:scale-95 cursor-pointer'
-                : 'slg-pill px-2 py-1 rounded-full text-[9.5px] font-black text-stone-300 active:scale-95 cursor-pointer';
-        }
+        updateAutoUltButton();
 
         const ownedCount = Object.values(state.roster).filter(r => r.owned).length;
         const libBadge = document.getElementById('lib-count-badge');
@@ -3691,31 +3887,144 @@
         }).join('');
     }
 
-    function renderStarUpGrid() {
-        const grid = document.getElementById('starup-heroes-grid');
-        if (!grid) return;
-        grid.innerHTML = HERO_ROSTER_DB.map(h => {
-            const rec = state.roster[h.id];
-            const req = rec.star * 10;
-            const canUp = rec.owned && rec.star < 5 && rec.shards >= req;
+    function updateDailyFreeRecruitAdButton() {
+        const button = document.getElementById('btn-free-recruit-ad');
+        const note = document.getElementById('free-recruit-ad-limit');
+        if (!button || !note) return;
+        const usage = readDailyFreeRecruitAdUsage();
+        const canWatch = usage.writable && usage.count < DAILY_FREE_RECRUIT_AD_LIMIT;
+        button.disabled = !canWatch;
+        button.innerText = canWatch
+            ? `🎬 今日免费招募 ${usage.count}/${DAILY_FREE_RECRUIT_AD_LIMIT}`
+            : `🎬 今日已达上限 ${DAILY_FREE_RECRUIT_AD_LIMIT}/${DAILY_FREE_RECRUIT_AD_LIMIT}`;
+        button.className = `w-full py-2.5 rounded-xl font-black text-xs ${canWatch ? 'emerald-btn' : 'bg-stone-700 text-stone-400 cursor-not-allowed'}`;
+        note.innerText = usage.writable
+            ? `每日最多观看广告免费招募 ${DAILY_FREE_RECRUIT_AD_LIMIT} 次`
+            : '免费招募次数暂不可读取，请检查本机存储设置';
+    }
+
+    function playStarUpGlow(element) {
+        if (!element) return;
+        element.classList.remove('star-up-success-glow');
+        void element.offsetWidth;
+        element.classList.add('star-up-success-glow');
+    }
+
+    function renderRecruitShowcase() {
+        if (!RECRUIT_FEATURED_HERO_IDS.includes(state.recruitShowcaseHeroId)) {
+            state.recruitShowcaseHeroId = RECRUIT_FEATURED_HERO_IDS[0];
+        }
+        const selectedHero = HERO_ROSTER_DB.find(h => h.id === state.recruitShowcaseHeroId);
+        const portrait = document.getElementById('recruit-selected-portrait');
+        const name = document.getElementById('recruit-selected-name');
+        const badge = document.getElementById('recruit-selected-badge');
+        const preview = document.getElementById('recruit-preview-row');
+        if (!selectedHero || !portrait || !preview) return;
+
+        portrait.innerHTML = `
+            <button onclick="window.GameApp.openHeroDetailModal('${selectedHero.id}')" class="w-full h-full flex items-center justify-center">
+                ${renderHeroAvatarHTML(selectedHero.id, false)}
+            </button>
+        `;
+        if (name) name.innerText = selectedHero.name;
+        if (badge) {
+            badge.innerText = `${selectedHero.rarity} · ${selectedHero.faction}`;
+            badge.className = `text-[9px] font-black ${selectedHero.rarity === 'SSR' ? 'text-rose-300' : selectedHero.rarity === 'SR' ? 'text-orange-300' : 'text-sky-300'}`;
+        }
+        preview.innerHTML = RECRUIT_FEATURED_HERO_IDS.map(id => {
+            const hero = HERO_ROSTER_DB.find(h => h.id === id);
+            if (!hero) return '';
+            const selected = id === state.recruitShowcaseHeroId;
             return `
-                <div class="wood-panel rounded-xl p-2 border-2 ${rec.owned ? `rarity-${h.rarity}` : 'border-stone-700 opacity-60'} flex flex-col justify-between">
-                    <div onclick="window.GameApp.closeModal('modal-starup'); window.GameApp.openHeroDetailModal('${h.id}');" class="flex items-center space-x-2 cursor-pointer">
-                        <div class="w-12 h-12 shrink-0">${renderHeroAvatarHTML(h.id, !rec.owned)}</div>
-                        <div class="min-w-0">
-                            <div class="text-xs font-black text-white truncate">${h.name}</div>
-                            <div class="text-[9.5px] text-yellow-300">${rec.owned ? '★'.repeat(rec.star) : '🔒'}</div>
-                            <div class="text-[9.5px] text-emerald-300">⚔️ ${getHeroFinalAtk(h.id)}</div>
-                        </div>
-                    </div>
-                    <div class="mt-1.5">
-                        ${!rec.owned ? `<div class="text-center text-[9.5px] text-stone-400 py-1 bg-stone-900 rounded">🔒</div>`
-                        : rec.star >= 5 ? `<div class="text-center text-[9.5px] text-yellow-300 font-black py-1 bg-amber-950 rounded">✦ 5★ ✦</div>`
-                        : `<button onclick="window.GameApp.doStarUp('${h.id}')" ${canUp ? '' : 'disabled'} class="w-full py-1 rounded-lg text-[10px] font-black ${canUp ? 'gold-btn' : 'bg-stone-800 text-stone-400'}">
-                            ${canUp ? `⭐ +1★ (${req})` : `${rec.shards}/${req}`}
-                        </button>`}
-                    </div>
-                </div>
+                <button onclick="window.GameApp.selectRecruitShowcaseHero('${id}')" aria-pressed="${selected}"
+                        style="${selected ? '' : `border-color:${hero.color}`}"
+                        class="rounded-xl border-2 ${selected ? 'border-yellow-300 bg-amber-900/80' : 'border-stone-700 bg-black/50'} p-1 flex flex-col items-center min-w-0 active:scale-95">
+                    <span class="w-11 h-11">${renderHeroAvatarHTML(id, false)}</span>
+                    <span class="w-full text-[8px] text-amber-100 font-bold truncate text-center">${hero.name}</span>
+                </button>
+            `;
+        }).join('');
+    }
+
+    function renderStarUpScreen() {
+        const grid = document.getElementById('starup-heroes-grid');
+        const portrait = document.getElementById('starup-selected-portrait');
+        const name = document.getElementById('starup-selected-name');
+        const stars = document.getElementById('starup-selected-stars');
+        const power = document.getElementById('starup-selected-power');
+        const shards = document.getElementById('starup-selected-shards');
+        const upgradeButton = document.getElementById('starup-btn-upgrade');
+        if (!grid) return;
+
+        const heroes = HERO_ROSTER_DB.filter(h =>
+            state.starUpFactionFilter === 'ALL' || h.faction === state.starUpFactionFilter
+        );
+        if (!heroes.some(h => h.id === state.starUpSelectedHeroId)) {
+            state.starUpSelectedHeroId = heroes.length ? heroes[0].id : null;
+        }
+        const selectedHero = HERO_ROSTER_DB.find(h => h.id === state.starUpSelectedHeroId);
+        const selectedRec = selectedHero ? state.roster[selectedHero.id] : null;
+
+        if (selectedHero && selectedRec) {
+            const required = selectedRec.star * 10;
+            const canUp = selectedRec.owned && selectedRec.star < 5 && selectedRec.shards >= required;
+            if (portrait) {
+                portrait.innerHTML = `
+                    <button onclick="window.GameApp.openHeroDetailModal('${selectedHero.id}')" class="w-full h-full flex items-center justify-center">
+                        ${renderHeroAvatarHTML(selectedHero.id, !selectedRec.owned)}
+                    </button>
+                `;
+            }
+            if (name) name.innerText = selectedHero.name;
+            if (stars) stars.innerText = selectedRec.owned ? '★'.repeat(selectedRec.star) + '☆'.repeat(5 - selectedRec.star) : '尚未招募';
+            if (power) power.innerText = selectedRec.owned ? getHeroFinalAtk(selectedHero.id) : '—';
+            if (shards) shards.innerText = selectedRec.owned
+                ? (selectedRec.star >= 5 ? `${selectedRec.shards} · 已满星` : `${selectedRec.shards}/${required}`)
+                : '—';
+            if (upgradeButton) {
+                upgradeButton.disabled = !canUp;
+                upgradeButton.className = canUp
+                    ? 'gold-btn px-3 py-2 rounded-xl text-[10px] font-black active:scale-95'
+                    : 'px-3 py-2 rounded-xl text-[10px] font-black bg-stone-700 text-stone-400 cursor-not-allowed';
+                upgradeButton.innerText = !selectedRec.owned
+                    ? '尚未招募'
+                    : selectedRec.star >= 5
+                        ? '已满星'
+                        : canUp
+                            ? `⭐ 升至 ${selectedRec.star + 1}★`
+                            : `碎片不足 ${selectedRec.shards}/${required}`;
+            }
+        } else {
+            if (portrait) portrait.innerHTML = '';
+            if (name) name.innerText = '暂无武将';
+            if (stars) stars.innerText = '—';
+            if (power) power.innerText = '—';
+            if (shards) shards.innerText = '—';
+            if (upgradeButton) {
+                upgradeButton.disabled = true;
+                upgradeButton.className = 'px-3 py-2 rounded-xl text-[10px] font-black bg-stone-700 text-stone-400 cursor-not-allowed';
+                upgradeButton.innerText = '选择武将';
+            }
+        }
+
+        ['ALL', '魏', '蜀', '吴', '群'].forEach(faction => {
+            const button = document.getElementById(`starup-flt-${faction}`);
+            if (!button) return;
+            button.className = faction === state.starUpFactionFilter
+                ? 'flex-1 py-1 rounded-lg text-[9px] font-black bg-amber-600 text-white'
+                : 'flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200';
+        });
+
+        grid.innerHTML = heroes.map(hero => {
+            const rec = state.roster[hero.id];
+            const selected = hero.id === state.starUpSelectedHeroId;
+            return `
+                <button onclick="window.GameApp.selectStarUpHero('${hero.id}')" aria-pressed="${selected}"
+                        class="w-[66px] shrink-0 rounded-xl border-2 ${selected ? 'border-yellow-300 bg-amber-900/90' : rec.owned ? `rarity-${hero.rarity} bg-black/65` : 'border-stone-600 bg-black/55 opacity-70'} p-1 flex flex-col items-center active:scale-95">
+                    <span class="w-12 h-12">${renderHeroAvatarHTML(hero.id, !rec.owned)}</span>
+                    <span class="w-full text-[8px] text-white font-bold truncate text-center">${hero.name}</span>
+                    <span class="text-[7px] text-yellow-300">${rec.owned ? `★${rec.star}` : '🔒'}</span>
+                </button>
             `;
         }).join('');
     }
@@ -3851,6 +4160,9 @@
         const nextCh = CHAPTERS[nextIdx];
         const isFinalClear = (state.chapterIdx === CHAPTERS.length - 1);
 
+        state.autoUlt = false;
+        resetStratagemPurchaseCounts();
+        updateAutoUltButton();
         const rewardMultiplier = getDifficultySettings().clearReward;
         const silverReward = Math.round(curCh.rewardSilver * rewardMultiplier);
         const goldReward = Math.round(curCh.rewardGold * rewardMultiplier);
@@ -3909,6 +4221,9 @@
 
     function onChapterDefeat() {
         const curCh = CHAPTERS[state.chapterIdx];
+        state.autoUlt = false;
+        resetStratagemPurchaseCounts();
+        updateAutoUltButton();
         document.getElementById('result-icon').innerText = '💥';
         document.getElementById('result-title').innerText = `战败撤退 ·【${curCh.fullName}】`;
 
@@ -3989,7 +4304,6 @@
         state.singlePullHeroId = hero.id;
         const rec = state.roster[hero.id];
         const req = rec.star * 10;
-        const canStarUpNow = (!isNew && rec.star < 5 && rec.shards >= req);
 
         document.getElementById('sp-hero-portrait').innerHTML = renderHeroAvatarHTML(hero.id, false);
         const rarBadge = document.getElementById('sp-rarity-badge');
@@ -4018,27 +4332,20 @@
         document.getElementById('sp-ult-desc').innerText = hero.ultDesc;
 
         const btnBox = document.getElementById('sp-action-buttons');
-        const returnText = state.screen === 'battle' ? '✅ 收下并返回战斗' : '✅ 收下并返回大厅';
-
-        if (canStarUpNow) {
-            btnBox.className = 'grid grid-cols-2 gap-2';
-            btnBox.innerHTML = `
-                <button onclick="window.GameApp.starUpFromSinglePull()" class="gold-btn py-2.5 rounded-xl font-black text-xs flex items-center justify-center space-x-1">
-                    <span class="w-4 h-4 inline-flex items-center justify-center">${renderCustomUiIconHTML('btn_starup')}</span>
-                    <span>立即升星 (${req}片)</span>
+        const hasEnoughGold = state.gold >= 100;
+        const returnText = state.screen === 'battle' ? '继续游戏' : '返回大厅';
+        btnBox.className = hasEnoughGold ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2';
+        btnBox.innerHTML = `
+            ${hasEnoughGold ? `
+                <button onclick="window.GameApp.continueRecruitFromSinglePull()" class="gold-btn py-2.5 rounded-xl font-black text-xs flex items-center justify-center space-x-1">
+                    <span>🔄 继续招募</span>
+                    <span class="text-[9px]">💰 100</span>
                 </button>
-                <button onclick="window.GameApp.confirmSinglePullReturn()" class="emerald-btn py-2.5 rounded-xl font-black text-xs">
-                    ${returnText}
-                </button>
-            `;
-        } else {
-            btnBox.className = 'grid grid-cols-1 gap-2';
-            btnBox.innerHTML = `
-                <button onclick="window.GameApp.confirmSinglePullReturn()" class="gold-btn w-full py-3 rounded-xl font-guochao text-sm font-black tracking-wide">
-                    ${returnText}
-                </button>
-            `;
-        }
+            ` : ''}
+            <button onclick="window.GameApp.confirmSinglePullReturn()" class="emerald-btn py-2.5 rounded-xl font-black text-xs">
+                ↩ ${returnText}
+            </button>
+        `;
     }
 
     function updateHeaderUI() {
@@ -4053,6 +4360,8 @@
         if (sEl) sEl.innerText = state.silver;
         const gEl = document.getElementById('ui-gold');
         if (gEl) gEl.innerText = state.gold;
+        const recruitGoldEl = document.getElementById('recruit-gold-balance');
+        if (recruitGoldEl) recruitGoldEl.innerText = state.gold;
 
         const hpPct = Math.max(0, (state.hp / state.maxHp) * 100);
         const hpBar = document.getElementById('ui-hp-bar');
@@ -4167,6 +4476,23 @@
     let adInterval = null;
 
     function triggerAdReward(type) {
+        if (type === 'summon') {
+            const usage = readDailyFreeRecruitAdUsage();
+            if (!usage.writable) {
+                updateDailyFreeRecruitAdButton();
+                showToast('免费招募次数无法读取，暂时不能领取');
+                return;
+            }
+            if (usage.count >= DAILY_FREE_RECRUIT_AD_LIMIT) {
+                updateDailyFreeRecruitAdButton();
+                showToast(`今日免费招募已达 ${DAILY_FREE_RECRUIT_AD_LIMIT} 次上限`);
+                return;
+            }
+        }
+        if (type === 'auto_ult' && (state.screen !== 'battle' || state.autoUlt)) {
+            showToast('自动大招当前不可开启');
+            return;
+        }
         sfx.click();
         pendingAdType = type;
         const titles = {
@@ -4175,6 +4501,7 @@
             slot5: `<span>🛡️ 解锁第5帅位（主城左禁卫）</span>`,
             slot6: `<span>🏯 解锁第6帅位（主城右禁卫）</span>`,
             summon: `${renderCurrencyIcon('chest', 'w-5 h-5')}<span>免费名将招募 ×1</span>`,
+            auto_ult: `<span>🤖 本关自动释放名将大招</span>`,
             double_loot: `${renderCurrencyIcon('gold', 'w-5 h-5')}<span>过关战利品双倍领取</span>`,
             strat_fire: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_fire')}</span><span>火烧连营锦囊 +1</span>`,
             strat_thunder: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_thunder')}</span><span>呼风唤雨锦囊 +1</span>`,
@@ -4225,10 +4552,50 @@
         triggerAdReward,
         castOnMapStratagem,
 
+        buySelectedStratagem() {
+            const key = state.selectedStratagemKey;
+            if (!key || !Object.prototype.hasOwnProperty.call(STRATAGEM_NAMES, key)) {
+                console.error('Cannot buy a stratagem without a valid selection');
+                showToast('锦囊信息异常，请重试');
+                return;
+            }
+            const purchased = state.stratagemPurchaseCounts[key] || 0;
+            if (purchased >= 3) {
+                showToast('本关此锦囊最多购买 3 次');
+                return;
+            }
+            const cost = (purchased + 1) * 50;
+            if (state.silver < cost) {
+                showToast(`银两不足，需要 ${cost} 银两`);
+                return;
+            }
+            state.silver -= cost;
+            state.stratagemPurchaseCounts[key] = purchased + 1;
+            state.stratagems[key] = (state.stratagems[key] || 0) + 1;
+            state.selectedStratagemKey = null;
+            closeModal('modal-stratagem-refill');
+            updateStratagemCountsUI();
+            updateHeaderUI();
+            showToast(`📜 ${STRATAGEM_NAMES[key]} 已补充 1 次`);
+        },
+
+        watchAdForSelectedStratagem() {
+            const key = state.selectedStratagemKey;
+            if (!key || !Object.prototype.hasOwnProperty.call(STRATAGEM_NAMES, key)) {
+                console.error('Cannot claim a stratagem ad reward without a valid selection');
+                showToast('锦囊信息异常，请重试');
+                return;
+            }
+            this.triggerAdReward(`strat_${key}`);
+        },
+
         enterBattleFromLobby() {
             sfx.init();
             sfx.click();
             clearChapterRestrictedDeployments(state.chapterIdx);
+            state.autoUlt = false;
+            resetStratagemPurchaseCounts();
+            updateAutoUltButton();
             if (!isDifficultyUnlocked(state.difficulty)) {
                 state.difficulty = 'normal';
                 try { localStorage.setItem('sg_td_v210_difficulty', state.difficulty); } catch (e) {}
@@ -4263,6 +4630,8 @@
             voiceActor.stopCurrent();
             state.screen = 'lobby';
             state.paused = true;
+            state.autoUlt = false;
+            updateAutoUltButton();
 
             document.getElementById('battleView').classList.add('hidden');
             document.getElementById('battleView').classList.remove('flex');
@@ -4479,8 +4848,10 @@
         },
 
         doStarUpFromDetail(heroId) {
-            this.doStarUp(heroId);
-            this.openHeroDetailModal(heroId);
+            if (this.doStarUp(heroId)) {
+                this.openHeroDetailModal(heroId);
+                playStarUpGlow(document.getElementById('det-toy-container'));
+            }
             renderHeroLibraryGrid();
         },
 
@@ -4600,18 +4971,30 @@
 
         openRecruitModal() {
             sfx.click();
-            const previewIds = ['guanyu', 'zhugeliang', 'zhouyu', 'caocao', 'lvbu'];
-            document.getElementById('recruit-preview-row').innerHTML = previewIds.map(id => `
-                <div onclick="window.GameApp.closeModal('modal-recruit'); window.GameApp.openHeroDetailModal('${id}');" class="flex flex-col items-center cursor-pointer active:scale-95">
-                    <div class="w-12 h-12 rounded-xl bg-rarity-SSR border border-red-400 p-0.5 flex items-center justify-center">${renderHeroAvatarHTML(id, false)}</div>
-                    <span class="text-[9.5px] text-amber-200 font-bold mt-0.5">${HERO_ROSTER_DB.find(x => x.id === id).name}</span>
-                </div>
-            `).join('');
+            renderRecruitShowcase();
             document.getElementById('recruit-result-box').innerHTML = '';
+            document.getElementById('recruit-back-label').innerText = state.screen === 'battle' ? '回到战场' : '返回大厅';
+            updateDailyFreeRecruitAdButton();
             openModal('modal-recruit');
         },
 
+        selectRecruitShowcaseHero(heroId) {
+            if (!RECRUIT_FEATURED_HERO_IDS.includes(heroId)) return;
+            sfx.click();
+            state.recruitShowcaseHeroId = heroId;
+            renderRecruitShowcase();
+        },
+
         summonHeroes(count, freeAd = false) {
+            if (freeAd) {
+                const usage = readDailyFreeRecruitAdUsage();
+                if (!usage.writable || usage.count >= DAILY_FREE_RECRUIT_AD_LIMIT || !recordDailyFreeRecruitAd()) {
+                    updateDailyFreeRecruitAdButton();
+                    showToast('今日免费招募次数已用完或暂不可读取');
+                    return;
+                }
+                updateDailyFreeRecruitAdButton();
+            }
             const cost = freeAd ? 0 : (count === 1 ? 100 : 450);
             if (state.gold < cost) {
                 showToastHTML(`${renderCurrencyIcon('gold', 'w-4 h-4')}<span>金元宝不足 ${cost}！</span>`);
@@ -4644,7 +5027,7 @@
             }
 
             document.getElementById('recruit-result-box').innerHTML = pulls.map(p => `
-                <div onclick="window.GameApp.closeModal('modal-recruit'); window.GameApp.openHeroDetailModal('${p.hero.id}');" class="rounded-lg border rarity-${p.hero.rarity} bg-stone-950/90 p-1 flex flex-col items-center text-center cursor-pointer active:scale-95">
+                <div onclick="window.GameApp.openHeroDetailModal('${p.hero.id}')" class="rounded-lg border rarity-${p.hero.rarity} bg-stone-950/90 p-1 flex flex-col items-center text-center cursor-pointer active:scale-95">
                     <div class="w-11 h-11">${renderHeroAvatarHTML(p.hero.id, false)}</div>
                     <div class="text-[9px] font-black text-white truncate max-w-full">${p.hero.name}</div>
                     <div class="text-[8px] font-bold ${p.isNew ? 'text-emerald-300' : 'text-amber-300'}">${p.isNew ? 'NEW' : '+10片'}</div>
@@ -4652,11 +5035,13 @@
             `).join('');
         },
 
-        starUpFromSinglePull() {
-            const heroId = state.singlePullHeroId;
-            if (!heroId) return;
-            this.doStarUp(heroId);
-            renderSinglePullShowcase(HERO_ROSTER_DB.find(x => x.id === heroId), false);
+        continueRecruitFromSinglePull() {
+            if (state.gold < 100) {
+                showToast('金元宝不足，无法继续招募');
+                return;
+            }
+            closeModal('modal-single-pull');
+            this.openRecruitModal();
         },
 
         confirmSinglePullReturn() {
@@ -4674,22 +5059,50 @@
 
         openStarUpModal() {
             sfx.click();
-            renderStarUpGrid();
+            if (!HERO_ROSTER_DB.some(h => h.id === state.starUpSelectedHeroId)) {
+                const firstOwned = HERO_ROSTER_DB.find(h => state.roster[h.id].owned);
+                state.starUpSelectedHeroId = firstOwned ? firstOwned.id : HERO_ROSTER_DB[0]?.id || null;
+            }
+            document.getElementById('starup-back-label').innerText = state.screen === 'battle' ? '回到战场' : '返回大厅';
+            renderStarUpScreen();
             openModal('modal-starup');
+        },
+
+        setStarUpFactionFilter(faction) {
+            if (!['ALL', '魏', '蜀', '吴', '群'].includes(faction)) return;
+            sfx.click();
+            state.starUpFactionFilter = faction;
+            renderStarUpScreen();
+        },
+
+        selectStarUpHero(heroId) {
+            if (!HERO_ROSTER_DB.some(h => h.id === heroId)) return;
+            sfx.click();
+            state.starUpSelectedHeroId = heroId;
+            renderStarUpScreen();
+        },
+
+        doSelectedStarUp() {
+            if (state.starUpSelectedHeroId) this.doStarUp(state.starUpSelectedHeroId);
         },
 
         doStarUp(heroId) {
             const rec = state.roster[heroId];
+            if (!rec || !rec.owned || rec.star >= 5) return false;
             const req = rec.star * 10;
-            if (!rec || !rec.owned || rec.star >= 5 || rec.shards < req) return;
+            if (rec.shards < req) return false;
             rec.shards -= req;
             rec.star += 1;
             sfx.starUp();
             // 升星时不自动播放武将大招/登场语音，仅播放清脆升星音效
-            renderStarUpGrid();
+            const starUpScreenOpen = !document.getElementById('modal-starup').classList.contains('hidden');
+            if (starUpScreenOpen) state.starUpSelectedHeroId = heroId;
+            renderStarUpScreen();
+            if (starUpScreenOpen) playStarUpGlow(document.getElementById('starup-selected-portrait'));
             renderBottomPartyStrip();
             refreshLobbyUI();
             showToast(`⭐ ${HERO_ROSTER_DB.find(x => x.id === heroId).name} 升至 ★${rec.star}`);
+            return true;
         },
 
         selectStratagem(idx) {
@@ -4728,9 +5141,17 @@
         },
 
         toggleAutoUlt() {
-            sfx.click();
-            state.autoUlt = !state.autoUlt;
-            applyLanguageUI();
+            if (state.autoUlt) {
+                sfx.click();
+                state.autoUlt = false;
+                updateAutoUltButton();
+                return;
+            }
+            if (state.screen !== 'battle') {
+                showToast('请在战斗中开启自动大招');
+                return;
+            }
+            this.triggerAdReward('auto_ult');
         },
 
         togglePause() {
@@ -4743,6 +5164,9 @@
 
         handleResultContinue() {
             closeModal('modal-result');
+            state.autoUlt = false;
+            resetStratagemPurchaseCounts();
+            updateAutoUltButton();
             if (document.getElementById('result-icon').innerText !== '💥') {
                 const nextChapterIdx = (state.chapterIdx + 1) % CHAPTERS.length;
                 if (isChapterUnlocked(nextChapterIdx)) state.chapterIdx = nextChapterIdx;
@@ -4786,6 +5210,10 @@
                 showToast('🏯 第6帅位（主城右禁卫）已解锁！');
             } else if (pendingAdType === 'summon') {
                 this.summonHeroes(1, true);
+            } else if (pendingAdType === 'auto_ult') {
+                state.autoUlt = true;
+                updateAutoUltButton();
+                showToast('🤖 自动大招已开启，本关BOSS战结束后自动关闭');
             } else if (pendingAdType === 'double_loot') {
                 if (!state.lastVictoryLoot.doubled) {
                     state.lastVictoryLoot.doubled = true;
@@ -4803,10 +5231,18 @@
                 }
             } else if (pendingAdType && pendingAdType.startsWith('strat_')) {
                 const sk = pendingAdType.replace('strat_', '');
-                state.stratagems[sk] = (state.stratagems[sk] || 0) + 1;
-                updateStratagemCountsUI();
-                showToast('📜 锦囊数量 +1');
+                if (Object.prototype.hasOwnProperty.call(STRATAGEM_NAMES, sk)) {
+                    state.stratagems[sk] = (state.stratagems[sk] || 0) + 1;
+                    state.selectedStratagemKey = null;
+                    closeModal('modal-stratagem-refill');
+                    updateStratagemCountsUI();
+                    showToast(`📜 ${STRATAGEM_NAMES[sk]} 数量 +1`);
+                } else {
+                    console.error(`Unknown stratagem ad reward: ${sk}`);
+                    showToast('锦囊奖励异常，请重试');
+                }
             }
+            pendingAdType = null;
             sfx.starUp();
             updateHeaderUI();
         },
@@ -4824,6 +5260,13 @@
             refreshAssetBadges();
             this.updateVoiceToggleUI();
             openModal('modal-settings');
+        },
+
+        openGiftCodeModal() {
+            sfx.click();
+            openModal('modal-gift-code');
+            const input = document.getElementById('promo-input');
+            if (input) input.focus();
         },
 
         toggleVoiceActor() {
@@ -4868,7 +5311,7 @@
             const voiceItems = Object.entries(voiceActor.mp3Cache).map(([k, rec]) => ({
                 path: `voices/${k}.mp3`,
                 ok: rec.loaded,
-                extra: rec.loaded ? `✅ ${voiceActor.getEffectiveDuration(k, 4.5).toFixed(1)}s` : '⚠️ TTS'
+                extra: rec.loaded ? `✅ ${voiceActor.getEffectiveDuration(k, 4.5).toFixed(1)}s` : '⏳ 点击时按需加载'
             }));
             const visualItems = [
                 ...UI_ASSET_IDS.map(id => ({ path: `ui/${id}.png`, ok: ASSETS.ui[id]?.loaded, extra: ASSETS.ui[id]?.loaded ? '✅' : '🎨 内置矢量' })),
