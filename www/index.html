@@ -5014,7 +5014,11 @@
                 pulls.push({ hero: picked, isNew });
             }
 
-            // 招募时不再自动播报武将 MP3 语音（仅保留清脆礼盒音效）
+            const newlyRecruitedHero = pulls.find(pull => pull.isNew)?.hero;
+            if (newlyRecruitedHero) {
+                voiceActor.speakHeroLine(newlyRecruitedHero.id, 'intro');
+            }
+
             renderBottomPartyStrip();
             refreshLobbyUI();
 
