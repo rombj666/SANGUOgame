@@ -389,7 +389,7 @@
             </div>
 
             <!-- 古典深胡桃木金边底座 + 向上破框溢出的圆形大图标 -->
-            <nav class="walnut-dock px-2 pt-1 pb-2.5 grid grid-cols-4 gap-1 items-end">
+            <nav class="walnut-dock px-2 pt-1 pb-2.5 grid grid-cols-5 gap-1 items-end">
                 <!-- 1. 开始征战 -->
                 <button onclick="window.GameApp.enterBattleFromLobby()" class="flex flex-col items-center justify-end -mt-5 active:scale-95 cursor-pointer">
                     <div class="dock-orb-cta cta-orb-pulse w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-xl">
@@ -401,7 +401,7 @@
                 <!-- 2. 名将录 -->
                 <button onclick="window.GameApp.openHeroLibraryModal()" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
                     <span class="absolute -top-0.5 right-2 bg-emerald-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-white/80 shadow">
-                        <b id="lobby-lib-count">2</b>/20
+                        <b id="lobby-lib-count">2</b>/<span id="lobby-lib-total">40</span>
                     </span>
                     <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
                         <div id="lobby-icon-codex" class="w-full h-full flex items-center justify-center"></div>
@@ -425,6 +425,12 @@
                         <div id="lobby-icon-starup" class="w-full h-full flex items-center justify-center"></div>
                     </div>
                     <span data-i18n="menu_starup" class="stroke-label font-guochao text-[11px] font-black mt-1">名将升星</span>
+                </button>
+
+                <button onclick="window.GameApp.openModal('modal-bonds')" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
+                    <span id="lobby-bond-count" class="absolute -top-0.5 right-1 bg-amber-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300">0/0</span>
+                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center text-xl">🔗</div>
+                    <span class="stroke-label font-guochao text-[11px] font-black mt-1">武将羁绊</span>
                 </button>
             </nav>
         </div>
@@ -588,7 +594,7 @@
                 <button onclick="window.GameApp.openHeroLibraryModal()" class="slg-pill py-1 px-2 rounded-full flex items-center justify-center space-x-1.5 active:scale-95 border-amber-400/50 cursor-pointer">
                     <div id="battle-icon-codex" class="w-5 h-5 flex items-center justify-center shrink-0"></div>
                     <span class="text-[10.5px] font-black text-yellow-300 truncate">
-                        <span data-i18n="menu_library">名将录</span> (<span id="lib-count-badge">2</span>/20)
+                        <span data-i18n="menu_library">名将录</span> (<span id="lib-count-badge">2</span>/<span id="lib-count-total">40</span>)
                     </span>
                 </button>
 
@@ -659,9 +665,10 @@
             <h3 id="stage-intro-title" class="font-guochao text-xl font-black text-white drop-shadow mb-1">
                 第一章 · 讨伐黄巾 (第1/15关)
             </h3>
-            <p class="text-[11px] text-amber-200/90 mb-3">
+            <p class="text-[11px] text-amber-200/90 mb-1">
                 守卫主城，击退 5 波敌军并击败关底首领！
             </p>
+            <p id="stage-intro-restrictions" class="text-[10px] text-rose-200/90 mb-3"></p>
 
             <div class="bg-gradient-to-b from-red-950/80 to-stone-950/95 border-2 border-red-500/75 rounded-2xl p-3 mb-3 flex items-center space-x-3 text-left relative">
                 <div id="stage-intro-boss-img" class="w-24 h-24 shrink-0 flex items-center justify-center"></div>
@@ -680,24 +687,29 @@
                 <div class="text-[10px] font-black text-amber-200 mb-1.5">选择征战难度</div>
                 <div class="grid grid-cols-3 gap-1.5">
                     <button id="difficulty-easy" onclick="window.GameApp.setDifficulty('easy')" class="rounded-xl border px-1.5 py-2 text-[10px] font-black transition">
-                        🟢 简单
-                        <span class="block text-[8px] font-bold opacity-80">敌军较弱</span>
+                        🟢 简单 · 1星
+                        <span class="block text-[8px] font-bold opacity-80">通关获得1星</span>
                     </button>
                     <button id="difficulty-normal" onclick="window.GameApp.setDifficulty('normal')" class="rounded-xl border px-1.5 py-2 text-[10px] font-black transition">
-                        ⚔️ 普通
-                        <span class="block text-[8px] font-bold opacity-80">标准挑战</span>
+                        ⚔️ 标准 · 2星
+                        <span class="block text-[8px] font-bold opacity-80">通关获得2星</span>
                     </button>
                     <button id="difficulty-hard" onclick="window.GameApp.setDifficulty('hard')" class="rounded-xl border px-1.5 py-2 text-[10px] font-black transition">
-                        🔥 困难
-                        <span class="block text-[8px] font-bold opacity-80">奖励 +20%</span>
+                        🔥 困难 · 3星
+                        <span class="block text-[8px] font-bold opacity-80">2星通关后解锁</span>
                     </button>
                 </div>
             </div>
 
-            <button onclick="window.GameApp.confirmStageStart()" class="red-btn w-full py-3 rounded-2xl font-guochao text-base font-black tracking-wider flex items-center justify-center space-x-2">
-                <span>⚔️</span>
-                <span>立即迎战</span>
-            </button>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="window.GameApp.closeModal('modal-stage-intro'); window.GameApp.returnToMainLobby();" class="wood-panel col-span-1 py-3 rounded-2xl font-black text-xs text-amber-200 cursor-pointer">
+                    🏠 返回大厅
+                </button>
+                <button onclick="window.GameApp.confirmStageStart()" class="red-btn col-span-2 py-3 rounded-2xl font-guochao text-base font-black tracking-wider flex items-center justify-center space-x-2">
+                    <span>⚔️</span>
+                    <span>立即迎战</span>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -768,7 +780,7 @@
                 <div class="flex items-center space-x-2">
                     <span id="codex-modal-icon" class="w-5 h-5 inline-flex items-center justify-center"></span>
                     <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="lib_title">名将录</h3>
-                    <span class="text-xs font-black text-emerald-300" id="lib-unlocked-ratio">2/20</span>
+                    <span class="text-xs font-black text-emerald-300" id="lib-unlocked-ratio">2/40</span>
                 </div>
                 <button onclick="window.GameApp.closeModal('modal-hero-library')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
@@ -1031,12 +1043,12 @@
 
     <!-- 弹窗：官职升迁榜 -->
     <div id="modal-rank" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-4">
-        <div class="wood-panel w-full max-w-xs rounded-2xl p-4 border-2 border-yellow-400 shadow-2xl">
+        <div class="wood-panel w-full max-w-xs max-h-[85vh] rounded-2xl p-4 border-2 border-yellow-400 shadow-2xl flex flex-col">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2">
                 <h3 class="font-guochao text-base font-black text-yellow-300">👑 升官谱</h3>
                 <button onclick="window.GameApp.closeModal('modal-rank')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
-            <div id="rank-list" class="space-y-1.5 text-xs"></div>
+            <div id="rank-list" class="space-y-1.5 text-xs flex-1 min-h-0 overflow-y-auto pr-1"></div>
         </div>
     </div>
 
@@ -1090,7 +1102,10 @@
         btn_tactic: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M20 18 L44 18 L50 48 Q32 56 14 48 Z" fill="#b91c1c" stroke="#fbbf24" stroke-width="3"/><rect x="24" y="10" width="16" height="10" rx="2" fill="#fde047" stroke="#78350f" stroke-width="2"/><circle cx="32" cy="34" r="7" fill="#10b981" stroke="#fef08a" stroke-width="2"/></svg>`
     };
 
-    const HERO_IDS_20 = [
+    function getHeroIds() {
+        return HERO_ROSTER_DB.map(hero => hero.id);
+    }
+    const HERO_VOICE_IDS = [
         'liubei', 'guanyu', 'zhangfei', 'zhaoyun', 'zhugeliang',
         'huangzhong', 'machao', 'caocao', 'xiahoudun', 'simayi',
         'sunshangxiang', 'zhouyu', 'daqiao', 'xiaoqiao', 'sunce',
@@ -1108,6 +1123,7 @@
         maps: {},
         bosses: {},
         enemies: {},
+        lobbyBackgrounds: {},
         ui: {}
     };
 
@@ -1162,7 +1178,8 @@
     }
 
     function preloadAllLocalAssets() {
-        HERO_IDS_20.forEach(id => loadLocalAssetImage(ASSETS.heroes, id, `assets/heroes/${id}.png`, onAssetUpdated));
+        getHeroIds().forEach(id => loadLocalAssetImage(ASSETS.heroes, id, `assets/heroes/${id}.png`, onAssetUpdated));
+        LOBBY_BG_TIERS.forEach(bg => loadLocalAssetImage(ASSETS.lobbyBackgrounds, bg.id, bg.path, onAssetUpdated));
         CHAPTERS.forEach(ch => loadLocalAssetImage(ASSETS.maps, ch.id, ch.mapPath, onAssetUpdated));
         [...new Set(CHAPTERS.map(ch => ch.bossId))].forEach(bossId => {
             const chapter = CHAPTERS.find(ch => ch.bossId === bossId);
@@ -1234,7 +1251,7 @@
         const bossIds = [...new Set(CHAPTERS.map(ch => ch.bossId))];
         const voicesOk = voiceKeys.filter(k => voiceActor.mp3Cache[k]?.loaded).length;
         return {
-            heroesOk: HERO_IDS_20.filter(id => ASSETS.heroes[id]?.loaded).length,
+            heroesOk: getHeroIds().filter(id => ASSETS.heroes[id]?.loaded).length,
             mapsOk: mapIds.filter(id => ASSETS.maps[id]?.loaded).length,
             mapsTotal: mapIds.length,
             bossesOk: bossIds.filter(id => ASSETS.bosses[id]?.loaded).length,
@@ -1249,7 +1266,7 @@
     function refreshAssetBadges() {
         const c = getAssetCounts();
         const summary = document.getElementById('settings-asset-summary');
-        if (summary) summary.innerText = `🖼️${c.heroesOk}/20 · UI ${c.uiOk}/13 · 🎙️${c.voicesOk}`;
+        if (summary) summary.innerText = `🖼️${c.heroesOk}/${getHeroIds().length} · UI ${c.uiOk}/13 · 🎙️${c.voicesOk}`;
     }
 
     /**
@@ -1329,7 +1346,7 @@
         }
 
         preloadAllMp3Voices() {
-            HERO_IDS_20.forEach(id => {
+            HERO_VOICE_IDS.forEach(id => {
                 this.preloadSingleMp3(`${id}_intro`, 4.0, `assets/voices/${id}.mp3`);
                 this.preloadSingleMp3(`${id}_ult`, 4.8);
             });
@@ -1760,7 +1777,7 @@
 
     /**
      * ============================================================================
-     * 5. 15 大章节、20 位名将与羁绊数据库
+     * 5. 15 大章节、40 位名将与羁绊数据库
      * ============================================================================
      */
     const CHAPTERS = [
@@ -1888,8 +1905,8 @@
 
     const DIFFICULTIES = {
         easy: { name: '简单', enemyHp: 0.78, enemyDamage: 0.72, enemySpeed: 0.90, enemyCount: 0.90, killReward: 1, clearReward: 1 },
-        normal: { name: '普通', enemyHp: 1, enemyDamage: 1, enemySpeed: 1, enemyCount: 1, killReward: 1, clearReward: 1 },
-        hard: { name: '困难', enemyHp: 1.32, enemyDamage: 1.25, enemySpeed: 1.08, enemyCount: 1.10, killReward: 1.15, clearReward: 1.20 }
+        normal: { name: '标准', enemyHp: 1.35, enemyDamage: 1.45, enemySpeed: 1.12, enemyCount: 1.25, killReward: 1, clearReward: 1 },
+        hard: { name: '困难', enemyHp: 1.65, enemyDamage: 1.65, enemySpeed: 1.22, enemyCount: 1.40, killReward: 1.20, clearReward: 1.25 }
     };
     const TROOP_MAX_LEVEL = 25;
 
@@ -1913,30 +1930,83 @@
         { id: 'diaochan',      name: '貂蝉',   faction: '群', rarity: 'SR',  weapon: '流光扇',   atk: 35, spd: 0.64, rng: 155, color: '#ec4899', voiceProfile: { gender: 'female', pitch: 1.22, rate: 0.98 }, quote: '闭月羞花，舞倾天下，只为英雄舞。', ultLine: '月华倾泻，倾国倾城，离间之术！', basicStyle: 'charm_wave',      ultName: '闭月羞花',   ultElement: 'charm',   ultType: 'freeze',    ultDesc: '💘 月华魅惑全场敌军停滞 3.8 秒并回血 30' },
         { id: 'dongzhuo',      name: '董卓',   faction: '群', rarity: 'SR',  weapon: '斩马刀',   atk: 49, spd: 0.52, rng: 135, color: '#991b1b', voiceProfile: { gender: 'male', pitch: 0.68, rate: 0.94 }, quote: '顺我者昌，逆我者亡！', ultLine: '酒池肉林，魔焰焚天！金银财宝通通留下！', basicStyle: 'smash_heavy',     ultName: '酒池肉林',   ultElement: 'crimson', ultType: 'freeze',    ultDesc: '💫 震晕全场敌军并掠夺额外 30 银两' },
         { id: 'huatuo',        name: '华佗',   faction: '群', rarity: 'R',   weapon: '仙葫芦',   atk: 24, spd: 0.62, rng: 155, color: '#10b981', voiceProfile: { gender: 'male', pitch: 0.88, rate: 0.95 }, quote: '悬壶济世，医者仁心！', ultLine: '青囊济世，妙手回春，起死回生！', basicStyle: 'heal_orb',        ultName: '青囊济世',   ultElement: 'holy',    ultType: 'heal',      ultDesc: '💚 开启神医结界，大幅恢复主城耐久 30 点' },
-        { id: 'zhangjiao',     name: '张角',   faction: '群', rarity: 'SR',  weapon: '雷公杖',   atk: 48, spd: 0.60, rng: 175, color: '#eab308', voiceProfile: { gender: 'male', pitch: 0.74, rate: 1.02 }, quote: '苍天已死，黄天当立！', ultLine: '苍天已死，黄天当立！太平妖雷，降临！', basicStyle: 'lightning_bolt',  ultName: '太平雷暴',   ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 唤起太平九霄神雷连环劈击全场敌军' }
+        { id: 'zhangjiao',     name: '张角',   faction: '群', rarity: 'SR',  weapon: '雷公杖',   atk: 48, spd: 0.60, rng: 175, color: '#eab308', voiceProfile: { gender: 'male', pitch: 0.74, rate: 1.02 }, quote: '苍天已死，黄天当立！', ultLine: '苍天已死，黄天当立！太平妖雷，降临！', basicStyle: 'lightning_bolt',  ultName: '太平雷暴',   ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 唤起太平九霄神雷连环劈击全场敌军' },
+        { id: 'zhangbao',      name: '张宝',   faction: '群', rarity: 'SR',  weapon: '流星锤',   atk: 43, spd: 0.58, rng: 170, color: '#ca8a04', voiceProfile: { gender: 'male', pitch: 0.78, rate: 1.00 }, quote: '黄巾军听令，随我破阵！', ultLine: '地公神威，黄天护佑！', basicStyle: 'lightning_bolt',  ultName: '地公雷阵',   ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 连环召雷轰击敌阵并减缓推进' },
+        { id: 'zhangliang',    name: '张梁',   faction: '群', rarity: 'SR',  weapon: '长柄刀',   atk: 46, spd: 0.70, rng: 145, color: '#fbbf24', voiceProfile: { gender: 'male', pitch: 0.82, rate: 1.04 }, quote: '人公将军张梁，绝不退后！', ultLine: '黄巾怒潮，踏破敌营！', basicStyle: 'spear_thrust',    ultName: '人公怒潮',   ultElement: 'crimson', ultType: 'aoe',       ultDesc: '💥 横扫全屏敌军，造成多段范围伤害' },
+        { id: 'yuanshao',      name: '袁绍',   faction: '群', rarity: 'SSR', weapon: '思召剑',   atk: 58, spd: 0.56, rng: 165, color: '#a855f7', voiceProfile: { gender: 'male', pitch: 0.82, rate: 0.96 }, quote: '四世三公，河北之地皆听我号令！', ultLine: '十万雄兵，随我荡平敌阵！', basicStyle: 'sword_imperial', ultName: '河北雄师',   ultElement: 'crimson', ultType: 'firestorm', ultDesc: '⚔️ 号令河北军阵，对全屏敌军发动连击' },
+        { id: 'zhangliao',     name: '张辽',   faction: '魏', rarity: 'SSR', weapon: '月牙戟',   atk: 63, spd: 0.72, rng: 155, color: '#2563eb', voiceProfile: { gender: 'male', pitch: 0.84, rate: 1.02 }, quote: '张辽在此，谁敢拦我！', ultLine: '威震逍遥津，冲阵！', basicStyle: 'spear_rapid',     ultName: '威震逍遥津', ultElement: 'crimson', ultType: 'aoe',       ultDesc: '🐎 骑兵突袭全屏，连环冲击敌军' },
+        { id: 'xuchu',         name: '许褚',   faction: '魏', rarity: 'SR',  weapon: '虎头大刀', atk: 59, spd: 0.48, rng: 132, color: '#dc2626', voiceProfile: { gender: 'male', pitch: 0.72, rate: 0.94 }, quote: '虎痴许褚在此，休伤丞相！', ultLine: '虎痴之力，裂地开山！', basicStyle: 'smash_heavy',    ultName: '虎痴裂阵',   ultElement: 'blade',   ultType: 'freeze',    ultDesc: '💫 重击震晕敌军并造成范围伤害' },
+        { id: 'dianwei',       name: '典韦',   faction: '魏', rarity: 'SR',  weapon: '双戟',     atk: 58, spd: 0.55, rng: 138, color: '#991b1b', voiceProfile: { gender: 'male', pitch: 0.70, rate: 0.95 }, quote: '主公快走，典韦断后！', ultLine: '古之恶来，誓死守护！', basicStyle: 'spear_thrust',   ultName: '恶来断后',   ultElement: 'crimson', ultType: 'aoe',       ultDesc: '🛡️ 全屏反击敌军，并为城防恢复耐久' },
+        { id: 'xuhuang',       name: '徐晃',   faction: '魏', rarity: 'SR',  weapon: '开山大斧', atk: 54, spd: 0.59, rng: 150, color: '#64748b', voiceProfile: { gender: 'male', pitch: 0.82, rate: 0.98 }, quote: '大斧所向，敌阵必破！', ultLine: '截断粮道，破敌于此！', basicStyle: 'slash_heavy',    ultName: '断粮破阵',   ultElement: 'blade',   ultType: 'aoe',       ultDesc: '🗡️ 斩击全屏敌军，压制其推进' },
+        { id: 'pangtong',      name: '庞统',   faction: '蜀', rarity: 'SSR', weapon: '凤翎扇',   atk: 54, spd: 0.58, rng: 178, color: '#8b5cf6', voiceProfile: { gender: 'male', pitch: 0.88, rate: 0.96 }, quote: '凤雏虽丑，谋略不输卧龙！', ultLine: '铁索连环，火凤焚天！', basicStyle: 'magic_wind',     ultName: '凤雏连环计', ultElement: 'fire',    ultType: 'firestorm', ultDesc: '🔥 引燃敌阵并持续灼烧全屏敌军' },
+        { id: 'jiangwei',      name: '姜维',   faction: '蜀', rarity: 'SSR', weapon: '绿沉枪',   atk: 58, spd: 0.70, rng: 165, color: '#22c55e', voiceProfile: { gender: 'male', pitch: 0.90, rate: 1.02 }, quote: '丞相遗志，姜维必当继承！', ultLine: '九伐中原，天水麒麟！', basicStyle: 'spear_rapid',    ultName: '麒麟九伐',   ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 雷霆连击敌阵，并减缓敌军推进' },
+        { id: 'sunquan',       name: '孙权',   faction: '吴', rarity: 'SSR', weapon: '古锭刀',   atk: 54, spd: 0.65, rng: 165, color: '#f59e0b', voiceProfile: { gender: 'male', pitch: 0.90, rate: 1.00 }, quote: '江东基业，必由我守！', ultLine: '坐断东南，号令江东！', basicStyle: 'sword_imperial', ultName: '江东号令',   ultElement: 'holy',    ultType: 'heal',      ultDesc: '❤️ 恢复城防并提升全军攻速' },
+        { id: 'lvmeng',        name: '吕蒙',   faction: '吴', rarity: 'SSR', weapon: '断海刀',   atk: 57, spd: 0.62, rng: 160, color: '#0f766e', voiceProfile: { gender: 'male', pitch: 0.86, rate: 0.98 }, quote: '士别三日，当刮目相看！', ultLine: '白衣渡江，奇袭荆州！', basicStyle: 'spear_thrust',   ultName: '白衣渡江',   ultElement: 'water',   ultType: 'aoe',       ultDesc: '🌊 水阵席卷全屏敌军并施加减速' },
+        { id: 'ganning',       name: '甘宁',   faction: '吴', rarity: 'SR',  weapon: '锦帆铃刀', atk: 55, spd: 0.78, rng: 148, color: '#0891b2', voiceProfile: { gender: 'male', pitch: 0.84, rate: 1.06 }, quote: '锦帆贼甘宁，来去如风！', ultLine: '百骑劫营，锦帆破夜！', basicStyle: 'spear_rapid',    ultName: '锦帆夜袭',   ultElement: 'crimson', ultType: 'aoe',       ultDesc: '🌙 快速突袭全屏敌军，造成连段伤害' },
+        { id: 'taishici',      name: '太史慈', faction: '吴', rarity: 'SR',  weapon: '双戟弓',   atk: 57, spd: 0.65, rng: 180, color: '#f472b6', voiceProfile: { gender: 'male', pitch: 0.88, rate: 1.00 }, quote: '大丈夫生于乱世，当立不世之功！', ultLine: '弓开如满月，箭落定乾坤！', basicStyle: 'bow_heavy',      ultName: '神亭百步',   ultElement: 'fire',    ultType: 'snipe',     ultDesc: '🎯 锁定强敌，发射高伤害穿云箭' },
+        { id: 'liuzhang',      name: '刘璋',   faction: '蜀', rarity: 'SR',  weapon: '环首刀',   atk: 38, spd: 0.52, rng: 140, color: '#84cc16', voiceProfile: { gender: 'male', pitch: 0.92, rate: 0.94 }, quote: '益州险固，愿以仁义守之！', ultLine: '益州军阵，坚守到底！', basicStyle: 'sword_twin',     ultName: '益州固守',   ultElement: 'holy',    ultType: 'heal',      ultDesc: '❤️ 修复城防，并为全军提供短暂支援' },
+        { id: 'luxun',         name: '陆逊',   faction: '吴', rarity: 'SSR', weapon: '白羽扇',   atk: 58, spd: 0.67, rng: 180, color: '#f97316', voiceProfile: { gender: 'male', pitch: 0.92, rate: 0.98 }, quote: '先静观其变，再一举破敌。', ultLine: '火烧连营，烽烟万里！', basicStyle: 'fire_orb',       ultName: '夷陵火阵',   ultElement: 'fire',    ultType: 'firestorm', ultDesc: '🔥 火海连营，持续灼烧全屏敌军' },
+        { id: 'menghuo',       name: '孟获',   faction: '群', rarity: 'SR',  weapon: '蛮王巨斧', atk: 63, spd: 0.46, rng: 135, color: '#65a30d', voiceProfile: { gender: 'male', pitch: 0.70, rate: 0.92 }, quote: '南中勇士，随我冲锋！', ultLine: '蛮王震地，百兽奔腾！', basicStyle: 'smash_heavy',    ultName: '南蛮震地',   ultElement: 'blade',   ultType: 'freeze',    ultDesc: '💫 震晕敌军并造成强力范围重击' },
+        { id: 'caozhen',       name: '曹真',   faction: '魏', rarity: 'SR',  weapon: '长弓',     atk: 52, spd: 0.58, rng: 165, color: '#1d4ed8', voiceProfile: { gender: 'male', pitch: 0.84, rate: 0.96 }, quote: '魏军守土，寸步不让！', ultLine: '陇右铁壁，箭落如雨！', basicStyle: 'bow_heavy',      ultName: '陇右箭阵',   ultElement: 'fire',    ultType: 'snipe',     ultDesc: '🎯 集中火力狙击强敌并压制推进' },
+        { id: 'zhanghe',       name: '张郃',   faction: '魏', rarity: 'SSR', weapon: '长枪',     atk: 58, spd: 0.72, rng: 160, color: '#0ea5e9', voiceProfile: { gender: 'male', pitch: 0.86, rate: 1.02 }, quote: '兵无常势，水无常形！', ultLine: '骑军突击，截断街亭！', basicStyle: 'spear_rapid',    ultName: '断街奇袭',   ultElement: 'blade',   ultType: 'aoe',       ultDesc: '🐎 连续冲阵，对全屏敌军造成范围伤害' },
+        { id: 'caoshuang',     name: '曹爽',   faction: '魏', rarity: 'SR',  weapon: '佩剑',     atk: 40, spd: 0.62, rng: 150, color: '#a855f7', voiceProfile: { gender: 'male', pitch: 0.92, rate: 0.98 }, quote: '大将军在此，谁敢轻视我！', ultLine: '洛阳禁军，护我周全！', basicStyle: 'sword_imperial', ultName: '禁军护卫',   ultElement: 'crimson', ultType: 'freeze',    ultDesc: '💫 震慑全屏敌军，为城防争取喘息' },
+        { id: 'sunhao',        name: '孙皓',   faction: '吴', rarity: 'SR',  weapon: '吴王剑',   atk: 50, spd: 0.57, rng: 150, color: '#991b1b', voiceProfile: { gender: 'male', pitch: 0.74, rate: 0.94 }, quote: '建业未破，吴国尚存！', ultLine: '长江天险，吴军列阵！', basicStyle: 'dark_orb',       ultName: '建业守势',   ultElement: 'crimson', ultType: 'firestorm', ultDesc: '⚔️ 召集吴军反击全屏敌阵' }
     ];
 
     const BONDS_DB = [
-        { id: 'taoyuan',   name: '桃园结义', icon: '🍑', heroes: ['liubei', 'guanyu', 'zhangfei'], min: 3, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%' },
-        { id: 'wuhu',      name: '五虎上将', icon: '🐯', heroes: ['guanyu', 'zhangfei', 'zhaoyun', 'huangzhong', 'machao'], min: 5, atkBonus: 0.35, spdBonus: 0.15, desc: '⚔️+35% ⚡+15%' },
-        { id: 'jiangdong', name: '江东双璧', icon: '🔥', heroes: ['sunce', 'zhouyu'], min: 2, atkBonus: 0.18, spdBonus: 0.12, desc: '⚔️+18% ⚡+12%' },
-        { id: 'erqiao',    name: '绝代双骄', icon: '🌸', heroes: ['daqiao', 'xiaoqiao'], min: 2, atkBonus: 0.12, spdBonus: 0.15, desc: '⚔️+12% ⚡+15%' },
-        { id: 'wolong',    name: '卧龙冢虎', icon: '☯️', heroes: ['zhugeliang', 'simayi'], min: 2, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%' },
-        { id: 'xiongba',   name: '乱世枭雄', icon: '👑', heroes: ['caocao', 'lvbu', 'dongzhuo'], min: 2, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%' }
+        { id: 'taoyuan', name: '桃园结义', icon: '🍑', heroes: ['liubei', 'guanyu', 'zhangfei'], min: 3, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%', storyTitle: '一诺桃园', story: '乱世之中，刘备、关羽、张飞在桃园焚香结义。三人不求同年同月同日生，只愿同心协力扶助汉室；从黄巾烽火到长坂坡，他们以兄弟之义守护彼此。', videoBrief: '桃花落英、举杯盟誓，转场到三人并肩迎敌，最后定格在桃园誓词。' },
+        { id: 'wuhu', name: '五虎上将', icon: '🐯', heroes: ['guanyu', 'zhangfei', 'zhaoyun', 'huangzhong', 'machao'], min: 5, atkBonus: 0.35, spdBonus: 0.15, desc: '⚔️+35% ⚡+15%', storyTitle: '五将同心', story: '关羽、张飞、赵云、马超、黄忠各镇一方，性情与兵器各异，却都以守护蜀汉为志。战鼓响起，五路军阵合为一体，成为蜀军最锋利的长矛。', videoBrief: '五种兵器依次亮相，五路军旗汇聚成蜀汉阵图，最后合力冲锋。' },
+        { id: 'jiangdong', name: '江东双璧', icon: '🔥', heroes: ['sunce', 'zhouyu'], min: 2, atkBonus: 0.18, spdBonus: 0.12, desc: '⚔️+18% ⚡+12%', storyTitle: '江东双璧', story: '孙策以胆略开拓江东，周瑜以谋略安定人心。一位冲锋在前，一位运筹帷幄；两颗年轻的心，将长江沿岸变成孙氏基业。', videoBrief: '江潮与战旗交替，孙策跃马开路、周瑜展开地图，最终并肩眺望江东。' },
+        { id: 'erqiao', name: '绝代双骄', icon: '🌸', heroes: ['daqiao', 'xiaoqiao'], min: 2, atkBonus: 0.12, spdBonus: 0.15, desc: '⚔️+12% ⚡+15%', storyTitle: '江左双姝', story: '大乔沉静温柔，小乔明慧灵动。乱世让姐妹分别守望不同的英雄与城池，但她们始终以书信和琴音牵挂彼此，为江东留下一段温柔的传说。', videoBrief: '两座隔江庭院以琴声呼应，花瓣随江风相连，呈现姐妹遥相守望。' },
+        { id: 'wolong', name: '卧龙冢虎', icon: '☯️', heroes: ['zhugeliang', 'simayi'], min: 2, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%', storyTitle: '棋逢对手', story: '诸葛亮与司马懿隔着祁山与渭水相望，一个以奇谋求进，一个以坚守待变。两人惺惺相惜，却被时代推向对垒；每一次落子，都是对彼此才智的回应。', videoBrief: '沙盘上黑白棋子隔河布阵，镜头切换两位谋士落子，棋局化作祁山军阵。' },
+        { id: 'xiongba', name: '乱世枭雄', icon: '👑', heroes: ['caocao', 'lvbu', 'dongzhuo'], min: 2, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%', storyTitle: '枭雄并起', story: '董卓挟势乱政，吕布勇冠三军，曹操则在群雄夹缝中寻找天下秩序。三种截然不同的权力与野心，交织成汉末最动荡的篇章。', videoBrief: '洛阳宫火、赤兔马影与曹操的军令文书快速交错，三道身影在烽烟中对峙。' },
+        { id: 'huangjin_siblings', name: '黄巾三兄弟', icon: '🌾', heroes: ['zhangjiao', 'zhangbao', 'zhangliang'], min: 3, atkBonus: 0.22, spdBonus: 0.08, desc: '⚔️+22% ⚡+8%', storyTitle: '苍天已死', story: '张角、张宝、张梁以太平道聚众起义，试图在饥荒与战乱中为百姓寻找出路。理想最终被权力与兵火吞没，黄巾旗却成为汉末乱世的第一声惊雷。', videoBrief: '饥荒村落中三兄弟扶起百姓，黄天旗升起，最后被烽火染成残阳色。' },
+        { id: 'wei_huwei', name: '虎卫双雄', icon: '🐅', heroes: ['xuchu', 'dianwei', 'caocao'], min: 2, atkBonus: 0.22, spdBonus: 0.08, desc: '⚔️+22% ⚡+8%', storyTitle: '许都虎卫', story: '典韦以双戟守在曹操身前，许褚随后接过护卫重任。一个以性命断后，一个以勇力护主；忠诚不在言语，而在危急时刻站出来的身影。', videoBrief: '许都夜袭，典韦双戟挡住追兵，许褚接应曹操撤离，晨光中两人并肩守门。' },
+        { id: 'wei_generals', name: '魏武诸将', icon: '🦅', heroes: ['zhangliao', 'xuhuang', 'xiahoudun', 'caocao'], min: 3, atkBonus: 0.24, spdBonus: 0.10, desc: '⚔️+24% ⚡+10%', storyTitle: '魏武军魂', story: '张辽、徐晃、夏侯惇各有所长，在曹操麾下从征伐中磨砺成名。守城、奇袭与正面强攻彼此配合，支撑起曹魏最具纪律的战线。', videoBrief: '战报卷轴展开，三位将领分别完成守城、突击、正面突破，最后汇入魏军大营。' },
+        { id: 'guandu_rivals', name: '官渡双雄', icon: '⚖️', heroes: ['caocao', 'yuanshao'], min: 2, atkBonus: 0.18, spdBonus: 0.10, desc: '⚔️+18% ⚡+10%', storyTitle: '官渡对决', story: '袁绍兵多粮足，曹操据险迎战。两位雄主在官渡较量的不只是兵力，更是决断与用人；一把火烧尽乌巢粮草，也改变了北方的格局。', videoBrief: '两军隔河对峙，乌巢火光照亮夜空，镜头落在官渡战后重新绘制的北方地图。' },
+        { id: 'wolong_fengchu', name: '卧龙凤雏', icon: '🪶', heroes: ['zhugeliang', 'pangtong'], min: 2, atkBonus: 0.22, spdBonus: 0.10, desc: '⚔️+22% ⚡+10%', storyTitle: '卧龙凤雏', story: '卧龙诸葛亮长于全局，凤雏庞统敢于奇谋。两人先后辅佐刘备，一人奠定根基，一人随军入蜀；未能长久并肩，却共同照亮了蜀汉的开国之路。', videoBrief: '一卷隆中地图分成两路，一路由诸葛亮布阵，一路随庞统入蜀，最终在成都汇合。' },
+        { id: 'shuhan_heir', name: '丞相遗志', icon: '🪷', heroes: ['zhugeliang', 'jiangwei', 'liubei'], min: 2, atkBonus: 0.20, spdBonus: 0.12, desc: '⚔️+20% ⚡+12%', storyTitle: '遗志相承', story: '刘备以仁义立国，诸葛亮以鞠躬尽瘁守成，姜维又接过北伐重任。时代更迭，理想仍由后来者接续；这是一段关于托付与传承的故事。', videoBrief: '白帝城托孤、五丈原灯火、姜维接过军令，三段时代画面由同一面蜀旗连接。' },
+        { id: 'jiangdong_command', name: '江东四英', icon: '🌊', heroes: ['sunquan', 'zhouyu', 'lvmeng', 'ganning', 'taishici'], min: 3, atkBonus: 0.25, spdBonus: 0.12, desc: '⚔️+25% ⚡+12%', storyTitle: '长江屏障', story: '孙权稳住江东根基，周瑜善用水战，吕蒙以谋略夺取要地，甘宁与太史慈则以勇猛驰骋前线。几代将领接力镇守长江，让江东从一隅之地成长为三分天下的一方。', videoBrief: '长江战船依次出现，火攻、渡江、夜袭与弓阵轮番展现，最后江东战旗列满江面。' },
+        { id: 'jin_fan_raiders', name: '锦帆夜袭', icon: '🔔', heroes: ['ganning', 'sunquan', 'taishici'], min: 2, atkBonus: 0.18, spdBonus: 0.16, desc: '⚔️+18% ⚡+16%', storyTitle: '百骑劫营', story: '甘宁以锦帆为号，敢率少数精骑深入敌营；太史慈善射勇战，孙权则把握奇袭带来的战机。夜色是他们的掩护，迅速出击是江东军的锋芒。', videoBrief: '夜幕中锦帆铃声掠过水面，百骑突入敌营，弓箭火光照亮撤回的战船。' },
+        { id: 'sun_family', name: '孙氏基业', icon: '☀️', heroes: ['sunce', 'sunquan'], min: 2, atkBonus: 0.18, spdBonus: 0.10, desc: '⚔️+18% ⚡+10%', storyTitle: '两代江东', story: '孙策以锐气开疆，孙权以耐心守业。兄长留下的基业交到弟弟手中，江东从创业之地变成足以抗衡天下的政权。', videoBrief: '孙策将江东地图交给孙权，少年接过印绶，镜头拉远展现日渐强盛的水师。' },
+        { id: 'xichuan_duel', name: '益州风云', icon: '🏞️', heroes: ['liubei', 'liuzhang', 'pangtong'], min: 2, atkBonus: 0.18, spdBonus: 0.10, desc: '⚔️+18% ⚡+10%', storyTitle: '入蜀抉择', story: '刘璋想守住祖辈留下的益州，刘备则在乱世中寻找安身之所。庞统看见山川险要背后的机遇，也看见结盟与争夺之间难以回避的代价。', videoBrief: '蜀道山雾中两面军旗相遇，庞统展开地图，镜头停在成都城门前的抉择。' },
+        { id: 'weiguo_frontier', name: '陇右铁壁', icon: '🏹', heroes: ['caozhen', 'zhanghe', 'simayi'], min: 2, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%', storyTitle: '祁山防线', story: '曹真、张郃与司马懿各自镇守魏国西线。面对蜀军一轮又一轮的北伐，他们以坚城、机动与耐心守住陇右，将战线拖入漫长的拉锯。', videoBrief: '陇右关隘逐一点亮，魏军在山谷间传递烽火，三位统帅在地图上合拢防线。' },
+        { id: 'gaopingling', name: '洛阳政变', icon: '🏯', heroes: ['caoshuang', 'simayi'], min: 2, atkBonus: 0.18, spdBonus: 0.10, desc: '⚔️+18% ⚡+10%', storyTitle: '高平陵风云', story: '曹爽与司马懿同掌朝政，却在权力与信任间渐行渐远。一次离开洛阳的祭陵之行，改变了魏国中枢；刀兵未及宫门，朝局已然翻覆。', videoBrief: '洛阳宫门关闭，司马懿调兵入城，曹爽的车驾停在高平陵归途，画面转入新的朝局。' },
+        { id: 'jiangdong_last', name: '长江终局', icon: '🌅', heroes: ['sunhao', 'sunquan', 'lvmeng'], min: 2, atkBonus: 0.18, spdBonus: 0.10, desc: '⚔️+18% ⚡+10%', storyTitle: '吴国余晖', story: '孙权打下江东基业，吕蒙曾为吴国夺取荆州，孙皓则站在三国时代的最后一道关口。几代人的选择汇成长江上的余晖，也宣告旧时代走向终章。', videoBrief: '江东旧战旗与建业城影交替，长江落日映照最后一艘吴船远去。' }
     ];
 
     const RANKS_DB = [
         { stars: 0, name: '布衣', icon: '🌾', atkBonus: 0 },
-        { stars: 1, name: '校尉', icon: '🗡️', atkBonus: 0.08 },
-        { stars: 2, name: '太守', icon: '⚡', atkBonus: 0.16 },
-        { stars: 3, name: '大将军', icon: '⚔️', atkBonus: 0.25 },
-        { stars: 4, name: '丞相', icon: '🐉', atkBonus: 0.34 },
-        { stars: 5, name: '皇帝', icon: '👑', atkBonus: 0.45 }
+        { stars: 1, name: '亭长', icon: '📜', atkBonus: 0.02 },
+        { stars: 2, name: '什长', icon: '🛡️', atkBonus: 0.04 },
+        { stars: 3, name: '校尉', icon: '🗡️', atkBonus: 0.06 },
+        { stars: 4, name: '都尉', icon: '🏹', atkBonus: 0.08 },
+        { stars: 5, name: '中郎将', icon: '⚔️', atkBonus: 0.10 },
+        { stars: 6, name: '裨将军', icon: '🐎', atkBonus: 0.12 },
+        { stars: 7, name: '偏将军', icon: '🛡️', atkBonus: 0.14 },
+        { stars: 8, name: '前将军', icon: '⚔️', atkBonus: 0.16 },
+        { stars: 9, name: '后将军', icon: '🏹', atkBonus: 0.18 },
+        { stars: 10, name: '车骑将军', icon: '🐉', atkBonus: 0.20 },
+        { stars: 11, name: '卫将军', icon: '🦅', atkBonus: 0.22 },
+        { stars: 12, name: '大将军', icon: '👑', atkBonus: 0.24 },
+        { stars: 13, name: '列侯', icon: '🏯', atkBonus: 0.26 },
+        { stars: 14, name: '王爵', icon: '🐲', atkBonus: 0.28 },
+        { stars: 15, name: '天子', icon: '👑', atkBonus: 0.30 }
+    ];
+
+    const LOBBY_BG_TIERS = [
+        { id: 'commoner', min: 0, max: 0, name: '布衣', path: 'assets/backgrounds/lobby_commoner.jpg' },
+        { id: 'village', min: 1, max: 2, name: '乡里', path: 'assets/backgrounds/lobby_village.jpg' },
+        { id: 'officer', min: 3, max: 4, name: '校尉都尉', path: 'assets/backgrounds/lobby_officer.jpg' },
+        { id: 'general', min: 5, max: 7, name: '将军', path: 'assets/backgrounds/lobby_general.jpg' },
+        { id: 'marquis', min: 8, max: 11, name: '重臣列侯', path: 'assets/backgrounds/lobby_marquis.jpg' },
+        { id: 'royal', min: 12, max: 14, name: '王爵', path: 'assets/backgrounds/lobby_royal.jpg' },
+        { id: 'emperor', min: 15, max: Number.MAX_SAFE_INTEGER, name: '天子', path: 'assets/backgrounds/lobby_emperor.jpg' }
     ];
 
     const WAVE_TACTICS_DB = [
-        { iconKey: 'btn_tactic',     name: '锋矢强攻 · 全军攻击 +15%', apply: () => { state.tacticAtk = Math.min(0.60, state.tacticAtk + 0.15); } },
-        { iconKey: 'btn_speed',      name: '神速行军 · 全军攻速 +15%', apply: () => { state.tacticSpd = Math.min(0.45, state.tacticSpd + 0.15); } },
+        { iconKey: 'btn_tactic',     name: '锋矢强攻 · 全军攻击 +10%', apply: () => { state.tacticAtk = Math.min(0.40, state.tacticAtk + 0.10); } },
+        { iconKey: 'btn_speed',      name: '神速行军 · 全军攻速 +10%', apply: () => { state.tacticSpd = Math.min(0.30, state.tacticSpd + 0.10); } },
         { iconKey: 'tactic_fire',    name: '火烧连营锦囊 +1', apply: () => { state.stratagems.fire += 1; updateStratagemCountsUI(); } },
         { iconKey: 'tactic_thunder', name: '呼风唤雨锦囊 +1', apply: () => { state.stratagems.thunder += 1; updateStratagemCountsUI(); } },
         { iconKey: 'tactic_freeze',  name: '冰封千里锦囊 +1', apply: () => { state.stratagems.frost += 1; updateStratagemCountsUI(); } }
@@ -1947,6 +2017,7 @@
      * 6. 游戏核心状态（autoUlt 默认为 false；初始怒气 15；开局仅上阵刘备）
      * ============================================================================
      */
+    const startingStratagem = ['fire', 'thunder', 'frost', 'morale'][Math.floor(Math.random() * 4)];
     const state = {
         screen: 'lobby',
         lang: 'zh-CN',
@@ -1955,6 +2026,7 @@
         wave: 1,
         maxWaves: 5,
         difficulty: 'normal',
+        endlessCycle: 0,
         hp: 100,
         maxHp: 100,
         silver: 450,
@@ -1969,18 +2041,24 @@
         currentDetailHeroId: 'liubei',
         singlePullHeroId: 'liubei',
 
-        stratagems: { fire: 1, thunder: 1, frost: 1, morale: 1 },
+        stratagems: {
+            fire: startingStratagem === 'fire' ? 1 : 0,
+            thunder: startingStratagem === 'thunder' ? 1 : 0,
+            frost: startingStratagem === 'frost' ? 1 : 0,
+            morale: startingStratagem === 'morale' ? 1 : 0
+        },
 
-        slots: ['liubei', null, null, null, null, null],
+        slots: [null, null, null, 'liubei', null, null],
         slot5Unlocked: false,
         slot6Unlocked: false,
-        rage: [15, 0, 0, 0, 0, 0],
+        rage: [0, 0, 0, 15, 0, 0],
         cooldowns: [0, 0, 0, 0, 0, 0],
         attackAnim: [0, 0, 0, 0, 0, 0],
         selectedSlotIdx: 0,
 
         lastVictoryLoot: { silver: 150, gold: 40, doubled: false },
         roster: {},
+        chapterStars: Array(CHAPTERS.length).fill(0),
         tacticAtk: 0,
         tacticSpd: 0,
         tempSpdTimer: 0,
@@ -1994,6 +2072,37 @@
         const savedDifficulty = localStorage.getItem('sg_td_v210_difficulty');
         if (savedDifficulty && DIFFICULTIES[savedDifficulty]) state.difficulty = savedDifficulty;
     } catch (e) {}
+
+    function restoreCareerProgress() {
+        try {
+            const saved = localStorage.getItem('sg_td_v210_career');
+            if (!saved) return;
+            const progress = JSON.parse(saved);
+            if (Number.isSafeInteger(progress.rankStars) && progress.rankStars >= 0) state.rankStars = progress.rankStars;
+            if (Number.isSafeInteger(progress.endlessCycle) && progress.endlessCycle >= 0) state.endlessCycle = progress.endlessCycle;
+            if (Array.isArray(progress.chapterStars)) {
+                progress.chapterStars.slice(0, CHAPTERS.length).forEach((stars, idx) => {
+                    if (Number.isSafeInteger(stars) && stars >= 0 && stars <= 3) state.chapterStars[idx] = stars;
+                });
+            }
+        } catch (error) {
+            console.warn('无法读取官阶与轮回记录：', error);
+        }
+    }
+
+    function saveCareerProgress() {
+        try {
+            localStorage.setItem('sg_td_v210_career', JSON.stringify({
+                rankStars: state.rankStars,
+                endlessCycle: state.endlessCycle,
+                chapterStars: state.chapterStars
+            }));
+        } catch (error) {
+            console.warn('无法保存官阶与轮回记录：', error);
+        }
+    }
+
+    restoreCareerProgress();
 
     HERO_ROSTER_DB.forEach(h => {
         const isStarter = (h.id === 'liubei' || h.id === 'sunshangxiang');
@@ -2010,17 +2119,78 @@
         return true;
     }
 
+    const CHAPTER_HERO_RESTRICTIONS = [
+        { heroIds: ['zhangjiao', 'zhangbao', 'zhangliang'] },
+        { heroIds: ['dongzhuo', 'lvbu', 'diaochan'] },
+        { heroIds: ['lvbu'] },
+        { heroIds: ['yuanshao'] },
+        { heroIds: ['caocao'], factions: ['魏'] },
+        { heroIds: ['liuzhang'] },
+        { heroIds: ['caocao'], factions: ['魏'] },
+        { heroIds: ['luxun'] },
+        { heroIds: ['menghuo'] },
+        { heroIds: ['caozhen'], factions: ['魏'] },
+        { heroIds: ['zhanghe'], factions: ['魏'] },
+        { heroIds: ['simayi'], factions: ['魏'] },
+        { heroIds: ['simayi'], factions: ['魏'] },
+        { heroIds: ['caoshuang'], factions: ['魏'] },
+        { heroIds: ['sunhao'], factions: ['吴'] }
+    ];
+
+    function getChapterStars(idx) {
+        return state.chapterStars[idx] || 0;
+    }
+
+    function isChapterUnlocked(idx) {
+        return Number.isInteger(idx) && idx >= 0 && idx < CHAPTERS.length
+            && (idx === 0 || getChapterStars(idx - 1) >= 2);
+    }
+
+    function isDifficultyUnlocked(key, chapterIdx = state.chapterIdx) {
+        return key !== 'hard' || getChapterStars(chapterIdx) >= 2;
+    }
+
+    function getChapterRestrictedHeroIds(chapterIdx = state.chapterIdx) {
+        const restriction = CHAPTER_HERO_RESTRICTIONS[chapterIdx];
+        if (!restriction) return [];
+        return HERO_ROSTER_DB
+            .filter(hero => restriction.heroIds.includes(hero.id) || restriction.factions?.includes(hero.faction))
+            .map(hero => hero.id);
+    }
+
+    function isHeroRestrictedInChapter(heroId, chapterIdx = state.chapterIdx) {
+        return getChapterRestrictedHeroIds(chapterIdx).includes(heroId);
+    }
+
+    function clearChapterRestrictedDeployments(chapterIdx) {
+        const bannedIds = getChapterRestrictedHeroIds(chapterIdx);
+        const removed = [];
+        state.slots.forEach((heroId, idx) => {
+            if (heroId && bannedIds.includes(heroId)) {
+                removed.push(heroId);
+                state.slots[idx] = null;
+                state.rage[idx] = 0;
+            }
+        });
+        return removed;
+    }
+
     function getActiveBonds() {
         const deployedIds = state.slots.filter((id, idx) => id && isSlotUnlocked(idx));
         return BONDS_DB.filter(b => b.heroes.filter(hid => deployedIds.includes(hid)).length >= b.min);
     }
 
     function getCurrentRank() {
-        let r = RANKS_DB[0];
-        for (const item of RANKS_DB) {
-            if (state.rankStars >= item.stars) r = item;
-        }
-        return r;
+        const topRankStars = RANKS_DB[RANKS_DB.length - 1].stars;
+        const rankLevel = Math.min(state.rankStars, topRankStars);
+        const rank = RANKS_DB[rankLevel];
+        const ascensions = Math.max(0, state.rankStars - topRankStars);
+        if (ascensions === 0) return rank;
+        return {
+            ...rank,
+            name: `${rank.name}·${ascensions}重`,
+            atkBonus: Math.min(0.45, rank.atkBonus + ascensions * 0.005)
+        };
     }
 
     function getDifficultySettings() {
@@ -2031,8 +2201,8 @@
         const h = HERO_ROSTER_DB.find(x => x.id === heroId);
         const rec = state.roster[heroId];
         if (!h || !rec) return 0;
-        const starMult = 1 + (rec.star - 1) * 0.30;
-        const troopMult = 1 + Math.min(TROOP_MAX_LEVEL - 1, state.troopLv - 1) * 0.08;
+        const starMult = 1 + (rec.star - 1) * 0.24;
+        const troopMult = 1 + Math.min(TROOP_MAX_LEVEL - 1, state.troopLv - 1) * 0.06;
         const bondAtk = getActiveBonds().reduce((acc, b) => acc + b.atkBonus, 0);
         const rankAtk = getCurrentRank().atkBonus;
         return Math.round(h.atk * starMult * troopMult * (1 + state.tacticAtk + bondAtk + rankAtk));
@@ -2275,9 +2445,10 @@
         spawner.active = true;
         spawner.spawned = 0;
         const baseCount = isBossWave ? 4 : 5 + waveNum * 2;
-        const scaledCount = Math.max(isBossWave ? 3 : 4, Math.round(baseCount * difficulty.enemyCount));
+        const cycleCount = Math.min(1.5, 1 + state.endlessCycle * 0.04);
+        const scaledCount = Math.max(isBossWave ? 3 : 4, Math.round(baseCount * difficulty.enemyCount * cycleCount));
         spawner.total = isBossWave ? scaledCount + 1 : scaledCount;
-        spawner.interval = Math.max(1.55, 1.9 - state.chapterIdx * 0.025) / difficulty.enemySpeed;
+        spawner.interval = Math.max(1.25, 1.9 - state.chapterIdx * 0.025) / (difficulty.enemySpeed * (1 + state.endlessCycle * 0.02));
         spawner.timer = 0.4;
 
         if (isBossWave) {
@@ -2293,17 +2464,20 @@
         if (!waypointsPx.length) resizeBattleCanvas();
         const chObj = CHAPTERS[state.chapterIdx];
         const difficulty = getDifficultySettings();
-        const chapterScale = 1 + state.chapterIdx * 0.075 + state.chapterIdx * state.chapterIdx * 0.001;
-        const waveScale = 1 + (state.wave - 1) * 0.10;
-        const enemyScale = chapterScale * waveScale;
+        const chapterScale = 1 + state.chapterIdx * 0.09 + state.chapterIdx * state.chapterIdx * 0.0035;
+        const waveScale = 1 + (state.wave - 1) * 0.12;
+        const cycleHealth = 1 + state.endlessCycle * 0.18;
+        const enemyScale = chapterScale * waveScale * cycleHealth;
+        const cycleEnemySpeed = 1 + state.endlessCycle * 0.02;
+        const cycleEnemyDamage = 1 + state.endlessCycle * 0.06;
 
         if (isBoss) {
             const maxHp = Math.round(2400 * enemyScale * difficulty.enemyHp);
             enemies.push({
                 isBoss: true, enemyKey: chObj.bossId, name: chObj.bossName,
                 x: waypointsPx[0].x, y: waypointsPx[0].y, wpIdx: 1,
-                hp: maxHp, maxHp: maxHp, speed: 18 * difficulty.enemySpeed, reward: Math.round(75 * difficulty.killReward),
-                dmg: Math.round(35 * difficulty.enemyDamage * (1 + state.chapterIdx * 0.012)), color: '#dc2626',
+                hp: maxHp, maxHp: maxHp, speed: 18 * difficulty.enemySpeed * cycleEnemySpeed, reward: Math.round(75 * difficulty.killReward),
+                dmg: Math.round(35 * difficulty.enemyDamage * cycleEnemyDamage * (1 + state.chapterIdx * 0.012)), color: '#dc2626',
                 stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0
             });
             document.getElementById('boss-hud').classList.remove('hidden');
@@ -2325,9 +2499,9 @@
         enemies.push({
             isBoss: false, enemyKey: pick.key, name: pick.key,
             x: waypointsPx[0].x, y: waypointsPx[0].y, wpIdx: 1,
-            hp: maxHp, maxHp: maxHp, speed: pick.spd * difficulty.enemySpeed,
+            hp: maxHp, maxHp: maxHp, speed: pick.spd * difficulty.enemySpeed * cycleEnemySpeed,
             reward: Math.round(pick.rew * difficulty.killReward),
-            dmg: Math.round(pick.dmg * difficulty.enemyDamage * (1 + state.chapterIdx * 0.012)), color: pick.color,
+            dmg: Math.round(pick.dmg * difficulty.enemyDamage * cycleEnemyDamage * (1 + state.chapterIdx * 0.012)), color: pick.color,
             stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0
         });
     }
@@ -3225,6 +3399,19 @@
         alpha: Math.random() * 0.7 + 0.2
     }));
 
+    function getLobbyBackgroundTier() {
+        return LOBBY_BG_TIERS.find(tier => state.rankStars >= tier.min && state.rankStars <= tier.max) || LOBBY_BG_TIERS[0];
+    }
+
+    function drawCoverImage(ctx, image, width, height) {
+        const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+        const sourceWidth = width / scale;
+        const sourceHeight = height / scale;
+        const sourceX = (image.naturalWidth - sourceWidth) / 2;
+        const sourceY = (image.naturalHeight - sourceHeight) / 2;
+        ctx.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, width, height);
+    }
+
     function updateAndDrawLobbyBg(dt) {
         if (state.screen !== 'lobby' || !lobbyCanvas) return;
         try {
@@ -3235,11 +3422,13 @@
             }
             lobbyCtx.clearRect(0, 0, lobbyCanvas.width, lobbyCanvas.height);
 
+            const rankBackground = ASSETS.lobbyBackgrounds[getLobbyBackgroundTier().id];
             const mapEntry = ASSETS.maps[CHAPTERS[state.chapterIdx].id];
-            if (mapEntry && mapEntry.loaded && mapEntry.rawImg) {
+            const backgroundImage = rankBackground?.loaded ? rankBackground.rawImg : mapEntry?.loaded ? mapEntry.rawImg : null;
+            if (backgroundImage) {
                 lobbyCtx.save();
-                lobbyCtx.globalAlpha = 0.68;
-                lobbyCtx.drawImage(mapEntry.rawImg, 0, 0, lobbyCanvas.width, lobbyCanvas.height);
+                lobbyCtx.globalAlpha = rankBackground?.loaded ? 0.82 : 0.68;
+                drawCoverImage(lobbyCtx, backgroundImage, lobbyCanvas.width, lobbyCanvas.height);
                 lobbyCtx.restore();
             } else {
                 lobbyCtx.fillStyle = CHAPTERS[state.chapterIdx].bg;
@@ -3262,6 +3451,14 @@
         const h = HERO_ROSTER_DB.find(x => x.id === state.lobbyHeroId) || HERO_ROSTER_DB[0];
         const rec = state.roster[h.id];
         const chObj = CHAPTERS[state.chapterIdx];
+        const ownedCount = HERO_ROSTER_DB.filter(hero => state.roster[hero.id].owned).length;
+        const libraryTotal = document.getElementById('lobby-lib-total');
+        const libraryCount = document.getElementById('lobby-lib-count');
+        if (libraryTotal) libraryTotal.innerText = getHeroIds().length;
+        if (libraryCount) libraryCount.innerText = ownedCount;
+        const collectedBondCount = BONDS_DB.filter(bond => bond.heroes.every(id => state.roster[id].owned)).length;
+        const bondCount = document.getElementById('lobby-bond-count');
+        if (bondCount) bondCount.innerText = `${collectedBondCount}/${BONDS_DB.length}`;
 
         const badge = document.getElementById('lobby-hero-badge');
         if (badge) {
@@ -3288,13 +3485,16 @@
         if (chapStrip) {
             chapStrip.innerHTML = CHAPTERS.map((ch, idx) => {
                 const active = idx === state.chapterIdx;
+                const unlocked = isChapterUnlocked(idx);
+                const stars = getChapterStars(idx);
                 const mapEntry = ASSETS.maps[ch.id];
                 const bgHtml = (mapEntry && mapEntry.loaded)
                     ? `<img src="${mapEntry.path}" class="w-full h-full object-cover opacity-90">`
                     : `<div class="w-full h-full flex items-center justify-center" style="background:${ch.bg}"><span class="text-base">🗺️</span></div>`;
                 return `
-                    <div id="lobby-chapter-${idx}" onclick="window.GameApp.selectChapterInLobby(${idx})" class="h-12 w-[72px] shrink-0 rounded-xl border-2 ${active ? 'border-yellow-300 scale-105 shadow-lg' : 'border-white/20 opacity-75'} bg-stone-900 overflow-hidden relative cursor-pointer transition flex items-center justify-center">
+                    <div id="lobby-chapter-${idx}" onclick="window.GameApp.selectChapterInLobby(${idx})" aria-disabled="${!unlocked}" class="h-12 w-[72px] shrink-0 rounded-xl border-2 ${active ? 'border-yellow-300 scale-105 shadow-lg' : unlocked ? 'border-white/20 opacity-75' : 'border-stone-600 opacity-45'} bg-stone-900 overflow-hidden relative ${unlocked ? 'cursor-pointer' : 'cursor-not-allowed'} transition flex items-center justify-center">
                         ${bgHtml}
+                        ${unlocked ? `<span class="absolute top-0 inset-x-0 bg-black/65 text-[8px] font-black text-yellow-300 text-center">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>` : '<span class="absolute top-1 text-[10px]">🔒</span>'}
                         <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[8.5px] font-black text-center ${active ? 'text-yellow-300' : 'text-stone-200'} py-0.2 truncate px-0.5">
                             ${ch.shortName}
                         </span>
@@ -3368,7 +3568,7 @@
             if (!unlocked) {
                 const isSlot5 = (i === 4);
                 html += `
-                    <div onclick="window.GameApp.onSlotClicked(${i})" class="h-full rounded-xl border border-dashed ${isSlot5 ? 'border-emerald-400/85' : 'border-yellow-400/85'} bg-black/45 flex flex-col items-center justify-center cursor-pointer active:scale-95 px-0.5 text-center">
+                    <div class="h-full rounded-xl border border-dashed ${isSlot5 ? 'border-emerald-400/85' : 'border-yellow-400/85'} bg-black/45 flex flex-col items-center justify-center px-0.5 text-center">
                         <span class="text-xs">${isSlot5 ? '🎬' : '🔒'}</span>
                         <span class="text-[7.5px] font-black ${isSlot5 ? 'text-emerald-300' : 'text-yellow-300'} leading-tight mt-0.5">
                             ${isSlot5 ? '#5 广告' : '#6 200金'}
@@ -3377,7 +3577,7 @@
                 `;
             } else if (!heroId) {
                 html += `
-                    <div onclick="window.GameApp.openDeployModal(${i})" class="h-full rounded-xl border border-dashed border-amber-500/60 bg-black/35 flex flex-col items-center justify-center cursor-pointer active:scale-95">
+                    <div class="h-full rounded-xl border border-dashed border-amber-500/60 bg-black/35 flex flex-col items-center justify-center">
                         <span class="text-sm text-amber-400 font-black">+</span>
                         <span class="text-[8px] text-amber-300/80">#${i + 1}</span>
                     </div>
@@ -3388,10 +3588,9 @@
                 totalPower += getHeroCP(heroId);
 
                 html += `
-                    <div onclick="${ready ? `window.GameApp.triggerHeroUltimate(${i})` : `window.GameApp.openDeployModal(${i})`}"
+                    <div onclick="window.GameApp.triggerHeroUltimate(${i})" title="${ready ? '点击释放大招' : '怒气未满'}"
                          class="h-full rounded-xl border-2 rarity-${h.rarity} bg-rarity-${h.rarity} p-1 flex flex-col items-center justify-between relative cursor-pointer ${ready ? 'ult-ready' : ''}">
                         <span class="absolute top-0.5 left-1 text-[7.5px] font-black text-yellow-300 drop-shadow">★${rec.star}</span>
-                        <button onclick="event.stopPropagation(); window.GameApp.openHeroDetailModal('${heroId}')" class="absolute top-0.5 right-0.5 bg-black/60 text-amber-200 text-[7.5px] px-1 rounded leading-tight cursor-pointer">ℹ️</button>
                         <div class="w-8 h-8 mt-1 flex items-center justify-center">${renderHeroAvatarHTML(heroId, false)}</div>
                         <div class="w-full">
                             <div class="text-[8.5px] font-black text-white text-center truncate leading-none mb-0.5">${h.name}</div>
@@ -3430,7 +3629,7 @@
     function renderHeroLibraryGrid() {
         const ownedCount = Object.values(state.roster).filter(r => r.owned).length;
         const ratioEl = document.getElementById('lib-unlocked-ratio');
-        if (ratioEl) ratioEl.innerText = `${ownedCount}/20`;
+        if (ratioEl) ratioEl.innerText = `${ownedCount}/${getHeroIds().length}`;
 
         const list = HERO_ROSTER_DB.filter(h => state.libraryFilter === 'ALL' || h.faction === state.libraryFilter);
         const grid = document.getElementById('hero-library-grid');
@@ -3523,20 +3722,30 @@
         if (listEl) {
             listEl.innerHTML = BONDS_DB.map(b => {
                 const isAct = active.some(x => x.id === b.id);
+                const collectedCount = b.heroes.filter(hid => state.roster[hid].owned).length;
+                const storyUnlocked = collectedCount === b.heroes.length;
                 const badges = b.heroes.map(hid => {
                     const h = HERO_ROSTER_DB.find(x => x.id === hid);
                     const onField = deployedIds.includes(hid);
+                    const owned = state.roster[hid].owned;
                     return `<span onclick="window.GameApp.closeModal('modal-bonds'); window.GameApp.openHeroDetailModal('${hid}');" class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
-                        onField ? 'bg-amber-700/85 border-yellow-300 text-white' : 'bg-stone-900 border-stone-700 text-stone-400'
+                        onField ? 'bg-amber-700/85 border-yellow-300 text-white' : owned ? 'bg-stone-900 border-stone-600 text-stone-200' : 'bg-stone-950 border-stone-800 text-stone-500'
                     }"><span class="w-4 h-4 inline-block">${renderHeroAvatarHTML(hid, false)}</span><span>${h.name}</span></span>`;
                 }).join(' ');
                 return `
                     <div class="rounded-xl p-2.5 border ${isAct ? 'bg-amber-950/90 border-yellow-400' : 'bg-stone-950/80 border-stone-700'}">
                         <div class="flex justify-between items-center mb-1">
                             <span class="text-xs font-black text-yellow-300">${b.icon} ${b.name}</span>
-                            <span class="text-[10px] font-black text-emerald-300">${b.desc}</span>
+                            <span class="text-[10px] font-black ${storyUnlocked ? 'text-emerald-300' : 'text-stone-400'}">${storyUnlocked ? `📜 故事已解锁 · ${b.desc}` : `收集 ${collectedCount}/${b.heroes.length} · ${b.desc}`}</span>
                         </div>
                         <div class="flex flex-wrap gap-1 mt-1">${badges}</div>
+                        ${storyUnlocked ? `
+                            <div class="mt-2 rounded-lg border border-amber-700/60 bg-black/35 p-2">
+                                <div class="text-[10px] font-black text-amber-300">📖 ${b.storyTitle}</div>
+                                <p class="text-[10px] text-amber-100/85 leading-relaxed mt-1">${b.story}</p>
+                                <p class="text-[9px] text-sky-200/85 leading-relaxed mt-1">🎬 短片方向：${b.videoBrief}</p>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
             }).join('');
@@ -3591,6 +3800,10 @@
         const goldReward = Math.round(curCh.rewardGold * rewardMultiplier);
 
         state.rankStars += 1;
+        const earnedStars = { easy: 1, normal: 2, hard: 3 }[state.difficulty] || 1;
+        state.chapterStars[state.chapterIdx] = Math.max(getChapterStars(state.chapterIdx), earnedStars);
+        if (isFinalClear) state.endlessCycle += 1;
+        saveCareerProgress();
         state.silver += silverReward;
         state.gold += goldReward;
         state.lastVictoryLoot = { silver: silverReward, gold: goldReward, doubled: false };
@@ -3612,9 +3825,13 @@
         dblBtn.innerHTML = '<span>🎬</span><span>观看激励广告 · 过关奖励双倍领取</span>';
 
         const nextBossUrl = getBossImgUrl(nextCh.bossId);
-        document.getElementById('result-next-preview').innerHTML = `
+        document.getElementById('result-next-preview').innerHTML = !isFinalClear && getChapterStars(state.chapterIdx) < 2 ? `
+            <div class="text-xs font-black text-amber-200 text-center py-2">
+                ⭐ 当前关卡已获 ${getChapterStars(state.chapterIdx)} 星。以【标准】难度通关获得 2 星后，才会解锁下一关。
+            </div>
+        ` : `
             <div class="text-[10px] font-black text-sky-300 mb-1.5">
-                ${isFinalClear ? '🔄 开启周目轮回：【第一章 · 讨伐黄巾】' : `➡️ 即将进入下一关：【${nextCh.fullName}】`}
+                ${isFinalClear ? `🔄 进入第 ${state.endlessCycle + 1} 周目：【第一章 · 讨伐黄巾】` : `➡️ 即将进入下一关：【${nextCh.fullName}】`}
             </div>
             <div class="flex items-center space-x-2.5 bg-black/55 border border-red-500/50 rounded-xl p-2">
                 <div class="w-16 h-16 shrink-0 flex items-center justify-center">
@@ -3628,7 +3845,9 @@
             </div>
         `;
 
-        document.getElementById('btn-result-next').innerText = isFinalClear ? '🔄 重新征战第一章' : '➡️ 进入下一关';
+        document.getElementById('btn-result-next').innerText = !isFinalClear && getChapterStars(state.chapterIdx) < 2
+            ? '⭐ 再战标准 · 解锁下一关'
+            : isFinalClear ? '🔄 重新征战第一章' : '➡️ 进入下一关';
         openModal('modal-result');
     }
 
@@ -3661,9 +3880,26 @@
 
     function showStageStartOverlay() {
         const chObj = CHAPTERS[state.chapterIdx];
-        document.getElementById('stage-intro-title').innerText = `${chObj.fullName} (第${chObj.id}/${CHAPTERS.length}关)`;
+        if (!isDifficultyUnlocked(state.difficulty)) {
+            state.difficulty = 'normal';
+            try { localStorage.setItem('sg_td_v210_difficulty', state.difficulty); } catch (e) {}
+        }
+        document.getElementById('stage-intro-title').innerText = `第${state.endlessCycle + 1}周目 · ${chObj.fullName} (第${chObj.id}/${CHAPTERS.length}关)`;
         document.getElementById('stage-intro-boss-name').innerText = `${chObj.bossTitle} · ${chObj.bossName}`;
         document.getElementById('stage-intro-boss-desc').innerText = chObj.bossDesc;
+        const restriction = CHAPTER_HERO_RESTRICTIONS[state.chapterIdx];
+        const restrictedNames = (restriction?.heroIds || [])
+            .map(id => HERO_ROSTER_DB.find(hero => hero.id === id))
+            .filter(hero => hero && !restriction?.factions?.includes(hero.faction))
+            .map(hero => hero.name);
+        const restrictionsEl = document.getElementById('stage-intro-restrictions');
+        if (restrictionsEl) {
+            const factionText = restriction?.factions?.length ? `${restriction.factions.join('、')}阵营名将` : '';
+            const entries = [...restrictedNames, factionText].filter(Boolean).join('、');
+            restrictionsEl.innerText = entries
+                ? `📜 剧情限制：${entries}不可上阵`
+                : '📜 本关无特殊名将限制';
+        }
 
         const bossUrl = getBossImgUrl(chObj.bossId);
         document.getElementById('stage-intro-boss-img').innerHTML = bossUrl
@@ -3679,10 +3915,16 @@
             const btn = document.getElementById(`difficulty-${key}`);
             if (!btn) return;
             const selected = state.difficulty === key;
-            btn.className = selected
+            const unlocked = isDifficultyUnlocked(key);
+            btn.disabled = !unlocked;
+            btn.className = !unlocked
+                ? 'rounded-xl border border-stone-700 bg-stone-950/80 px-1.5 py-2 text-[10px] font-black text-stone-500 opacity-70 cursor-not-allowed transition'
+                : selected
                 ? 'rounded-xl border border-yellow-300 bg-amber-700/80 px-1.5 py-2 text-[10px] font-black text-yellow-100 shadow-lg transition'
                 : 'rounded-xl border border-white/15 bg-stone-900/80 px-1.5 py-2 text-[10px] font-black text-stone-300 transition';
             btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            const hint = btn.querySelector('span');
+            if (hint && key === 'hard') hint.innerText = unlocked ? '通关获得3星' : '标准2星通关解锁';
         });
     }
 
@@ -3746,7 +3988,7 @@
     function updateHeaderUI() {
         const chObj = CHAPTERS[state.chapterIdx];
         const progEl = document.getElementById('top-stage-progress');
-        if (progEl) progEl.innerText = `${chObj.id}/${CHAPTERS.length} · ${chObj.shortName}`;
+        if (progEl) progEl.innerText = `第${state.endlessCycle + 1}周目 · ${chObj.id}/${CHAPTERS.length} · ${chObj.shortName}`;
 
         const wBadge = document.getElementById('ui-wave-badge');
         if (wBadge) wBadge.innerText = `第 ${state.wave}/${state.maxWaves} 波`;
@@ -3777,14 +4019,24 @@
 
         const rList = document.getElementById('rank-list');
         if (rList) {
-            rList.innerHTML = RANKS_DB.map(item => `
+            const activeRankStars = Math.min(state.rankStars, RANKS_DB[RANKS_DB.length - 1].stars);
+            const nextRankLabel = state.rankStars < RANKS_DB.length - 1
+                ? `下一阶：${RANKS_DB[state.rankStars + 1].name}`
+                : `下一阶：天子·${state.rankStars - RANKS_DB.length + 2}重`;
+            rList.innerHTML = `
+                <div class="rounded-lg border border-yellow-500/60 bg-amber-950/80 p-2 mb-2">
+                    <div class="font-black text-yellow-300">${r.icon} 当前官阶：${r.name} (+${Math.round(r.atkBonus * 100)}%)</div>
+                    <div class="text-[10px] text-amber-100/85 mt-1">战勋 ${state.rankStars} · 第 ${state.endlessCycle + 1} 周目 · ${nextRankLabel}</div>
+                </div>
+                ${RANKS_DB.map(item => `
                 <div class="flex justify-between items-center p-2 rounded-lg border ${
-                    item.name === r.name ? 'bg-amber-900/90 border-yellow-400 text-yellow-300 font-black' : 'bg-stone-950/70 border-stone-800 text-amber-200/80'
+                    item.stars === activeRankStars ? 'bg-amber-900/90 border-yellow-400 text-yellow-300 font-black' : 'bg-stone-950/70 border-stone-800 text-amber-200/80'
                 }">
                     <span>${item.icon} ${item.name} (+${Math.round(item.atkBonus * 100)}%)</span>
                     <span>${item.stars}★</span>
                 </div>
-            `).join('');
+                `).join('')}
+            `;
         }
     }
 
@@ -3906,6 +4158,11 @@
         enterBattleFromLobby() {
             sfx.init();
             sfx.click();
+            clearChapterRestrictedDeployments(state.chapterIdx);
+            if (!isDifficultyUnlocked(state.difficulty)) {
+                state.difficulty = 'normal';
+                try { localStorage.setItem('sg_td_v210_difficulty', state.difficulty); } catch (e) {}
+            }
             state.screen = 'battle';
             state.paused = false;
 
@@ -3956,7 +4213,12 @@
         },
 
         setDifficulty(key) {
-            if (!DIFFICULTIES[key] || state.difficulty === key) return;
+            if (!DIFFICULTIES[key]) return;
+            if (!isDifficultyUnlocked(key)) {
+                showToast('困难难度需先以标准难度取得本关 2 星');
+                return;
+            }
+            if (state.difficulty === key) return;
             state.difficulty = key;
             try { localStorage.setItem('sg_td_v210_difficulty', key); } catch (e) {}
             sfx.click();
@@ -3977,8 +4239,17 @@
 
         selectChapterInLobby(idx) {
             sfx.click();
+            if (!isChapterUnlocked(idx)) {
+                showToast(`需先以标准难度取得第 ${idx} 关 2 星，才能解锁此关`);
+                return;
+            }
             if (state.chapterIdx === idx) return;
             state.chapterIdx = idx;
+            const removedHeroes = clearChapterRestrictedDeployments(idx);
+            if (!isDifficultyUnlocked(state.difficulty)) {
+                state.difficulty = 'normal';
+                try { localStorage.setItem('sg_td_v210_difficulty', state.difficulty); } catch (e) {}
+            }
             enemies = [];
             bullets = [];
             vfxList = [];
@@ -3990,8 +4261,10 @@
             state.tacticAtk = 0;
             state.tacticSpd = 0;
             spawner.active = false;
+            renderBottomPartyStrip();
             refreshLobbyUI();
             updateHeaderUI();
+            if (removedHeroes.length) showToast('剧情限制：已移除本关不可上阵的名将');
         },
 
         // 大厅点击刘备/中央武将时直接播放 assets/voices/{id}_intro.mp3
@@ -4142,6 +4415,10 @@
         },
 
         quickDeployFromDetail(heroId) {
+            if (isHeroRestrictedInChapter(heroId)) {
+                showToast('此名将与当前关卡剧情冲突，无法上阵');
+                return;
+            }
             state.lobbyHeroId = heroId;
             const existingIdx = state.slots.indexOf(heroId);
             if (existingIdx !== -1) {
@@ -4195,13 +4472,14 @@
             document.getElementById('deploy-options-grid').innerHTML = ownedHeroes.map(h => {
                 const rec = state.roster[h.id];
                 const deployed = state.slots.includes(h.id);
+                const restricted = isHeroRestrictedInChapter(h.id);
                 return `
-                    <button onclick="window.GameApp.assignHeroToSlot('${h.id}')" class="p-2 rounded-xl border-2 rarity-${h.rarity} bg-stone-900 flex items-center space-x-2 text-left active:scale-95 cursor-pointer">
+                    <button onclick="window.GameApp.assignHeroToSlot('${h.id}')" ${restricted ? 'disabled' : ''} class="p-2 rounded-xl border-2 rarity-${h.rarity} bg-stone-900 flex items-center space-x-2 text-left ${restricted ? 'opacity-40 cursor-not-allowed' : 'active:scale-95 cursor-pointer'}">
                         <div class="w-11 h-11 shrink-0">${renderHeroAvatarHTML(h.id, false)}</div>
                         <div class="min-w-0">
                             <div class="text-xs font-black text-white truncate">${h.name} <span class="text-yellow-300 text-[10px]">★${rec.star}</span></div>
                             <div class="text-[10px] text-emerald-300">⚔️ ${getHeroFinalAtk(h.id)}</div>
-                            <div class="text-[9px] text-amber-300/75">${deployed ? '⇄ 换位' : '✔ 上阵'}</div>
+                            <div class="text-[9px] ${restricted ? 'text-rose-300' : 'text-amber-300/75'}">${restricted ? '🔒 剧情禁用' : deployed ? '⇄ 换位' : '✔ 上阵'}</div>
                         </div>
                     </button>
                 `;
@@ -4211,6 +4489,10 @@
         },
 
         assignHeroToSlot(heroId) {
+            if (!state.roster[heroId]?.owned || isHeroRestrictedInChapter(heroId)) {
+                showToast('此名将当前不可上阵');
+                return;
+            }
             const oldIdx = state.slots.indexOf(heroId);
             if (oldIdx !== -1) { state.slots[oldIdx] = null; state.rage[oldIdx] = 0; }
             state.slots[state.selectedSlotIdx] = heroId;
@@ -4392,8 +4674,11 @@
         handleResultContinue() {
             closeModal('modal-result');
             if (document.getElementById('result-icon').innerText !== '💥') {
-                state.chapterIdx = (state.chapterIdx + 1) % CHAPTERS.length;
+                const nextChapterIdx = (state.chapterIdx + 1) % CHAPTERS.length;
+                if (isChapterUnlocked(nextChapterIdx)) state.chapterIdx = nextChapterIdx;
             }
+            clearChapterRestrictedDeployments(state.chapterIdx);
+            if (!isDifficultyUnlocked(state.difficulty)) state.difficulty = 'normal';
             enemies = [];
             bullets = [];
             vfxList = [];
@@ -4402,6 +4687,8 @@
             activeTacticEvents = [];
             state.hp = state.maxHp;
             document.getElementById('boss-hud').classList.add('hidden');
+            renderBottomPartyStrip();
+            refreshLobbyUI();
             updateHeaderUI();
             showStageStartOverlay();
         },
@@ -4504,7 +4791,7 @@
             const c = getAssetCounts();
             const bossIds = [...new Set(CHAPTERS.map(ch => ch.bossId))];
             document.getElementById('diag-counts-grid').innerHTML = `
-                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">🖼️ / 🗺️</div><div class="font-black text-emerald-300 text-xs">${c.heroesOk}/20 · ${c.mapsOk}/${c.mapsTotal}</div></div>
+                <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">🖼️ / 🗺️</div><div class="font-black text-emerald-300 text-xs">${c.heroesOk}/${getHeroIds().length} · ${c.mapsOk}/${c.mapsTotal}</div></div>
                 <div class="bg-stone-950/90 border border-amber-500/60 rounded-lg p-1.5"><div class="text-amber-300/80">👹 / ⚔️ / UI</div><div class="font-black text-sky-300 text-xs">${c.bossesOk}/${c.bossesTotal} · ${c.enemiesOk}/5 · ${c.uiOk}/13</div></div>
                 <div class="bg-stone-950/90 border border-yellow-400/70 rounded-lg p-1.5"><div class="text-yellow-300/90">🎙️ MP3</div><div class="font-black text-yellow-300 text-xs">${c.voicesOk} / ${c.voicesTotal}</div></div>
             `;
@@ -4520,7 +4807,8 @@
                     const chapter = CHAPTERS.find(ch => ch.bossId === id);
                     return { path: chapter.bossPath.replace(/^assets\//, ''), ok: ASSETS.bosses[id]?.loaded, extra: ASSETS.bosses[id]?.loaded ? '✅' : '⚠️ 未载入' };
                 }),
-                ...HERO_IDS_20.map(id => ({ path: `heroes/${id}.png`, ok: ASSETS.heroes[id]?.loaded, extra: ASSETS.heroes[id]?.loaded ? '✅' : '🎨 内置积木' }))
+                ...LOBBY_BG_TIERS.map(bg => ({ path: bg.path.replace(/^assets\//, ''), ok: ASSETS.lobbyBackgrounds[bg.id]?.loaded, extra: ASSETS.lobbyBackgrounds[bg.id]?.loaded ? '✅' : '🖼️ 尚未提供' })),
+                ...getHeroIds().map(id => ({ path: `heroes/${id}.png`, ok: ASSETS.heroes[id]?.loaded, extra: ASSETS.heroes[id]?.loaded ? '✅' : '🎨 内置积木' }))
             ];
             document.getElementById('diag-files-list').innerHTML = [...visualItems, ...voiceItems].map(item => `
                 <div class="flex items-center justify-between py-1 px-1.5 rounded border-b border-white/5">
