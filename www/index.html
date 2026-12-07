@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>三国塔防：主公请留步 V21.0</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>主公请留步</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap');
@@ -17,22 +17,25 @@
         body {
             margin: 0;
             padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
             background-color: #06080c;
             font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
             overflow: hidden;
         }
 
         .font-guochao { font-family: 'Noto Serif SC', serif; }
 
         #app-container {
-            width: 100vw;
+            width: min(100vw, 480px);
             height: 100vh;
-            max-width: 480px;
+            height: 100dvh;
             max-height: 940px;
+            min-height: 0;
             background: #0d131a;
             position: relative;
             display: flex;
@@ -44,20 +47,63 @@
 
         @media (min-width: 490px) {
             #app-container {
-                height: 97vh;
+                height: min(97vh, 940px);
+                height: min(97dvh, 940px);
                 border-radius: 28px;
             }
         }
 
         /* 严格层级与穿透管理：零死锁交互架构 */
-        .global-hud-layer { position: absolute; top: 0; left: 0; right: 0; z-index: 320; pointer-events: none; }
+        .global-hud-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 320;
+            pointer-events: none;
+            padding-top: max(0.5rem, env(safe-area-inset-top));
+            padding-left: max(0.625rem, env(safe-area-inset-left));
+            padding-right: max(0.625rem, env(safe-area-inset-right));
+        }
         .global-hud-layer button, .global-hud-layer .interactive-pill { pointer-events: auto; }
         #mainLobby { position: relative; z-index: 200; }
         #battleView { position: relative; z-index: 100; }
-        .modal-backdrop { z-index: 500; }
+        .modal-backdrop {
+            z-index: 500;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+            padding-left: max(0.75rem, env(safe-area-inset-left));
+            padding-right: max(0.75rem, env(safe-area-inset-right));
+        }
         #modal-hero-detail { z-index: 620; }
         .modal-backdrop.hidden { display: none !important; pointer-events: none !important; }
         .non-blocking-hud { pointer-events: none !important; }
+        .walnut-dock { padding-bottom: max(0.625rem, env(safe-area-inset-bottom)); }
+
+        .faction-badge {
+            display: inline-flex;
+            width: 1.35rem;
+            height: 1.35rem;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 9999px;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 900;
+            line-height: 1;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+        }
+        .faction-wei { background-color: #2563eb; }
+        .faction-shu { background-color: #15803d; }
+        .faction-wu { background-color: #dc2626; }
+        .faction-qun { background-color: #111827; }
+        .faction-badge-compact { width: 1rem; height: 1rem; font-size: 0.55rem; }
+        .lobby-title { padding-top: max(6.5rem, calc(env(safe-area-inset-top) + 5.5rem)); }
 
         /* 商业 SLG 轻量化半透明悬浮胶囊 */
         .slg-pill {
@@ -157,19 +203,97 @@
 
         .hero-transparent-frame { background-color: transparent !important; }
         .hero-transparent-frame img { background: transparent !important; }
+        .hero-awakened-name {
+            border: 1.5px solid #facc15;
+            border-radius: 0.5rem;
+            padding: 0.1rem 0.55rem;
+            background: linear-gradient(110deg, rgba(120, 53, 15, 0.88), rgba(250, 204, 21, 0.2), rgba(120, 53, 15, 0.88));
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.55), inset 0 0 8px rgba(250, 204, 21, 0.16);
+        }
 
-        /* 名将录固定标准卡牌尺寸排版：绝不压缩变形 */
+        /* 名将录四列紧凑卡片，详细信息在点击后查看。 */
         .codex-fixed-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, 146px);
-            gap: 10px;
-            justify-content: center;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-auto-rows: clamp(5.4rem, 27vw, 8rem);
+            gap: clamp(0.25rem, 1.5vw, 0.55rem);
             align-content: start;
         }
         .codex-fixed-card {
-            width: 146px;
-            height: 216px;
-            flex-shrink: 0;
+            min-width: 0;
+            min-height: 0;
+            aspect-ratio: 0.78;
+        }
+        .codex-card-portrait {
+            width: clamp(2.35rem, 14vw, 4.5rem);
+            height: clamp(2.35rem, 14vw, 4.5rem);
+        }
+        .codex-card-portrait-stage {
+            height: clamp(2.6rem, 15vw, 4.8rem);
+        }
+
+        @media (max-height: 700px) {
+            #recruit-selected-portrait,
+            #starup-selected-portrait {
+                width: clamp(7rem, 28vh, 11rem);
+                height: clamp(7rem, 28vh, 11rem);
+                margin-top: -0.5rem;
+            }
+            #modal-recruit > main,
+            #modal-starup > main {
+                padding: 0.375rem;
+            }
+            #modal-recruit > main > section:first-child,
+            #modal-starup > main > section:first-child {
+                min-height: 0;
+            }
+            .lobby-title {
+                padding-top: max(6.25rem, calc(env(safe-area-inset-top) + 5rem)) !important;
+            }
+            #lobby-stage-box {
+                min-height: 0;
+            }
+            #lobby-toy-model {
+                width: clamp(7.5rem, 27vh, 11rem);
+                height: clamp(7.5rem, 27vh, 11rem);
+            }
+            #lobby-campaign-status {
+                padding-top: 0.25rem;
+                padding-bottom: 0.25rem;
+            }
+            #lobby-rank-emblem {
+                width: 2.5rem;
+                height: 2.5rem;
+            }
+            #lobby-chapter-strip > div {
+                width: 3.75rem;
+                height: 2.5rem;
+            }
+            #lobby-feed {
+                padding: 0.25rem 0.5rem;
+                margin-bottom: 0.375rem;
+                font-size: 8px;
+                line-height: 1.1;
+            }
+            #mainLobby nav {
+                padding-top: 0.25rem;
+                padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+            }
+        }
+
+        @media (max-width: 360px) {
+            .codex-card-portrait,
+            .codex-card-portrait-stage {
+                width: 2.25rem;
+                height: 2.25rem;
+            }
+            .codex-fixed-card {
+                padding: 0.25rem;
+                aspect-ratio: 0.72;
+            }
+            #lobby-campaign-status {
+                max-width: calc(100vw - 1.5rem);
+            }
         }
 
         @keyframes showcaseFloat {
@@ -259,10 +383,10 @@
                     🏠
                 </button>
 
-                <!-- 进度药丸 (如 1/15 · 讨伐黄巾) -->
-                <button onclick="window.GameApp.openRankModal()" class="slg-pill px-2.5 py-1 rounded-full flex items-center space-x-1.5 active:scale-95 cursor-pointer">
+                <!-- 战斗中的章节名称 -->
+                <button id="top-stage-progress-pill" onclick="window.GameApp.openRankModal()" class="slg-pill px-2.5 py-1 rounded-full flex items-center space-x-1.5 active:scale-95 cursor-pointer">
                     <span class="text-xs">🚩</span>
-                    <span id="top-stage-progress" class="text-[11px] font-black text-white tracking-wide">1/15 · 讨伐黄巾</span>
+                    <span id="top-stage-progress" class="text-[11px] font-black text-white tracking-wide">第1章节 · 讨伐黄巾</span>
                 </button>
 
                 <!-- 总战力药丸 -->
@@ -274,16 +398,6 @@
 
             <!-- 左上无框浮空快捷入口（大厅时显示：官爵 / 礼包码） -->
             <div id="lobby-left-floats" class="flex flex-col items-start space-y-2 pt-1 pl-0.5">
-                <button onclick="window.GameApp.openRankModal()" class="flex flex-col items-center active:scale-90 cursor-pointer group">
-                    <div class="relative w-16 h-16 rounded-full slg-pill flex items-center justify-center border-amber-400/50">
-                        <span id="top-rank-icon" class="w-full h-full flex items-center justify-center">🌾</span>
-                    </div>
-                    <span class="stroke-label text-[8px] font-black leading-tight mt-0.5 text-center inline-flex items-center justify-center space-x-0.5">
-                        <img src="assets/ui/ui_rank_badge.png" alt="" class="w-4 h-4 object-contain drop-shadow">
-                        <b id="top-rank-name">布衣</b> · <b id="top-rank-stars" class="text-yellow-300">0★</b>
-                    </span>
-                </button>
-
                 <button onclick="window.GameApp.openGiftCodeModal()" class="flex flex-col items-center active:scale-90 cursor-pointer" aria-label="礼包兑换">
                     <div id="left-float-chest" class="w-11 h-11 flex items-center justify-center"></div>
                     <span class="stroke-label text-[10px] font-black leading-none mt-0.5">礼包码</span>
@@ -329,9 +443,9 @@
         <div class="non-blocking-hud absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/75 z-0"></div>
 
         <!-- 顶部主标题 -->
-        <div class="relative z-10 text-center pt-16 pointer-events-none">
+        <div class="lobby-title relative z-10 text-center pointer-events-none">
             <h1 data-i18n="app_title" class="font-guochao text-xl font-black text-yellow-300 stroke-label tracking-widest">
-                三国塔防：主公请留步
+                主公请留步
             </h1>
         </div>
 
@@ -360,7 +474,8 @@
                 </button>
 
                 <div onclick="window.GameApp.openHeroDetailModal()" class="slg-pill rounded-full px-3 py-1 flex items-center space-x-1.5 cursor-pointer active:scale-95 min-w-0">
-                    <span id="lobby-hero-badge" class="text-[10px] font-black px-1.5 py-0.2 rounded bg-sky-600 text-white">R·蜀</span>
+                    <span id="lobby-hero-badge" class="text-[10px] font-black px-1.5 py-0.2 rounded bg-sky-600 text-white">R</span>
+                    <span id="lobby-hero-faction" class="faction-badge faction-shu faction-badge-compact">蜀</span>
                     <span id="lobby-hero-name" class="font-guochao text-sm font-black text-white whitespace-nowrap">刘备</span>
                     <span id="lobby-hero-stars" class="text-[10px] text-yellow-400 font-black whitespace-nowrap">★☆☆☆☆</span>
                 </div>
@@ -377,12 +492,24 @@
 
         <!-- 下部：章节切换卡片 + 3行SLG半透明战报滚动栏 + 古典胡桃木金边导航底座 -->
         <div class="relative z-10 flex flex-col">
+            <button id="lobby-campaign-status" onclick="window.GameApp.openRankModal()" class="mx-2.5 mb-2 slg-pill rounded-xl px-2.5 py-1.5 flex items-center justify-center gap-2 text-left active:scale-[0.99]">
+                <span id="lobby-rank-emblem" class="w-12 h-12 shrink-0 inline-flex items-center justify-center">🌾</span>
+                <span class="min-w-0 flex flex-col items-center leading-tight">
+                    <span id="lobby-chapter-stage" class="text-[11px] font-black text-white truncate">第1章节 · 讨伐黄巾</span>
+                    <span class="inline-flex items-center gap-1 text-[9px] font-bold text-amber-200">
+                        <span id="lobby-rank-name">布衣</span>
+                        <span class="text-yellow-300">· <b id="lobby-rank-stars">0★</b></span>
+                    </span>
+                </span>
+                <span class="text-[8px] text-amber-100/70 shrink-0">官阶与战绩</span>
+            </button>
+
             <div class="px-2.5 mb-2">
                 <div id="lobby-chapter-strip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
             </div>
 
             <!-- 3行半透明系统/战报滚动播报栏 -->
-            <div class="mx-2.5 mb-2.5 slg-pill rounded-xl px-2.5 py-1.5 text-[10px] space-y-0.5 pointer-events-none">
+            <div id="lobby-feed" class="mx-2.5 mb-2.5 slg-pill rounded-xl px-2.5 py-1.5 text-[10px] space-y-0.5 pointer-events-none">
                 <div class="flex items-center space-x-1.5 truncate">
                     <span class="bg-sky-600 text-white text-[8.5px] font-black px-1 rounded shrink-0">系统</span>
                     <span class="text-amber-200 truncate">点击中央 <b id="lobby-feed-hero" class="text-yellow-300">刘备</b> 可试听专属真人登场配音</span>
@@ -399,15 +526,7 @@
 
             <!-- 古典深胡桃木金边底座 + 向上破框溢出的圆形大图标 -->
             <nav class="walnut-dock px-2 pt-1 pb-2.5 grid grid-cols-5 gap-1 items-end">
-                <!-- 1. 开始征战 -->
-                <button onclick="window.GameApp.enterBattleFromLobby()" class="flex flex-col items-center justify-end -mt-5 active:scale-95 cursor-pointer">
-                    <div class="dock-orb-cta cta-orb-pulse w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-xl">
-                        ⚔️
-                    </div>
-                    <span data-i18n="btn_start_battle" class="stroke-label font-guochao text-[11.5px] font-black mt-1 tracking-wide">开始征战</span>
-                </button>
-
-                <!-- 2. 名将录 -->
+                <!-- 左侧：名将录与羁绊 -->
                 <button onclick="window.GameApp.openHeroLibraryModal()" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
                     <span class="absolute -top-0.5 right-2 bg-emerald-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-white/80 shadow">
                         <b id="lobby-lib-count">2</b>/<span id="lobby-lib-total">40</span>
@@ -418,30 +537,38 @@
                     <span data-i18n="menu_library" class="stroke-label font-guochao text-[11px] font-black mt-1">名将录</span>
                 </button>
 
-                <!-- 3. 名将招募 -->
-                <button onclick="window.GameApp.openRecruitModal()" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
-                    <span class="absolute -top-0.5 right-2 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300 shadow">SSR</span>
-                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
-                        <div id="lobby-icon-recruit" class="w-full h-full flex items-center justify-center"></div>
-                    </div>
-                    <span data-i18n="menu_gacha" class="stroke-label font-guochao text-[11px] font-black mt-1">名将招募</span>
-                </button>
-
-                <!-- 4. 名将升星 -->
-                <button onclick="window.GameApp.openStarUpModal()" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
-                    <span id="lobby-starup-dot" class="hidden absolute -top-0.5 right-2 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-white animate-bounce">UP</span>
-                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
-                        <div id="lobby-icon-starup" class="w-full h-full flex items-center justify-center"></div>
-                    </div>
-                    <span data-i18n="menu_starup" class="stroke-label font-guochao text-[11px] font-black mt-1">名将升星</span>
-                </button>
-
                 <button onclick="window.GameApp.openModal('modal-bonds')" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
                     <span id="lobby-bond-count" class="absolute -top-0.5 right-1 bg-amber-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300">0/0</span>
                     <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
                         <img src="assets/ui/ui_bond_badge.png" alt="" class="w-9 h-9 object-contain drop-shadow">
                     </div>
-                    <span class="stroke-label font-guochao text-[11px] font-black mt-1">武将羁绊</span>
+                    <span class="stroke-label font-guochao text-[11px] font-black mt-1">羁绊</span>
+                </button>
+
+                <!-- 中间：开始征战 -->
+                <button onclick="window.GameApp.enterBattleFromLobby()" class="flex flex-col items-center justify-end -mt-5 active:scale-95 cursor-pointer">
+                    <div class="dock-orb-cta cta-orb-pulse w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-xl">
+                        ⚔️
+                    </div>
+                    <span data-i18n="btn_start_battle" class="stroke-label font-guochao text-[11.5px] font-black mt-1 tracking-wide">开始征战</span>
+                </button>
+
+                <!-- 右侧：招募与升星 -->
+                <button onclick="window.GameApp.openRecruitModal()" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
+                    <span class="absolute -top-0.5 right-2 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-yellow-300 shadow">SSR</span>
+                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
+                        <div id="lobby-icon-recruit" class="w-full h-full flex items-center justify-center"></div>
+                    </div>
+                    <span data-i18n="menu_gacha" class="stroke-label font-guochao text-[11px] font-black mt-1">招募</span>
+                </button>
+
+                <!-- 4. 升星 -->
+                <button onclick="window.GameApp.openStarUpModal()" class="flex flex-col items-center justify-end -mt-3 active:scale-95 cursor-pointer relative">
+                    <span id="lobby-starup-dot" class="hidden absolute -top-0.5 right-2 bg-red-600 text-white text-[8.5px] font-black px-1.5 rounded-full border border-white animate-bounce">UP</span>
+                    <div class="dock-orb w-12 h-12 rounded-full p-1.5 flex items-center justify-center">
+                        <div id="lobby-icon-starup" class="w-full h-full flex items-center justify-center"></div>
+                    </div>
+                    <span data-i18n="menu_starup" class="stroke-label font-guochao text-[11px] font-black mt-1">升星</span>
                 </button>
             </nav>
         </div>
@@ -611,13 +738,13 @@
 
                 <button onclick="window.GameApp.openRecruitModal()" class="gold-btn py-1 px-2 rounded-full flex items-center justify-center space-x-1.5 active:scale-95">
                     <div id="battle-icon-recruit" class="w-5 h-5 flex items-center justify-center shrink-0"></div>
-                    <span data-i18n="menu_gacha" class="text-[10.5px] font-black truncate">名将招募</span>
+                    <span data-i18n="menu_gacha" class="text-[10.5px] font-black truncate">招募</span>
                 </button>
 
                 <button onclick="window.GameApp.openStarUpModal()" class="slg-pill py-1 px-2 rounded-full flex items-center justify-center space-x-1.5 active:scale-95 border-amber-400/50 relative cursor-pointer">
                     <span id="badge-starup-ready" class="hidden absolute -top-1.5 -right-1 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.2 rounded-full border border-yellow-300 animate-bounce">UP</span>
                     <div id="battle-icon-starup" class="w-5 h-5 flex items-center justify-center shrink-0"></div>
-                    <span data-i18n="menu_starup" class="text-[10.5px] font-black text-amber-200 truncate">名将升星</span>
+                    <span data-i18n="menu_starup" class="text-[10.5px] font-black text-amber-200 truncate">升星</span>
                 </button>
             </div>
         </section>
@@ -638,7 +765,8 @@
                 <div id="sp-hero-portrait" class="w-40 h-40 flex items-center justify-center toy-showcase-float z-10"></div>
 
                 <div class="z-10 mt-1 flex items-center space-x-2">
-                    <span id="sp-rarity-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-rarity-SSR text-white border border-yellow-300">SSR · 蜀</span>
+                    <span id="sp-rarity-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-rarity-SSR text-white border border-yellow-300">SSR</span>
+                    <span id="sp-faction-badge" class="faction-badge faction-shu">蜀</span>
                     <h3 id="sp-hero-name" class="font-guochao text-xl font-black text-white">关羽</h3>
                     <span id="sp-hero-stars" class="text-sm font-black text-yellow-400">★☆☆☆☆</span>
                 </div>
@@ -674,7 +802,7 @@
                 ⚔️ 战役开启 · STAGE BRIEFING
             </div>
             <h3 id="stage-intro-title" class="font-guochao text-xl font-black text-white drop-shadow mb-1">
-                第一章 · 讨伐黄巾 (第1/15关)
+                第1章节 · 讨伐黄巾
             </h3>
             <p class="text-[11px] text-amber-200/90 mb-1">
                 守卫主城，击退 5 波敌军并击败关底首领！
@@ -778,13 +906,13 @@
                     🏠 返回大厅
                 </button>
                 <button id="btn-result-next" onclick="window.GameApp.handleResultContinue()" class="gold-btn py-2.5 rounded-xl font-black text-xs">
-                    ➡️ 进入下一关
+                    ➡️ 进入下一章节
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- 弹窗：名将录大图鉴（固定标准卡牌宽高 146px × 216px 滚动网格，绝不挤压变形） -->
+    <!-- 弹窗：名将录四列紧凑图鉴，点击卡片查看完整资料 -->
     <div id="modal-hero-library" class="modal-backdrop hidden absolute inset-0 bg-black/92 flex items-center justify-center p-3">
         <div class="wood-panel w-full max-w-md rounded-2xl p-3.5 border-2 border-yellow-400 shadow-2xl flex flex-col h-[90%]">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2 shrink-0">
@@ -798,10 +926,10 @@
 
             <div class="flex space-x-1 mb-2.5 shrink-0">
                 <button onclick="window.GameApp.setLibraryFilter('ALL')" id="lib-flt-ALL" class="flex-1 py-1 rounded-lg text-[10.5px] font-black bg-amber-600 text-white cursor-pointer">全部</button>
-                <button onclick="window.GameApp.setLibraryFilter('蜀')" id="lib-flt-蜀" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer">蜀</button>
-                <button onclick="window.GameApp.setLibraryFilter('吴')" id="lib-flt-吴" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer">吴</button>
-                <button onclick="window.GameApp.setLibraryFilter('魏')" id="lib-flt-魏" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer">魏</button>
-                <button onclick="window.GameApp.setLibraryFilter('群')" id="lib-flt-群" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer">群</button>
+                <button onclick="window.GameApp.setLibraryFilter('蜀')" id="lib-flt-蜀" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer"><span class="faction-badge faction-shu">蜀</span></button>
+                <button onclick="window.GameApp.setLibraryFilter('吴')" id="lib-flt-吴" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer"><span class="faction-badge faction-wu">吴</span></button>
+                <button onclick="window.GameApp.setLibraryFilter('魏')" id="lib-flt-魏" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer"><span class="faction-badge faction-wei">魏</span></button>
+                <button onclick="window.GameApp.setLibraryFilter('群')" id="lib-flt-群" class="flex-1 py-1 rounded-lg text-[10.5px] font-bold bg-stone-800 text-amber-200 cursor-pointer"><span class="faction-badge faction-qun">群</span></button>
             </div>
 
             <div id="hero-library-grid" class="codex-fixed-grid overflow-y-auto no-scrollbar flex-1 py-1"></div>
@@ -813,8 +941,8 @@
         <div class="wood-panel w-full max-w-md rounded-2xl p-3.5 border-2 border-yellow-400 shadow-2xl flex flex-col max-h-[92%] overflow-hidden">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2 shrink-0">
                 <div class="flex items-center space-x-2">
-                    <span id="det-rarity-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-rarity-R text-white border border-yellow-300">R · 蜀</span>
-                    <span id="det-voice-archetype-tag" class="text-[10px] font-bold text-emerald-300">🎙️ MP3</span>
+                <span id="det-rarity-badge" class="text-[10px] font-black px-2 py-0.5 rounded bg-rarity-R text-white border border-yellow-300">R</span>
+                <span id="det-faction-badge" class="faction-badge faction-shu">蜀</span>
                 </div>
                 <button onclick="window.GameApp.closeModal('modal-hero-detail')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
@@ -834,6 +962,10 @@
                             <h2 id="det-hero-name" class="font-guochao text-2xl font-black text-white tracking-wider">刘备</h2>
                             <span id="det-hero-stars" class="text-yellow-400 text-sm font-black">★☆☆☆☆</span>
                         </div>
+                        <button id="det-awakening-toggle" onclick="window.GameApp.toggleDetailAwakening()" disabled
+                                class="gold-btn mt-1 py-1 px-3 rounded-lg text-[10px] font-black">
+                            🔒 5星觉醒（0/5）
+                        </button>
                     </div>
                 </div>
 
@@ -859,6 +991,11 @@
                 <div class="bg-stone-950/85 border border-red-500/60 rounded-xl p-2.5">
                     <div class="text-xs font-black text-yellow-300 mb-0.5">🔥 <span id="det-ult-name">仁德天命斩</span></div>
                     <p id="det-ult-desc" class="text-[10.5px] text-amber-100/85"></p>
+                </div>
+
+                <div class="bg-stone-950/85 border border-sky-500/50 rounded-xl p-2.5">
+                    <div class="text-[10px] font-black text-sky-200 mb-0.5">📜 人物历史背景</div>
+                    <p id="det-hero-history" class="text-[10px] text-amber-100/85 leading-relaxed"></p>
                 </div>
 
                 <div id="det-bonds-list" class="space-y-1.5 text-[10.5px]"></div>
@@ -996,14 +1133,14 @@
         </div>
     </div>
 
-    <!-- 独立页面：名将招募 -->
+    <!-- 独立页面：招募 -->
     <div id="modal-recruit" class="modal-backdrop hidden absolute inset-0 flex flex-col overflow-hidden text-white"
          style="background-image: linear-gradient(180deg, rgba(20, 12, 8, 0.3) 0%, rgba(10, 7, 5, 0.58) 100%), url('assets/backgrounds/recruit_hall.jpg'); background-size: cover; background-position: center;">
         <header class="shrink-0 flex items-center justify-between gap-2 px-3 pt-3 pb-2 border-b border-amber-400/50 bg-black/30">
             <div class="flex items-center gap-2 min-w-0">
                 <span id="recruit-title-chest" class="w-7 h-7 shrink-0 inline-flex items-center justify-center"></span>
                 <div class="min-w-0">
-                    <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="menu_gacha">名将招募</h3>
+                    <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="menu_gacha">招募</h3>
                     <div class="text-[9px] text-amber-100/80">广纳天下英才</div>
                 </div>
             </div>
@@ -1018,7 +1155,9 @@
                 <div id="recruit-selected-portrait" class="w-44 h-44 sm:w-52 sm:h-52 -mt-7 flex items-center justify-center drop-shadow-2xl"></div>
                 <div class="bg-black/65 border border-amber-400/70 rounded-full px-5 py-1.5 -mt-1">
                     <div id="recruit-selected-name" class="font-guochao text-lg font-black text-yellow-200">关羽</div>
-                    <div id="recruit-selected-badge" class="text-[9px] font-black text-amber-100">SSR · 蜀</div>
+                    <div id="recruit-selected-badge" class="flex items-center justify-center gap-1 text-[9px] font-black text-amber-100">
+                        <span class="text-amber-100">SSR</span><span class="faction-badge faction-shu">蜀</span>
+                    </div>
                 </div>
             </section>
             <section class="shrink-0 max-h-[60%] flex flex-col overflow-hidden rounded-2xl border border-amber-400/60 bg-black/65">
@@ -1045,14 +1184,14 @@
         </main>
     </div>
 
-    <!-- 独立页面：名将升星 -->
+    <!-- 独立页面：升星 -->
     <div id="modal-starup" class="modal-backdrop hidden absolute inset-0 flex flex-col overflow-hidden text-white"
          style="background-image: linear-gradient(180deg, rgba(7, 15, 25, 0.26) 0%, rgba(5, 9, 16, 0.58) 100%), url('assets/backgrounds/starup_hall.jpg'); background-size: cover; background-position: center;">
         <header class="shrink-0 flex items-center justify-between gap-2 px-3 pt-3 pb-2 border-b border-amber-400/50 bg-black/30">
             <div class="flex items-center gap-2 min-w-0">
                 <span id="starup-modal-icon" class="w-7 h-7 shrink-0 inline-flex items-center justify-center"></span>
                 <div class="min-w-0">
-                    <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="menu_starup">名将升星</h3>
+                    <h3 class="font-guochao text-base font-black text-yellow-300" data-i18n="menu_starup">升星</h3>
                     <div class="text-[9px] text-amber-100/80">潜心修炼 · 突破武将星级</div>
                 </div>
             </div>
@@ -1062,13 +1201,18 @@
                 <div class="pedestal-glow w-44 h-9 rounded-full"></div>
                 <div id="starup-selected-portrait" class="w-52 h-52 sm:w-60 sm:h-60 -mt-8 flex items-center justify-center drop-shadow-2xl"></div>
                 <div class="bg-black/65 border border-amber-400/70 rounded-full px-5 py-1.5 -mt-1">
+                <div class="flex items-center justify-center gap-1.5">
                     <div id="starup-selected-name" class="font-guochao text-lg font-black text-yellow-200">选择一位名将</div>
+                    <span id="starup-selected-faction" class="faction-badge faction-shu">蜀</span>
+                </div>
                     <div id="starup-selected-stars" class="text-[10px] font-black text-yellow-300">—</div>
                 </div>
                 <div class="mt-2 flex items-center gap-3 text-[10px] font-black bg-black/55 border border-white/15 rounded-xl px-4 py-1.5">
                     <span class="text-emerald-300">⚔️ <b id="starup-selected-power">—</b></span>
                     <span class="text-amber-200">碎片 <b id="starup-selected-shards">—</b></span>
                 </div>
+                <button id="starup-claim-reward" onclick="window.GameApp.claimStarReward()" class="hidden mt-2 gold-btn px-3 py-1.5 rounded-xl text-[9px] font-black"></button>
+                <span id="starup-reward-status" class="hidden mt-1 text-[9px] font-black text-emerald-200">满星奖励已领取</span>
             </section>
             <section class="shrink-0 border-t border-amber-400/50 bg-black/70 rounded-t-2xl p-2">
                 <div class="flex items-center justify-between gap-2 mb-2">
@@ -1085,10 +1229,10 @@
                 </div>
                 <div class="flex gap-1 mb-2">
                     <button onclick="window.GameApp.setStarUpFactionFilter('ALL')" id="starup-flt-ALL" class="flex-1 py-1 rounded-lg text-[9px] font-black bg-amber-600 text-white">全部</button>
-                    <button onclick="window.GameApp.setStarUpFactionFilter('魏')" id="starup-flt-魏" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200">魏</button>
-                    <button onclick="window.GameApp.setStarUpFactionFilter('蜀')" id="starup-flt-蜀" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200">蜀</button>
-                    <button onclick="window.GameApp.setStarUpFactionFilter('吴')" id="starup-flt-吴" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200">吴</button>
-                    <button onclick="window.GameApp.setStarUpFactionFilter('群')" id="starup-flt-群" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200">群</button>
+                    <button onclick="window.GameApp.setStarUpFactionFilter('魏')" id="starup-flt-魏" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200"><span class="faction-badge faction-wei">魏</span></button>
+                    <button onclick="window.GameApp.setStarUpFactionFilter('蜀')" id="starup-flt-蜀" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200"><span class="faction-badge faction-shu">蜀</span></button>
+                    <button onclick="window.GameApp.setStarUpFactionFilter('吴')" id="starup-flt-吴" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200"><span class="faction-badge faction-wu">吴</span></button>
+                    <button onclick="window.GameApp.setStarUpFactionFilter('群')" id="starup-flt-群" class="flex-1 py-1 rounded-lg text-[9px] font-bold bg-stone-800 text-amber-200"><span class="faction-badge faction-qun">群</span></button>
                 </div>
                 <div id="starup-heroes-grid" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
             </section>
@@ -1101,7 +1245,7 @@
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2 shrink-0">
                 <h3 class="font-guochao text-sm font-black text-yellow-300 flex items-center space-x-1.5">
                     <img src="assets/ui/ui_bond_badge.png" alt="" class="w-6 h-6 object-contain">
-                    <span>武将羁绊</span>
+                    <span>羁绊</span>
                 </h3>
                 <button onclick="window.GameApp.closeModal('modal-bonds')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
@@ -1121,6 +1265,8 @@
             <div class="mt-2 px-1 text-center">
                 <h4 id="bond-art-story-title" class="text-[11px] font-black text-amber-300"></h4>
                 <p id="bond-art-heroes" class="text-[9px] text-stone-300 mt-0.5"></p>
+                <div class="text-[9px] font-black text-sky-200 mt-1">史实背景（正史与演义有别）</div>
+                <p id="bond-art-history" class="text-[9px] text-sky-100/85 leading-relaxed mt-1"></p>
                 <p id="bond-art-story" class="text-[10px] text-amber-100/85 leading-relaxed mt-1"></p>
                 <p id="bond-art-video" class="text-[9px] text-sky-200/85 leading-relaxed mt-1"></p>
             </div>
@@ -1239,6 +1385,7 @@
 
     const ASSETS = {
         heroes: {},
+        heroFiveStar: {},
         maps: {},
         bosses: {},
         enemies: {},
@@ -1288,6 +1435,7 @@
     }
 
     let uiSyncTimer = null;
+    let detailAwakenedPreview = false;
     function onAssetUpdated(loadedKey) {
         if (typeof state !== 'undefined' && loadedKey === state.lobbyHeroId) {
             refreshLobbyUI();
@@ -1298,6 +1446,9 @@
             applyCustomUiIcons();
             refreshLobbyUI();
             renderBottomPartyStrip();
+            if (loadedKey === state.currentDetailHeroId && detailAwakenedPreview) {
+                window.GameApp?.refreshDetailAwakeningView();
+            }
         }, 60);
     }
 
@@ -1315,10 +1466,14 @@
     }
 
     function getHeroCanvasSource(heroId) {
+        const starRecord = ASSETS.heroFiveStar[heroId];
+        if (state.roster[heroId]?.star >= 5 && starRecord?.loaded) return starRecord.canvas || starRecord.rawImg;
         const rec = ASSETS.heroes[heroId];
         return (rec && rec.loaded) ? (rec.canvas || rec.rawImg) : null;
     }
-    function getHeroImgUrl(heroId) {
+    function getHeroImgUrl(heroId, preferAwakened = true) {
+        const starRecord = ASSETS.heroFiveStar[heroId];
+        if (preferAwakened && state.roster[heroId]?.star >= 5 && starRecord?.loaded) return starRecord.dataUrl;
         const rec = ASSETS.heroes[heroId];
         return (rec && rec.loaded) ? rec.dataUrl : null;
     }
@@ -1514,6 +1669,12 @@
             } catch (e) {}
         }
 
+        showPlaybackFallbackError() {
+            showToast(location.protocol === 'file:'
+                ? '本地HTML预览限制MP3播放，请用游戏应用或HTTP地址打开'
+                : 'MP3配音无法播放，且当前设备没有中文语音服务');
+        }
+
         playKeyWithFallback(key, fallbackText, voiceProfile, fallbackDuration = 4.2, directUrlOverride = null) {
             const rec = this.mp3Cache[key];
             const effectiveDuration = this.getEffectiveDuration(key, fallbackDuration);
@@ -1536,9 +1697,7 @@
                             rec.loaded = false;
                             refreshAssetBadges();
                         }
-                        if (!this.speakStrictGenderTTS(fallbackText, voiceProfile)) {
-                            showToast('语音无法播放，请检查设备的语音服务和音量设置');
-                        }
+                        if (!this.speakStrictGenderTTS(fallbackText, voiceProfile)) this.showPlaybackFallbackError();
                     };
                     player.addEventListener('loadedmetadata', () => {
                         if (player.duration && isFinite(player.duration) && player.duration > 0.3) {
@@ -1561,21 +1720,18 @@
                     }
                     return effectiveDuration;
                 } catch (e) {
-                    if (!this.speakStrictGenderTTS(fallbackText, voiceProfile)) {
-                        showToast('语音无法播放，请检查设备的语音服务和音量设置');
-                    }
+                    if (!this.speakStrictGenderTTS(fallbackText, voiceProfile)) this.showPlaybackFallbackError();
                     return fallbackDuration;
                 }
             }
 
-            if (!this.speakStrictGenderTTS(fallbackText, voiceProfile)) {
-                showToast('语音无法播放，请检查设备的语音服务和音量设置');
-            }
+            if (!this.speakStrictGenderTTS(fallbackText, voiceProfile)) this.showPlaybackFallbackError();
             return fallbackDuration;
         }
 
         speakStrictGenderTTS(text, voiceProfile) {
             if (!text || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
+            if (!this.zhFallbackVoice) return false;
             const prof = voiceProfile || { gender: 'male', pitch: 0.92, rate: 1.0 };
 
             try {
@@ -1662,8 +1818,8 @@
 
     const I18N_DICT = {
         'zh-CN': {
-            app_title: '三国塔防：主公请留步', btn_start_battle: '开始征战',
-            menu_library: '名将录', menu_gacha: '名将招募', menu_starup: '名将升星',
+            app_title: '主公请留步', btn_start_battle: '开始征战',
+            menu_library: '名将录', menu_gacha: '招募', menu_starup: '升星',
             tactic_fire: '火烧连营', tactic_fire_sub: '全道火海灼烧',
             tactic_thunder: '呼风唤雨', tactic_thunder_sub: '八道神雷群伤',
             tactic_freeze: '冰封千里', tactic_freeze_sub: '全屏冰冻4秒',
@@ -1671,8 +1827,8 @@
             btn_resume: '▶ 继续征战', lib_title: '名将录'
         },
         'zh-TW': {
-            app_title: '三國塔防：主公請留步', btn_start_battle: '開始征戰',
-            menu_library: '名將錄', menu_gacha: '名將招募', menu_starup: '名將升星',
+            app_title: '主公請留步', btn_start_battle: '開始征戰',
+            menu_library: '名將錄', menu_gacha: '招募', menu_starup: '升星',
             tactic_fire: '火燒連營', tactic_fire_sub: '全道火海灼燒',
             tactic_thunder: '呼風喚雨', tactic_thunder_sub: '八道神雷群傷',
             tactic_freeze: '冰封千里', tactic_freeze_sub: '全屏冰凍4秒',
@@ -2046,9 +2202,27 @@
         }
     ];
 
+    const CHAPTER_MINI_BOSSES = [
+        ['张宝', '张梁', '波才', '皇甫嵩'],
+        ['李儒', '华雄', '徐荣', '董卓亲军'],
+        ['华雄', '李蒙', '王方', '吕布先锋'],
+        ['颜良', '文丑', '淳于琼', '袁绍亲军'],
+        ['蔡瑁', '张允', '黄盖', '曹仁'],
+        ['张任', '严颜', '吴懿', '刘璋亲军'],
+        ['夏侯渊', '张郃', '徐晃', '曹操亲军'],
+        ['甘宁', '凌统', '周泰', '陆逊亲军'],
+        ['祝融夫人', '木鹿大王', '朵思大王', '孟获亲军'],
+        ['郭淮', '张郃', '曹真亲军', '司马懿亲军'],
+        ['张郃', '王平', '马谡', '魏军援将'],
+        ['郭淮', '曹真', '张郃', '司马懿亲军'],
+        ['郭淮', '张郃', '司马懿亲军', '五丈原援军'],
+        ['丁谧', '桓范', '司马师', '洛阳禁军'],
+        ['陆抗', '施绩', '建业守将', '孙皓亲军']
+    ];
+
     const DIFFICULTIES = {
         easy: { name: '简单', enemyHp: 0.78, enemyDamage: 0.72, enemySpeed: 0.90, enemyCount: 0.90, killReward: 1, clearReward: 1 },
-        normal: { name: '标准', enemyHp: 1.35, enemyDamage: 1.45, enemySpeed: 1.12, enemyCount: 1.25, killReward: 1, clearReward: 1 },
+        normal: { name: '标准', enemyHp: 1, enemyDamage: 1, enemySpeed: 1, enemyCount: 1, killReward: 1, clearReward: 1 },
         hard: { name: '困难', enemyHp: 1.65, enemyDamage: 1.65, enemySpeed: 1.22, enemyCount: 1.40, killReward: 1.20, clearReward: 1.25 }
     };
     const TROOP_MAX_LEVEL = 25;
@@ -2095,6 +2269,71 @@
         { id: 'caoshuang',     name: '曹爽',   faction: '魏', rarity: 'SR',  weapon: '佩剑',     atk: 40, spd: 0.62, rng: 150, color: '#a855f7', voiceProfile: { gender: 'male', pitch: 0.92, rate: 0.98 }, quote: '大将军在此，谁敢轻视我！', ultLine: '洛阳禁军，护我周全！', basicStyle: 'sword_imperial', ultName: '禁军护卫',   ultElement: 'crimson', ultType: 'freeze',    ultDesc: '💫 震慑全屏敌军，为城防争取喘息' },
         { id: 'sunhao',        name: '孙皓',   faction: '吴', rarity: 'SR',  weapon: '吴王剑',   atk: 50, spd: 0.57, rng: 150, color: '#991b1b', voiceProfile: { gender: 'male', pitch: 0.74, rate: 0.94 }, quote: '建业未破，吴国尚存！', ultLine: '长江天险，吴军列阵！', basicStyle: 'dark_orb',       ultName: '建业守势',   ultElement: 'crimson', ultType: 'firestorm', ultDesc: '⚔️ 召集吴军反击全屏敌阵' }
     ];
+
+    const HERO_HISTORY = {
+        liubei: '刘备（161—223），蜀汉开国皇帝。早年以宗室身份起兵，历经辗转后据有益州、汉中，并于221年称帝。',
+        guanyu: '关羽（卒于220），蜀汉重要将领，以忠勇和军事声望著称。镇守荆州期间失守被俘，后世逐渐被尊为“武圣”。',
+        zhangfei: '张飞（卒于221），蜀汉将领，与刘备、关羽早年相交。曾参与长坂坡、入蜀等战事，后因部下叛变遇害。',
+        zhaoyun: '赵云（卒于229），蜀汉将领，早年追随刘备，参与荆州与益州战事。正史记载其长坂坡护卫刘禅，后参与汉中作战。',
+        zhugeliang: '诸葛亮（181—234），蜀汉丞相。辅佐刘备建立蜀汉，刘禅时期主持政务与北伐，留下《出师表》等历史记载。',
+        huangzhong: '黄忠（卒于220），蜀汉将领，年长而善战。定军山之战中击败并斩杀夏侯渊，因功受封。',
+        machao: '马超（176—222），出身西凉军阀家族，曾起兵反曹，后归附刘备并参与夺取益州，成为蜀汉重要将领。',
+        caocao: '曹操（155—220），东汉末年政治家、军事家，挟天子以令诸侯，统一北方并奠定曹魏基础，也以诗文闻名。',
+        xiahoudun: '夏侯惇（卒于220），曹操早期重要将领与亲信，长期参与征战并负责地方治理。其事迹见于《三国志》。',
+        simayi: '司马懿（179—251），曹魏重臣与军事统帅，曾主持对蜀防务。其家族后来掌握魏国政权，并为西晋建立铺路。',
+        sunshangxiang: '孙尚香是孙权之妹，约在建安年间嫁给刘备，后世常以“孙夫人”称呼。她的具体生平记载较少，戏曲小说增饰甚多。',
+        zhouyu: '周瑜（175—210），东吴名将，辅佐孙策、孙权。赤壁之战中与刘备联军击败曹操，是东吴早期的重要统帅。',
+        daqiao: '大乔为东吴乔公之女，嫁给孙策。史书对她的个人经历记载很少，后世文学将她与江东风云联系在一起。',
+        xiaoqiao: '小乔为乔公之女，嫁给周瑜。正史关于她的资料有限，赤壁相关的浪漫故事多来自后世文学演绎。',
+        sunce: '孙策（175—200），孙坚之子，凭借军事行动开拓江东基业，人称“小霸王”。他在平定江东后遇刺身亡。',
+        lvbu: '吕布（卒于199），东汉末年以骑战闻名的将领，先后依附丁原、董卓等势力，最终在下邳被曹操击败并处死。',
+        diaochan: '貂蝉是《三国演义》中的重要女性角色，参与连环计故事；正史没有可靠记载能确认她是独立历史人物。',
+        dongzhuo: '董卓（卒于192），凉州军阀，进入洛阳后控制朝廷并废立皇帝，引发关东诸侯讨伐，最终被吕布所杀。',
+        huatuo: '华佗（约145—208），东汉末年名医，擅长外科与针灸。其传记记载他曾为曹操诊治，后因触怒曹操被杀。',
+        zhangjiao: '张角是东汉末年太平道首领，发动黄巾起义（184年）。起义重创东汉统治，成为汉末群雄并起的重要开端。',
+        zhangbao: '张宝是张角之弟，参与黄巾起义并被称作“地公将军”。起义军最终被汉廷军队镇压。',
+        zhangliang: '张梁是张角之弟，参与黄巾起义并被称作“人公将军”，在广宗一带作战时被汉军击败。',
+        yuanshao: '袁绍（卒于202），出身汝南袁氏，曾任讨董联盟盟主。官渡之战败于曹操后，袁氏势力逐渐衰落。',
+        zhangliao: '张辽（169—222），曹魏名将，早年曾在多方势力间辗转，后归曹操。合肥之战以少量兵力突袭孙权军而闻名。',
+        xuchu: '许褚（卒于约230），曹操麾下将领，以勇力著称，长期担任近身护卫，后在曹魏继续任职。',
+        dianwei: '典韦（卒于197），曹操部将，以勇武著称。宛城之战中为掩护曹操撤退而战死。',
+        xuhuang: '徐晃（卒于227），曹魏将领，曾效力杨奉后归曹操。襄樊之战中击退关羽，因治军谨慎受到称赞。',
+        pangtong: '庞统（179—214），刘备谋士，与诸葛亮齐名。随刘备入蜀，在雒县作战时中箭身亡。',
+        jiangwei: '姜维（202—264），原为曹魏将领，后归蜀汉并受诸葛亮器重。蜀汉后期多次北伐，蜀亡后仍试图复国。',
+        sunquan: '孙权（182—252），东吴建立者，继承孙策的江东基业。称帝后与曹魏、蜀汉长期鼎立，统治吴国数十年。',
+        lvmeng: '吕蒙（178—220），东吴将领，早年以勇武见长，后刻苦学习并逐渐成为统帅。219年袭取荆州，促成关羽败亡。',
+        ganning: '甘宁（卒于约215），东吴将领，早年曾为地方豪强，归孙权后屡立战功，以突袭曹营等事迹闻名。',
+        taishici: '太史慈（166—206），东吴将领，早年与孙策相识并归附其麾下，参与平定江东，后在建安年间病逝。',
+        liuzhang: '刘璋（卒于约221），益州牧刘焉之子，继任后统治益州。刘备入蜀后双方交战，刘璋最终交出成都。',
+        luxun: '陆逊（183—245），东吴名将与丞相。夷陵之战中击败刘备，后来长期参与吴国军政，位至丞相。',
+        menghuo: '孟获是三国时期南中势力首领，参与蜀汉平定南中的历史。诸葛亮“七擒七纵”的完整故事主要见于后世演义。',
+        caozhen: '曹真（卒于231），曹魏宗室将领，曾主持对蜀防务并参与陇右战事，是曹魏西线的重要统帅。',
+        zhanghe: '张郃（卒于231），曹魏名将，早年为袁绍部将，官渡后归曹操。多次参与对蜀作战，街亭之战击败马谡。',
+        caoshuang: '曹爽（卒于249），曹魏宗室，魏明帝曹叡去世后辅政。高平陵之变中被司马懿夺权，随后被处死。',
+        sunhao: '孙皓（242—284），东吴末代皇帝。280年西晋灭吴后投降，三国时代至此结束。'
+    };
+
+    const BOND_HISTORY = {
+        taoyuan: '“桃园结义”是《三国演义》的文学桥段；史书只记刘备、关羽、张飞关系亲密、共同起兵，并未记载桃园盟誓。',
+        wuhu: '“五虎上将”是小说中的称号。陈寿《三国志》将关羽、张飞、马超、黄忠、赵云合为一卷作传，后世常以此称五人。',
+        jiangdong: '孙策开拓江东，周瑜在孙氏政权中统兵并参与赤壁之战。二人曾是早期东吴的重要支柱。',
+        erqiao: '大乔嫁孙策、小乔嫁周瑜，见于史籍简略记载；姐妹的性格与传奇经历，多由后世文学补写。',
+        wolong: '诸葛亮与司马懿分别辅佐蜀汉、曹魏，是三国后期最具代表性的对阵人物；两人曾在祁山、五丈原一带交锋。',
+        xiongba: '董卓控制汉廷、吕布数度易主、曹操逐步统一北方，三人经历交错，反映汉末军阀政治的剧烈动荡。',
+        huangjin_siblings: '张角、张宝、张梁共同领导太平道起义。184年的黄巾起义虽被镇压，却加速东汉地方军阀化。',
+        wei_huwei: '典韦在宛城之战中掩护曹操撤退而死；许褚后来长期担任曹操近卫。两人的护卫事迹跨越不同阶段。',
+        wei_generals: '张辽、徐晃、夏侯惇均为曹操麾下重要将领，各自参与北方统一战争和曹魏军事防务。',
+        guandu_rivals: '官渡之战发生于200年，曹操击败袁绍，改变北方力量格局；乌巢粮仓被袭是战局转折之一。',
+        wolong_fengchu: '“卧龙”“凤雏”是后世流传的称誉。诸葛亮与庞统先后辅佐刘备，参与蜀汉政权建立。',
+        shuhan_heir: '刘备建立蜀汉，诸葛亮辅政北伐，姜维在蜀汉后期继续出兵。三人的生平跨越蜀汉兴衰。',
+        jiangdong_command: '孙权、周瑜、吕蒙、甘宁、太史慈处于东吴不同发展阶段，参与江东经营、赤壁战事及边境防务。',
+        jin_fan_raiders: '甘宁以锦帆为标志的早年经历见于史书记载；他归孙权后参与多次战事。太史慈与孙权的早期军事生涯亦与江东拓展相关。',
+        sun_family: '孙策在江东奠基，孙权继位后稳固政权并称帝。兄弟两代的经营使东吴成为三国之一。',
+        xichuan_duel: '刘璋统治益州期间迎刘备入蜀，双方后来交战；庞统随刘备入蜀并在雒县战死。',
+        weiguo_frontier: '曹真、张郃、司马懿都曾负责曹魏西线防务，与蜀汉北伐军交战，但活动时间与具体战区并不完全重合。',
+        gaopingling: '249年高平陵之变中，司马懿趁曹爽陪同曹芳出城祭陵控制洛阳，曹爽投降后被处死。',
+        jiangdong_last: '孙权奠定东吴，吕蒙参与夺取荆州，孙皓则统治吴国末期；西晋于280年灭吴，三国时代终结。'
+    };
 
     const BONDS_DB = [
         { id: 'taoyuan', name: '桃园结义', icon: '🍑', heroes: ['liubei', 'guanyu', 'zhangfei'], min: 3, atkBonus: 0.20, spdBonus: 0.10, desc: '⚔️+20% ⚡+10%', storyTitle: '一诺桃园', story: '乱世之中，刘备、关羽、张飞在桃园焚香结义。三人不求同年同月同日生，只愿同心协力扶助汉室；从黄巾烽火到长坂坡，他们以兄弟之义守护彼此。', videoBrief: '桃花落英、举杯盟誓，转场到三人并肩迎敌，最后定格在桃园誓词。' },
@@ -2150,9 +2389,7 @@
     const WAVE_TACTICS_DB = [
         { iconKey: 'btn_tactic',     name: '锋矢强攻 · 全军攻击 +10%', apply: () => { state.tacticAtk = Math.min(0.40, state.tacticAtk + 0.10); } },
         { iconKey: 'btn_speed',      name: '神速行军 · 全军攻速 +10%', apply: () => { state.tacticSpd = Math.min(0.30, state.tacticSpd + 0.10); } },
-        { iconKey: 'tactic_fire',    name: '火烧连营锦囊 +1', apply: () => { state.stratagems.fire += 1; updateStratagemCountsUI(); } },
-        { iconKey: 'tactic_thunder', name: '呼风唤雨锦囊 +1', apply: () => { state.stratagems.thunder += 1; updateStratagemCountsUI(); } },
-        { iconKey: 'tactic_freeze',  name: '冰封千里锦囊 +1', apply: () => { state.stratagems.frost += 1; updateStratagemCountsUI(); } }
+        { iconKey: 'btn_tactic',     name: '固守阵地 · 城防恢复 10 点', apply: () => { state.hp = Math.min(state.maxHp, state.hp + 10); } }
     ];
 
     /**
@@ -2164,6 +2401,9 @@
     const DAILY_FREE_RECRUIT_AD_LIMIT = 10;
     const DAILY_FREE_RECRUIT_AD_KEY = 'sg_td_v210_daily_free_summon';
     const RECRUIT_FEATURED_HERO_IDS = ['guanyu', 'zhugeliang', 'zhouyu', 'caocao', 'lvbu'];
+    const TROOP_UPGRADE_COST_PER_LEVEL = 150;
+    const STAR_REWARD_AMOUNT = 50;
+    const BOND_REWARD_AMOUNT = 50;
     const STRATAGEM_NAMES = {
         fire: '火烧连营',
         thunder: '呼风唤雨',
@@ -2188,7 +2428,6 @@
         silver: 450,
         gold: 600,
         troopLv: 1,
-        rankStars: 0,
         speed: 1,
         autoUlt: false, // 默认关闭自动大招，需玩家手动点击或主动开启
         paused: false,
@@ -2219,6 +2458,8 @@
 
         lastVictoryLoot: { silver: 150, gold: 40, doubled: false },
         roster: {},
+        claimedStarRewards: new Set(),
+        claimedBondRewards: new Set(),
         chapterStars: Array(CHAPTERS.length).fill(0),
         tacticAtk: 0,
         tacticSpd: 0,
@@ -2273,7 +2514,6 @@
             const saved = localStorage.getItem('sg_td_v210_career');
             if (!saved) return;
             const progress = JSON.parse(saved);
-            if (Number.isSafeInteger(progress.rankStars) && progress.rankStars >= 0) state.rankStars = progress.rankStars;
             if (Number.isSafeInteger(progress.endlessCycle) && progress.endlessCycle >= 0) state.endlessCycle = progress.endlessCycle;
             if (Array.isArray(progress.chapterStars)) {
                 progress.chapterStars.slice(0, CHAPTERS.length).forEach((stars, idx) => {
@@ -2288,7 +2528,6 @@
     function saveCareerProgress() {
         try {
             localStorage.setItem('sg_td_v210_career', JSON.stringify({
-                rankStars: state.rankStars,
                 endlessCycle: state.endlessCycle,
                 chapterStars: state.chapterStars
             }));
@@ -2341,6 +2580,14 @@
             && (idx === 0 || getChapterStars(idx - 1) >= 2);
     }
 
+    function getRankProgressStars() {
+        let rankStars = 0;
+        while (rankStars < CHAPTERS.length && getChapterStars(rankStars) >= 3) {
+            rankStars += 1;
+        }
+        return Math.min(rankStars, RANKS_DB[RANKS_DB.length - 1].stars);
+    }
+
     function isDifficultyUnlocked(key, chapterIdx = state.chapterIdx) {
         return key !== 'hard' || getChapterStars(chapterIdx) >= 2;
     }
@@ -2376,16 +2623,7 @@
     }
 
     function getCurrentRank() {
-        const topRankStars = RANKS_DB[RANKS_DB.length - 1].stars;
-        const rankLevel = Math.min(state.rankStars, topRankStars);
-        const rank = RANKS_DB[rankLevel];
-        const ascensions = Math.max(0, state.rankStars - topRankStars);
-        if (ascensions === 0) return rank;
-        return {
-            ...rank,
-            name: `${rank.name}·${ascensions}重`,
-            atkBonus: Math.min(0.45, rank.atkBonus + ascensions * 0.005)
-        };
+        return RANKS_DB[getRankProgressStars()];
     }
 
     function getDifficultySettings() {
@@ -2422,8 +2660,11 @@
      * 7. 混合高精矢量 + 本地 PNG 立绘渲染器 (零空白占位保证)
      * ============================================================================
      */
-    function renderHeroAvatarHTML(heroId, locked = false) {
-        const imgUrl = getHeroImgUrl(heroId);
+    function renderHeroAvatarHTML(heroId, locked = false, preferAwakened = null) {
+        if (typeof state !== 'undefined' && state.roster[heroId]?.star >= 5 && !ASSETS.heroFiveStar[heroId]) {
+            loadLocalAssetImage(ASSETS.heroFiveStar, heroId, `assets/heroes/${heroId}_5star.png`, onAssetUpdated);
+        }
+        const imgUrl = getHeroImgUrl(heroId, preferAwakened === null || preferAwakened);
         const filterStyle = locked ? 'filter: grayscale(1) brightness(0.45);' : '';
         if (imgUrl) {
             return `<span class="hero-transparent-frame w-full h-full inline-flex items-center justify-center"><img src="${imgUrl}" alt="${heroId}" class="w-full h-full object-contain drop-shadow-md" style="${filterStyle}" onerror="this.style.display='none'"></span>`;
@@ -2655,16 +2896,19 @@
         updateHeaderUI();
     }
 
-    function spawnEnemyUnit(isBoss) {
+    function spawnEnemyUnit(isBoss, isMiniBoss = false) {
         if (!waypointsPx.length) resizeBattleCanvas();
         const chObj = CHAPTERS[state.chapterIdx];
         const difficulty = getDifficultySettings();
-        const chapterScale = 1 + state.chapterIdx * 0.09 + state.chapterIdx * state.chapterIdx * 0.0035;
+        const chapterScale = state.chapterIdx < 2
+            ? 0.82 + state.chapterIdx * 0.08
+            : 0.98 + (state.chapterIdx - 1) * 0.16 + ((state.chapterIdx - 1) ** 2) * 0.005;
         const waveScale = 1 + (state.wave - 1) * 0.12;
         const cycleHealth = 1 + state.endlessCycle * 0.18;
         const enemyScale = chapterScale * waveScale * cycleHealth;
         const cycleEnemySpeed = 1 + state.endlessCycle * 0.02;
-        const cycleEnemyDamage = 1 + state.endlessCycle * 0.06;
+        const chapterDamageScale = state.chapterIdx < 2 ? 0.72 + state.chapterIdx * 0.12 : 0.96 + (state.chapterIdx - 1) * 0.10;
+        const cycleEnemyDamage = (1 + state.endlessCycle * 0.06) * chapterDamageScale;
 
         if (isBoss) {
             const maxHp = Math.round(2400 * enemyScale * difficulty.enemyHp);
@@ -2688,15 +2932,20 @@
             { key: 'archer',  color: '#f97316', hpM: 0.95, spd: 34, rew: 4, dmg: 10 },
             { key: 'heavy',   color: '#991b1b', hpM: 2.1, spd: 22, rew: 6, dmg: 15 }
         ];
-        const pick = typePool[spawner.spawned % typePool.length];
-        const maxHp = Math.round(130 * pick.hpM * enemyScale * difficulty.enemyHp);
+        const allowedPoolSize = Math.min(typePool.length, state.wave);
+        const pick = typePool[spawner.spawned % allowedPoolSize];
+        const miniBossName = CHAPTER_MINI_BOSSES[state.chapterIdx]?.[state.wave - 1];
+        const miniBossHpMultiplier = isMiniBoss ? 3.2 : 1;
+        const miniBossDamageMultiplier = isMiniBoss ? 1.35 : 1;
+        const miniBossRewardMultiplier = isMiniBoss ? 3 : 1;
+        const maxHp = Math.round(130 * pick.hpM * enemyScale * difficulty.enemyHp * miniBossHpMultiplier);
 
         enemies.push({
-            isBoss: false, enemyKey: pick.key, name: pick.key,
+            isBoss: false, isMiniBoss, enemyKey: pick.key, name: isMiniBoss ? miniBossName : pick.key,
             x: waypointsPx[0].x, y: waypointsPx[0].y, wpIdx: 1,
             hp: maxHp, maxHp: maxHp, speed: pick.spd * difficulty.enemySpeed * cycleEnemySpeed,
-            reward: Math.round(pick.rew * difficulty.killReward),
-            dmg: Math.round(pick.dmg * difficulty.enemyDamage * cycleEnemyDamage * (1 + state.chapterIdx * 0.012)), color: pick.color,
+            reward: Math.round(pick.rew * difficulty.killReward * miniBossRewardMultiplier),
+            dmg: Math.round(pick.dmg * difficulty.enemyDamage * cycleEnemyDamage * miniBossDamageMultiplier), color: isMiniBoss ? '#fbbf24' : pick.color,
             stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0
         });
     }
@@ -2741,7 +2990,7 @@
         if (attackerSlotIdx >= 0) {
             for (let i = 0; i < 6; i++) {
                 if (state.slots[i] && isSlotUnlocked(i)) {
-                    const gain = (i === attackerSlotIdx) ? 4.2 : 0.35;
+                    const gain = (i === attackerSlotIdx) ? 3.2 : 0.15;
                     state.rage[i] = Math.min(100, state.rage[i] + gain);
                 }
             }
@@ -3090,7 +3339,11 @@
             spawner.timer -= dt;
             if (spawner.timer <= 0 && spawner.spawned < spawner.total) {
                 const isBoss = (state.wave === state.maxWaves && spawner.spawned === spawner.total - 1);
-                spawnEnemyUnit(isBoss);
+                const isMiniBoss = !isBoss && state.wave < state.maxWaves && spawner.spawned === spawner.total - 1;
+                spawnEnemyUnit(isBoss, isMiniBoss);
+                if (isMiniBoss) {
+                    showBanner(`⚔️ 小头目来袭：${CHAPTER_MINI_BOSSES[state.chapterIdx][state.wave - 1]}`, 'btn_tactic');
+                }
                 spawner.spawned++;
                 spawner.timer = spawner.interval;
             }
@@ -3163,7 +3416,7 @@
 
             if (state.attackAnim[i] > 0) state.attackAnim[i] = Math.max(0, state.attackAnim[i] - dt);
             // 自然回怒与普攻协同蓄力；锦囊和奥义伤害不额外生成怒气。
-            state.rage[i] = Math.min(100, state.rage[i] + 0.8 * dt);
+            state.rage[i] = Math.min(100, state.rage[i] + 0.45 * dt);
 
             if (state.autoUlt && state.rage[i] >= 100 && enemies.length > 0 && activeCinemaEvents.length === 0) {
                 triggerHeroUltimate(i);
@@ -3538,10 +3791,16 @@
 
             const bw = e.isBoss ? 54 : 26;
             const bh = e.isBoss ? 5.5 : 3.5;
+            if (e.isMiniBoss) {
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 8px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`小头目 · ${e.name}`, e.x, topY - 5);
+            }
             ctx.fillStyle = '#18181b';
-            ctx.fillRect(e.x - bw / 2, topY, bw, bh);
-            ctx.fillStyle = e.isBoss ? '#f59e0b' : '#ef4444';
-            ctx.fillRect(e.x - bw / 2, topY, bw * Math.max(0, e.hp / e.maxHp), bh);
+            ctx.fillRect(e.x - (e.isMiniBoss ? 42 : bw) / 2, topY, e.isMiniBoss ? 42 : bw, e.isMiniBoss ? 4.5 : bh);
+            ctx.fillStyle = e.isBoss ? '#f59e0b' : e.isMiniBoss ? '#fbbf24' : '#ef4444';
+            ctx.fillRect(e.x - (e.isMiniBoss ? 42 : bw) / 2, topY, (e.isMiniBoss ? 42 : bw) * Math.max(0, e.hp / e.maxHp), e.isMiniBoss ? 4.5 : bh);
         });
 
         bullets.forEach(b => renderBespokeProjectile(ctx, b));
@@ -3620,7 +3879,8 @@
     }));
 
     function getLobbyBackgroundTier() {
-        return LOBBY_BG_TIERS.find(tier => state.rankStars >= tier.min && state.rankStars <= tier.max) || LOBBY_BG_TIERS[0];
+        const rankStars = getRankProgressStars();
+        return LOBBY_BG_TIERS.find(tier => rankStars >= tier.min && rankStars <= tier.max) || LOBBY_BG_TIERS[0];
     }
 
     function drawCoverImage(ctx, image, width, height) {
@@ -3682,8 +3942,13 @@
 
         const badge = document.getElementById('lobby-hero-badge');
         if (badge) {
-            badge.innerText = `${h.rarity}·${h.faction}`;
+            badge.innerText = h.rarity;
             badge.className = `text-[10px] font-black px-1.5 py-0.2 rounded bg-rarity-${h.rarity} text-white`;
+        }
+        const factionBadge = document.getElementById('lobby-hero-faction');
+        if (factionBadge) {
+            factionBadge.innerText = h.faction;
+            factionBadge.className = `faction-badge faction-${factionBadgeKey(h.faction)} faction-badge-compact`;
         }
 
         const toyModel = document.getElementById('lobby-toy-model');
@@ -3848,41 +4113,54 @@
         }
     }
 
-    // 名将录：每张武将卡固定标准宽高 (146px × 216px)，绝不挤压变形
+    function factionBadgeKey(faction) {
+        return ({ '魏': 'wei', '蜀': 'shu', '吴': 'wu', '群': 'qun' })[faction] || 'qun';
+    }
+
+    function sortHeroesByCollectionPriority(heroes) {
+        const rarityOrder = { SSR: 3, SR: 2, R: 1 };
+        const rosterOrder = new Map(HERO_ROSTER_DB.map((hero, index) => [hero.id, index]));
+        return [...heroes].sort((a, b) => {
+            const aRec = state.roster[a.id];
+            const bRec = state.roster[b.id];
+            if (aRec.owned !== bRec.owned) return aRec.owned ? -1 : 1;
+            if (aRec.owned && aRec.star !== bRec.star) return bRec.star - aRec.star;
+            const rarityDiff = (rarityOrder[b.rarity] || 0) - (rarityOrder[a.rarity] || 0);
+            return rarityDiff || rosterOrder.get(a.id) - rosterOrder.get(b.id);
+        });
+    }
+
+    // 名将录：四列紧凑展示，点选后查看完整属性与历史资料。
     function renderHeroLibraryGrid() {
         const ownedCount = Object.values(state.roster).filter(r => r.owned).length;
         const ratioEl = document.getElementById('lib-unlocked-ratio');
         if (ratioEl) ratioEl.innerText = `${ownedCount}/${getHeroIds().length}`;
 
-        const list = HERO_ROSTER_DB.filter(h => state.libraryFilter === 'ALL' || h.faction === state.libraryFilter);
+        const list = sortHeroesByCollectionPriority(
+            HERO_ROSTER_DB.filter(h => state.libraryFilter === 'ALL' || h.faction === state.libraryFilter)
+        );
         const grid = document.getElementById('hero-library-grid');
         if (!grid) return;
 
         grid.innerHTML = list.map(h => {
             const rec = state.roster[h.id];
             const cp = getHeroCP(h.id);
-            const req = rec.star * 10;
             return `
-                <div onclick="window.GameApp.openHeroDetailModal('${h.id}')" class="codex-fixed-card rounded-2xl border-2 ${rec.owned ? `rarity-${h.rarity} bg-rarity-${h.rarity}` : 'border-stone-700 bg-stone-950/90 opacity-75'} p-2 flex flex-col justify-between cursor-pointer active:scale-95 transition relative overflow-hidden">
-                    <div class="flex justify-between items-center text-[9.5px] font-black z-10">
-                        <span class="px-1.5 py-0.5 rounded bg-black/60 text-white">${h.rarity}·${h.faction}</span>
-                        <span class="text-yellow-300">${rec.owned ? '★'.repeat(rec.star) : '🔒'}</span>
+                <button onclick="window.GameApp.openHeroDetailModal('${h.id}')" aria-label="${h.name}，${h.faction}，${rec.owned ? `${rec.star}星` : '未解锁'}，点击查看详情" class="codex-fixed-card rounded-xl border ${rec.owned ? `rarity-${h.rarity} bg-rarity-${h.rarity}` : 'border-stone-700 bg-stone-950/90 opacity-75'} p-1 flex flex-col items-center justify-between gap-0.5 cursor-pointer active:scale-95 transition relative overflow-hidden">
+                    <div class="w-full flex items-center justify-between z-10">
+                        <span class="px-1 py-0.5 rounded bg-black/65 text-[7px] font-black text-white">${h.rarity}</span>
+                        <span class="faction-badge faction-${factionBadgeKey(h.faction)} faction-badge-compact">${h.faction}</span>
+                        <span class="text-[8px] text-yellow-300">${rec.owned ? '★'.repeat(rec.star) : '🔒'}</span>
                     </div>
-                    <div class="w-full h-28 my-0.5 flex items-center justify-center relative shrink-0">
-                        <div class="pedestal-glow absolute bottom-1 w-24 h-6 rounded-full"></div>
-                        <div class="w-24 h-24 flex items-center justify-center z-10">${renderHeroAvatarHTML(h.id, !rec.owned)}</div>
+                    <div class="codex-card-portrait flex items-center justify-center relative shrink-0">
+                        <div class="pedestal-glow absolute bottom-0 w-10 h-3 rounded-full"></div>
+                        <div class="w-full h-full flex items-center justify-center z-10">${renderHeroAvatarHTML(h.id, !rec.owned)}</div>
                     </div>
-                    <div class="bg-black/70 rounded-xl px-2 py-1 z-10 space-y-0.5">
-                        <div class="flex items-center justify-between">
-                            <span class="font-guochao text-xs font-black text-white truncate">${h.name}</span>
-                            <span class="text-[9.5px] text-emerald-300 font-black">⚔️${cp}</span>
-                        </div>
-                        <div class="text-[8.5px] text-amber-200/85 flex justify-between">
-                            <span>${h.weapon}</span>
-                            <span>${rec.owned ? (rec.star >= 5 ? 'MAX' : `碎片 ${rec.shards}/${req}`) : '未解锁'}</span>
-                        </div>
+                    <div class="w-full bg-black/70 rounded-lg px-1 py-0.5 z-10 text-center">
+                        <div class="font-guochao text-[9px] font-black text-white truncate">${h.name}</div>
+                        <div class="text-[7px] text-emerald-200 font-black">⚔️${cp}</div>
                     </div>
-                </div>
+                </button>
             `;
         }).join('');
     }
@@ -3928,8 +4206,7 @@
         `;
         if (name) name.innerText = selectedHero.name;
         if (badge) {
-            badge.innerText = `${selectedHero.rarity} · ${selectedHero.faction}`;
-            badge.className = `text-[9px] font-black ${selectedHero.rarity === 'SSR' ? 'text-rose-300' : selectedHero.rarity === 'SR' ? 'text-orange-300' : 'text-sky-300'}`;
+            badge.innerHTML = `<span class="${selectedHero.rarity === 'SSR' ? 'text-rose-300' : selectedHero.rarity === 'SR' ? 'text-orange-300' : 'text-sky-300'}">${selectedHero.rarity}</span><span class="faction-badge faction-${factionBadgeKey(selectedHero.faction)} faction-badge-compact">${selectedHero.faction}</span>`;
         }
         preview.innerHTML = RECRUIT_FEATURED_HERO_IDS.map(id => {
             const hero = HERO_ROSTER_DB.find(h => h.id === id);
@@ -3953,11 +4230,14 @@
         const stars = document.getElementById('starup-selected-stars');
         const power = document.getElementById('starup-selected-power');
         const shards = document.getElementById('starup-selected-shards');
+        const factionBadge = document.getElementById('starup-selected-faction');
+        const rewardButton = document.getElementById('starup-claim-reward');
+        const rewardStatus = document.getElementById('starup-reward-status');
         const upgradeButton = document.getElementById('starup-btn-upgrade');
         if (!grid) return;
 
-        const heroes = HERO_ROSTER_DB.filter(h =>
-            state.starUpFactionFilter === 'ALL' || h.faction === state.starUpFactionFilter
+        const heroes = sortHeroesByCollectionPriority(
+            HERO_ROSTER_DB.filter(h => state.starUpFactionFilter === 'ALL' || h.faction === state.starUpFactionFilter)
         );
         if (!heroes.some(h => h.id === state.starUpSelectedHeroId)) {
             state.starUpSelectedHeroId = heroes.length ? heroes[0].id : null;
@@ -3976,6 +4256,22 @@
                 `;
             }
             if (name) name.innerText = selectedHero.name;
+            if (factionBadge) {
+                factionBadge.innerText = selectedHero.faction;
+                factionBadge.className = `faction-badge faction-${factionBadgeKey(selectedHero.faction)}`;
+                factionBadge.classList.remove('hidden');
+            }
+            if (rewardButton) {
+                const isFiveStar = selectedRec.owned && selectedRec.star >= 5;
+                const isRewardClaimed = state.claimedStarRewards.has(selectedHero.id);
+                const canClaimReward = isFiveStar && !isRewardClaimed;
+                rewardButton.classList.toggle('hidden', !canClaimReward);
+                rewardButton.innerText = `🎁 领取满星奖励 · ${STAR_REWARD_AMOUNT} 金元宝`;
+                if (rewardStatus) {
+                    rewardStatus.classList.toggle('hidden', !isFiveStar || !isRewardClaimed);
+                    rewardStatus.innerText = `满星奖励已领取 · ${STAR_REWARD_AMOUNT} 金元宝`;
+                }
+            }
             if (stars) stars.innerText = selectedRec.owned ? '★'.repeat(selectedRec.star) + '☆'.repeat(5 - selectedRec.star) : '尚未招募';
             if (power) power.innerText = selectedRec.owned ? getHeroFinalAtk(selectedHero.id) : '—';
             if (shards) shards.innerText = selectedRec.owned
@@ -3997,6 +4293,9 @@
         } else {
             if (portrait) portrait.innerHTML = '';
             if (name) name.innerText = '暂无武将';
+            if (factionBadge) factionBadge.classList.add('hidden');
+            if (rewardButton) rewardButton.classList.add('hidden');
+            if (rewardStatus) rewardStatus.classList.add('hidden');
             if (stars) stars.innerText = '—';
             if (power) power.innerText = '—';
             if (shards) shards.innerText = '—';
@@ -4060,6 +4359,8 @@
                 const isAct = active.some(x => x.id === b.id);
                 const collectedCount = b.heroes.filter(hid => state.roster[hid].owned).length;
                 const storyUnlocked = collectedCount === b.heroes.length;
+                const rewardClaimed = state.claimedBondRewards.has(b.id);
+                const canClaimReward = storyUnlocked && !rewardClaimed;
                 const badges = b.heroes.map(hid => {
                     const h = HERO_ROSTER_DB.find(x => x.id === hid);
                     const onField = deployedIds.includes(hid);
@@ -4083,6 +4384,7 @@
                                 <div class="text-[8px] text-amber-200/80 mt-0.5">${b.desc}</div>
                                 <div class="text-[8px] text-stone-400 mt-0.5">${storyUnlocked ? '📜 故事已解锁' : `收集 ${collectedCount}/${b.heroes.length}`}</div>
                                 <div class="flex flex-wrap gap-1 mt-1.5">${badges}</div>
+                                <button onclick="window.GameApp.claimBondReward('${b.id}')" ${canClaimReward ? '' : 'disabled'} class="mt-1 px-2 py-1 rounded-lg text-[8px] font-black ${canClaimReward ? 'gold-btn' : 'bg-stone-800 text-stone-500'}">${rewardClaimed ? `已领取 ${BOND_REWARD_AMOUNT} 金元宝` : storyUnlocked ? `🎁 领取 ${BOND_REWARD_AMOUNT} 金元宝` : `集齐可领 ${BOND_REWARD_AMOUNT}`}</button>
                             </div>
                         </div>
                         <div class="text-[8px] text-stone-400 mt-1">${storyUnlocked ? '点击图案阅读组合故事' : `集齐 ${b.heroes.length} 位武将解锁故事`}</div>
@@ -4103,6 +4405,7 @@
         const storyUnlocked = collectedCount === bond.heroes.length;
         const image = document.getElementById('bond-art-image');
         const storyTitle = document.getElementById('bond-art-story-title');
+        const history = document.getElementById('bond-art-history');
         const story = document.getElementById('bond-art-story');
         const videoBrief = document.getElementById('bond-art-video');
         const heroNames = bond.heroes.map(id => HERO_ROSTER_DB.find(hero => hero.id === id)?.name || id);
@@ -4112,6 +4415,7 @@
         document.getElementById('bond-art-name').innerText = bond.name;
         storyTitle.innerText = storyUnlocked ? bond.storyTitle : '羁绊故事尚未解锁';
         document.getElementById('bond-art-heroes').innerText = `组合武将：${heroNames.join('、')}`;
+        history.innerText = BOND_HISTORY[bond.id] || '此组合关联的历史人物与事件，详见下方组合故事。';
         story.innerText = storyUnlocked ? bond.story : `集齐 ${bond.heroes.length} 位组合武将后解锁故事。当前 ${collectedCount}/${bond.heroes.length}。`;
         videoBrief.innerText = storyUnlocked ? `短片方向：${bond.videoBrief}` : '';
         openModal('modal-bond-art');
@@ -4167,7 +4471,6 @@
         const silverReward = Math.round(curCh.rewardSilver * rewardMultiplier);
         const goldReward = Math.round(curCh.rewardGold * rewardMultiplier);
 
-        state.rankStars += 1;
         const earnedStars = { easy: 1, normal: 2, hard: 3 }[state.difficulty] || 1;
         state.chapterStars[state.chapterIdx] = Math.max(getChapterStars(state.chapterIdx), earnedStars);
         if (isFinalClear) state.endlessCycle += 1;
@@ -4195,18 +4498,18 @@
         const nextBossUrl = getBossImgUrl(nextCh.bossId);
         document.getElementById('result-next-preview').innerHTML = !isFinalClear && getChapterStars(state.chapterIdx) < 2 ? `
             <div class="text-xs font-black text-amber-200 text-center py-2">
-                ⭐ 当前关卡已获 ${getChapterStars(state.chapterIdx)} 星。以【标准】难度通关获得 2 星后，才会解锁下一关。
+                ⭐ 当前章节已获 ${getChapterStars(state.chapterIdx)} 星。以【标准】难度通关获得 2 星后，才会解锁下一章节。
             </div>
         ` : `
             <div class="text-[10px] font-black text-sky-300 mb-1.5">
-                ${isFinalClear ? `🔄 进入第 ${state.endlessCycle + 1} 周目：【第一章 · 讨伐黄巾】` : `➡️ 即将进入下一关：【${nextCh.fullName}】`}
+                ${isFinalClear ? '🔄 重新征战：第一章节 · 讨伐黄巾' : `➡️ 即将进入下一章节：【${nextCh.fullName}】`}
             </div>
             <div class="flex items-center space-x-2.5 bg-black/55 border border-red-500/50 rounded-xl p-2">
                 <div class="w-16 h-16 shrink-0 flex items-center justify-center">
                     ${nextBossUrl ? `<img src="${nextBossUrl}" class="w-full h-full object-contain">` : `<span class="text-3xl">👹</span>`}
                 </div>
                 <div class="min-w-0 flex-1">
-                    <div class="text-[10px] font-black text-red-400">下一关首领 · ${nextCh.bossTitle}</div>
+                    <div class="text-[10px] font-black text-red-400">下一章节首领 · ${nextCh.bossTitle}</div>
                     <div class="font-guochao text-sm font-black text-yellow-300">${nextCh.bossName}</div>
                     <p class="text-[9.5px] text-amber-100/85 leading-snug mt-0.5">${nextCh.bossDesc}</p>
                 </div>
@@ -4214,8 +4517,8 @@
         `;
 
         document.getElementById('btn-result-next').innerText = !isFinalClear && getChapterStars(state.chapterIdx) < 2
-            ? '⭐ 再战标准 · 解锁下一关'
-            : isFinalClear ? '🔄 重新征战第一章' : '➡️ 进入下一关';
+            ? '⭐ 再战标准 · 解锁下一章节'
+            : isFinalClear ? '🔄 重新征战第一章' : '➡️ 进入下一章节';
         openModal('modal-result');
     }
 
@@ -4241,7 +4544,7 @@
         document.getElementById('btn-result-double').classList.add('hidden');
         document.getElementById('result-next-preview').innerHTML = `
             <div class="text-xs font-black text-amber-200 text-center py-1">
-                💡 提示：点击主城两侧帅位解锁禁卫，或前往【名将升星】提升战力后再战！
+                💡 提示：点击主城两侧帅位解锁禁卫，或前往【升星】提升战力后再战！
             </div>
         `;
 
@@ -4255,7 +4558,7 @@
             state.difficulty = 'normal';
             try { localStorage.setItem('sg_td_v210_difficulty', state.difficulty); } catch (e) {}
         }
-        document.getElementById('stage-intro-title').innerText = `第${state.endlessCycle + 1}周目 · ${chObj.fullName} (第${chObj.id}/${CHAPTERS.length}关)`;
+        document.getElementById('stage-intro-title').innerText = `第${chObj.id}章节 · ${chObj.shortName}`;
         document.getElementById('stage-intro-boss-name').innerText = `${chObj.bossTitle} · ${chObj.bossName}`;
         document.getElementById('stage-intro-boss-desc').innerText = chObj.bossDesc;
         const restriction = CHAPTER_HERO_RESTRICTIONS[state.chapterIdx];
@@ -4307,8 +4610,11 @@
 
         document.getElementById('sp-hero-portrait').innerHTML = renderHeroAvatarHTML(hero.id, false);
         const rarBadge = document.getElementById('sp-rarity-badge');
-        rarBadge.innerText = `${hero.rarity} · ${hero.faction}`;
+        rarBadge.innerText = hero.rarity;
         rarBadge.className = `text-[10px] font-black px-2 py-0.5 rounded bg-rarity-${hero.rarity} text-white border border-yellow-300`;
+        const factionBadge = document.getElementById('sp-faction-badge');
+        factionBadge.innerText = hero.faction;
+        factionBadge.className = `faction-badge faction-${factionBadgeKey(hero.faction)}`;
 
         document.getElementById('sp-hero-name').innerText = hero.name;
         document.getElementById('sp-hero-stars').innerText = `${'★'.repeat(rec.star)}${'☆'.repeat(5 - rec.star)}`;
@@ -4351,7 +4657,7 @@
     function updateHeaderUI() {
         const chObj = CHAPTERS[state.chapterIdx];
         const progEl = document.getElementById('top-stage-progress');
-        if (progEl) progEl.innerText = `第${state.endlessCycle + 1}周目 · ${chObj.id}/${CHAPTERS.length} · ${chObj.shortName}`;
+        if (progEl) progEl.innerText = `第${chObj.id}章节 · ${chObj.shortName}`;
 
         const wBadge = document.getElementById('ui-wave-badge');
         if (wBadge) wBadge.innerText = `第 ${state.wave}/${state.maxWaves} 波`;
@@ -4372,31 +4678,40 @@
         const trLv = document.getElementById('ui-troop-lv');
         if (trLv) trLv.innerText = state.troopLv;
         const trCost = document.getElementById('ui-troop-cost');
-        if (trCost) trCost.innerText = state.troopLv >= TROOP_MAX_LEVEL ? 'MAX' : state.troopLv * 80;
+        if (trCost) trCost.innerText = state.troopLv >= TROOP_MAX_LEVEL ? 'MAX' : state.troopLv * TROOP_UPGRADE_COST_PER_LEVEL;
         const troopBtn = document.getElementById('btn-upgrade-troops');
         if (troopBtn) troopBtn.disabled = state.troopLv >= TROOP_MAX_LEVEL;
 
         const r = getCurrentRank();
-        const rIcon = document.getElementById('top-rank-icon');
-        if (rIcon) rIcon.innerHTML = renderRankIconHTML(r);
-        const rName = document.getElementById('top-rank-name');
-        if (rName) rName.innerText = r.name;
-        const rStars = document.getElementById('top-rank-stars');
-        if (rStars) rStars.innerText = `${state.rankStars}★`;
+        const progressPill = document.getElementById('top-stage-progress-pill');
+        if (progressPill) progressPill.classList.toggle('hidden', state.screen !== 'battle');
+        const lobbyRankEmblem = document.getElementById('lobby-rank-emblem');
+        if (lobbyRankEmblem) lobbyRankEmblem.innerHTML = renderRankIconHTML(r);
+        const lobbyRankName = document.getElementById('lobby-rank-name');
+        if (lobbyRankName) lobbyRankName.innerText = r.name;
+        const lobbyRankStars = document.getElementById('lobby-rank-stars');
+        const rankProgressStars = getRankProgressStars();
+        if (lobbyRankStars) lobbyRankStars.innerText = `${rankProgressStars}★`;
+        const lobbyChapterStage = document.getElementById('lobby-chapter-stage');
+        if (lobbyChapterStage) lobbyChapterStage.innerText = `第${chObj.id}章节 · ${chObj.shortName}`;
 
         const rList = document.getElementById('rank-list');
         if (rList) {
-            const activeRankStars = Math.min(state.rankStars, RANKS_DB[RANKS_DB.length - 1].stars);
-            const nextRankLabel = state.rankStars < RANKS_DB.length - 1
-                ? `下一阶：${RANKS_DB[state.rankStars + 1].name}`
-                : `下一阶：天子·${state.rankStars - RANKS_DB.length + 2}重`;
+            const activeRankStars = rankProgressStars;
+            const nextRankLabel = rankProgressStars < RANKS_DB.length - 1
+                ? `下一阶：${RANKS_DB[rankProgressStars + 1].name}`
+                : '已达最高官阶';
+            const rankCondition = rankProgressStars < CHAPTERS.length
+                ? `晋升条件：第${rankProgressStars + 1}章节获3星；仅获2星可解锁下一章节，但官阶不升。`
+                : '全部章节均已达3星，已晋升最高官阶。';
             rList.innerHTML = `
                 <div class="rounded-lg border border-yellow-500/60 bg-amber-950/80 p-2 mb-2 flex items-center gap-2">
-                    <div class="w-16 h-16 shrink-0">${renderRankIconHTML(r)}</div>
+                    <div class="w-20 h-20 shrink-0">${renderRankIconHTML(r)}</div>
                     <div class="min-w-0">
                         <div class="text-[11px] font-black text-yellow-300">当前官阶：${r.name} · 攻击 +${Math.round(r.atkBonus * 100)}%</div>
-                        <div class="text-[9px] text-amber-100/85 mt-1">战勋 ${state.rankStars} · 第 ${state.endlessCycle + 1} 周目</div>
+                        <div class="text-[9px] text-amber-100/85 mt-1">连续三星章节：${rankProgressStars}</div>
                         <div class="text-[9px] text-amber-200/75 mt-0.5">${nextRankLabel}</div>
+                        <div class="text-[9px] text-emerald-200/90 mt-1 leading-snug">${rankCondition}</div>
                     </div>
                 </div>
                 ${RANKS_DB.map(item => `
@@ -4404,8 +4719,11 @@
                     item.stars === activeRankStars ? 'bg-amber-900/90 border-yellow-400 text-yellow-300 font-black' : 'bg-stone-950/70 border-stone-800 text-amber-200/80'
                 }">
                     <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-11 h-11 shrink-0 inline-flex items-center justify-center">${renderRankIconHTML(item)}</span>
-                        <span class="text-[9px] font-bold truncate">${item.name} · 攻击 +${Math.round(item.atkBonus * 100)}%</span>
+                        <span class="w-14 h-14 shrink-0 inline-flex items-center justify-center">${renderRankIconHTML(item)}</span>
+                        <span class="min-w-0">
+                            <span class="block text-[9px] font-bold truncate">${item.name} · 攻击 +${Math.round(item.atkBonus * 100)}%</span>
+                            <span class="block text-[8px] text-amber-100/70">${item.stars === 0 ? '初始官阶' : `需第${item.stars}章节3星`}</span>
+                        </span>
                     </div>
                     <span class="text-[9px] shrink-0">${item.stars}★</span>
                 </div>
@@ -4500,7 +4818,7 @@
             speed3x: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('btn_speed')}</span><span>开启 3 倍战斗加速</span>`,
             slot5: `<span>🛡️ 解锁第5帅位（主城左禁卫）</span>`,
             slot6: `<span>🏯 解锁第6帅位（主城右禁卫）</span>`,
-            summon: `${renderCurrencyIcon('chest', 'w-5 h-5')}<span>免费名将招募 ×1</span>`,
+            summon: `${renderCurrencyIcon('chest', 'w-5 h-5')}<span>免费招募名将 ×1</span>`,
             auto_ult: `<span>🤖 本关自动释放名将大招</span>`,
             double_loot: `${renderCurrencyIcon('gold', 'w-5 h-5')}<span>过关战利品双倍领取</span>`,
             strat_fire: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_fire')}</span><span>火烧连营锦囊 +1</span>`,
@@ -4551,6 +4869,33 @@
         triggerHeroUltimate,
         triggerAdReward,
         castOnMapStratagem,
+
+        claimStarReward() {
+            const heroId = state.starUpSelectedHeroId;
+            const record = state.roster[heroId];
+            if (!record || !record.owned || record.star < 5 || state.claimedStarRewards.has(heroId)) {
+                showToast('该武将暂不可领取满星奖励');
+                return;
+            }
+            state.claimedStarRewards.add(heroId);
+            state.gold += STAR_REWARD_AMOUNT;
+            updateHeaderUI();
+            renderStarUpScreen();
+            showToast(`🎁 ${HERO_ROSTER_DB.find(hero => hero.id === heroId).name} 满星奖励 +${STAR_REWARD_AMOUNT} 金元宝`);
+        },
+
+        claimBondReward(bondId) {
+            const bond = BONDS_DB.find(item => item.id === bondId);
+            if (!bond || !bond.heroes.every(heroId => state.roster[heroId].owned) || state.claimedBondRewards.has(bondId)) {
+                showToast('该羁绊奖励暂不可领取');
+                return;
+            }
+            state.claimedBondRewards.add(bondId);
+            state.gold += BOND_REWARD_AMOUNT;
+            updateHeaderUI();
+            updateActiveBondsHud();
+            showToast(`🎁 ${bond.name} 收集奖励 +${BOND_REWARD_AMOUNT} 金元宝`);
+        },
 
         buySelectedStratagem() {
             const key = state.selectedStratagemKey;
@@ -4679,7 +5024,7 @@
         selectChapterInLobby(idx) {
             sfx.click();
             if (!isChapterUnlocked(idx)) {
-                showToast(`需先以标准难度取得第 ${idx} 关 2 星，才能解锁此关`);
+                showToast(`需先以标准难度取得第 ${idx} 章节 2 星，才能解锁此章节`);
                 return;
             }
             if (state.chapterIdx === idx) return;
@@ -4763,6 +5108,38 @@
             if (toy) { toy.style.transform = ''; toy.style.animation = ''; }
         },
 
+        refreshDetailAwakeningView() {
+            const heroId = state.currentDetailHeroId;
+            const rec = state.roster[heroId];
+            if (!rec) return;
+
+            const unlocked = rec.owned && rec.star >= 5;
+            const showAwakened = unlocked && detailAwakenedPreview;
+            const portrait = document.getElementById('det-toy-container');
+            if (portrait) portrait.innerHTML = renderHeroAvatarHTML(heroId, !rec.owned, showAwakened);
+
+            const name = document.getElementById('det-hero-name');
+            if (name) name.classList.toggle('hero-awakened-name', showAwakened);
+
+            const button = document.getElementById('det-awakening-toggle');
+            if (button) {
+                button.disabled = !unlocked;
+                button.innerText = !unlocked
+                    ? `🔒 5星觉醒（${rec.owned ? rec.star : 0}/5）`
+                    : showAwakened ? '↩ 普通立绘' : '✦ 5星觉醒';
+                button.setAttribute('aria-pressed', String(showAwakened));
+                button.setAttribute('aria-label', showAwakened ? `查看${HERO_ROSTER_DB.find(h => h.id === heroId).name}普通立绘` : `查看${HERO_ROSTER_DB.find(h => h.id === heroId).name}五星觉醒立绘`);
+            }
+        },
+
+        toggleDetailAwakening() {
+            const rec = state.roster[state.currentDetailHeroId];
+            if (!rec?.owned || rec.star < 5) return;
+            sfx.click();
+            detailAwakenedPreview = !detailAwakenedPreview;
+            this.refreshDetailAwakeningView();
+        },
+
         openHeroLibraryModal() {
             sfx.click();
             renderHeroLibraryGrid();
@@ -4786,24 +5163,23 @@
             sfx.click();
             const targetId = heroId || state.lobbyHeroId || 'liubei';
             state.currentDetailHeroId = targetId;
+            detailAwakenedPreview = false;
             const h = HERO_ROSTER_DB.find(x => x.id === targetId);
             const rec = state.roster[targetId];
             if (!h) return;
 
             const rarBadge = document.getElementById('det-rarity-badge');
-            rarBadge.innerText = `${h.rarity} · ${h.faction}`;
+            rarBadge.innerText = h.rarity;
             rarBadge.className = `text-[10px] font-black px-2 py-0.5 rounded bg-rarity-${h.rarity} text-white border border-yellow-300`;
+            const factionBadge = document.getElementById('det-faction-badge');
+            factionBadge.innerText = h.faction;
+            factionBadge.className = `faction-badge faction-${factionBadgeKey(h.faction)}`;
 
-            const hasMp3 = voiceActor.mp3Cache[`${targetId}_ult`]?.loaded;
-            const ultDur = voiceActor.getEffectiveDuration(`${targetId}_ult`, 4.5);
-            document.getElementById('det-voice-archetype-tag').innerText = hasMp3
-                ? `🎙️ MP3 (${ultDur.toFixed(1)}s)`
-                : `🎙️ ${h.voiceProfile.gender === 'female' ? '♀' : '♂'}`;
-
-            document.getElementById('det-toy-container').innerHTML = renderHeroAvatarHTML(targetId, !rec.owned);
+            document.getElementById('det-toy-container').innerHTML = renderHeroAvatarHTML(targetId, !rec.owned, false);
             document.getElementById('det-hero-name').innerText = h.name;
             document.getElementById('det-hero-stars').innerText = rec.owned
                 ? `${'★'.repeat(rec.star)}${'☆'.repeat(5 - rec.star)}` : '🔒';
+            this.refreshDetailAwakeningView();
             document.getElementById('det-hero-quote').innerText = `“${h.quote}”`;
 
             document.getElementById('det-stat-atk').innerText = getHeroFinalAtk(targetId);
@@ -4813,6 +5189,7 @@
 
             document.getElementById('det-ult-name').innerText = h.ultName;
             document.getElementById('det-ult-desc').innerText = h.ultDesc;
+            document.getElementById('det-hero-history').innerText = HERO_HISTORY[targetId] || '人物生平资料待补充。';
 
             const relBonds = BONDS_DB.filter(b => b.heroes.includes(targetId));
             document.getElementById('det-bonds-list').innerHTML = relBonds.map(b => {
@@ -4831,7 +5208,7 @@
                 ${!rec.owned ? `
                     <button onclick="window.GameApp.closeModal('modal-hero-detail'); window.GameApp.closeModal('modal-hero-library'); window.GameApp.openRecruitModal();" class="gold-btn py-2.5 rounded-xl font-black text-xs col-span-2 flex items-center justify-center space-x-1.5">
                         ${renderCurrencyIcon('chest', 'w-4 h-4')}
-                        <span>名将招募</span>
+                        <span>招募</span>
                     </button>
                 ` : `
                     <button onclick="window.GameApp.doStarUpFromDetail('${targetId}')" ${canUp ? '' : 'disabled'} class="py-2.5 rounded-xl font-black text-xs ${canUp ? 'gold-btn' : 'bg-stone-800 text-stone-400'}">
@@ -4857,7 +5234,7 @@
 
         quickDeployFromDetail(heroId) {
             if (isHeroRestrictedInChapter(heroId)) {
-                showToast('此名将与当前关卡剧情冲突，无法上阵');
+                showToast('此名将与当前章节剧情冲突，无法上阵');
                 return;
             }
             state.lobbyHeroId = heroId;
@@ -5125,7 +5502,7 @@
                 showToast(`兵力已达最高等级 Lv.${TROOP_MAX_LEVEL}`);
                 return;
             }
-            const cost = state.troopLv * 80;
+            const cost = state.troopLv * TROOP_UPGRADE_COST_PER_LEVEL;
             if (state.silver < cost) {
                 showToastHTML(`${renderCurrencyIcon('silver', 'w-4 h-4')}<span>银两不足 ${cost}！</span>`);
                 return;
