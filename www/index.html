@@ -80,6 +80,7 @@
         #modal-hero-detail { z-index: 620; }
         .modal-backdrop.hidden { display: none !important; pointer-events: none !important; }
         .non-blocking-hud { pointer-events: none !important; }
+        #battleView.formation-mode .formation-hidden { display: none !important; }
         .walnut-dock { padding-bottom: max(0.625rem, env(safe-area-inset-bottom)); }
 
         .faction-badge {
@@ -585,7 +586,7 @@
             <div id="cinema-bot-bar" class="non-blocking-hud hidden absolute bottom-0 inset-x-0 h-[22px] bg-black/95 border-t border-yellow-500/70 z-25"></div>
 
             <!-- 左上第二行：当前波次 + 城防心形条 + 羁绊 -->
-            <div class="absolute top-11 left-2.5 flex flex-wrap items-center gap-1 z-20 max-w-[66%]">
+            <div class="formation-hidden absolute top-11 left-2.5 flex flex-wrap items-center gap-1 z-20 max-w-[66%]">
                 <span id="ui-wave-badge" class="slg-pill px-2 py-0.5 rounded-full text-[10px] font-black text-yellow-300">第 1/5 波</span>
 
                 <div class="slg-pill px-2 py-0.5 rounded-full flex items-center space-x-1">
@@ -602,10 +603,10 @@
             </div>
 
             <!-- 激活羁绊浮标 -->
-            <div id="hud-active-bonds" class="non-blocking-hud absolute top-[72px] left-2.5 flex flex-col space-y-1 z-10"></div>
+            <div id="hud-active-bonds" class="formation-hidden non-blocking-hud absolute top-[72px] left-2.5 flex flex-col space-y-1 z-10"></div>
 
             <!-- 左侧浮空无框：4枚定制 2.5D 主题图标锦囊 -->
-            <div class="absolute left-2 top-[50%] -translate-y-1/2 flex flex-col space-y-2.5 z-20">
+            <div class="formation-hidden absolute left-2 top-[50%] -translate-y-1/2 flex flex-col space-y-2.5 z-20">
                 <button onclick="window.GameApp.castOnMapStratagem('fire')" class="flex flex-col items-center active:scale-90 relative cursor-pointer">
                     <div class="w-11 h-11 flex items-center justify-center drop-shadow-[0_3px_6px_rgba(0,0,0,0.85)]">
                         <div id="tactic-icon-fire" class="w-10 h-10 flex items-center justify-center"></div>
@@ -644,7 +645,7 @@
             </div>
 
             <!-- 右侧资源胶囊下方：战斗倍速（接入 btn_speed.png） / 自动大招（默认OFF） / 暂停 -->
-            <div class="absolute top-[98px] right-2.5 flex flex-col items-end space-y-1.5 z-20">
+            <div class="formation-hidden absolute top-[98px] right-2.5 flex flex-col items-end space-y-1.5 z-20">
                 <button id="btn-speed" onclick="window.GameApp.cycleGameSpeed()" class="slg-pill pl-1.5 pr-2.5 py-0.5 rounded-full text-[10px] font-black text-amber-300 flex items-center space-x-1 active:scale-95 cursor-pointer">
                     <span id="battle-icon-speed" class="w-5 h-5 inline-flex items-center justify-center"></span>
                     <span id="btn-speed-label">1x</span>
@@ -700,7 +701,7 @@
             </div>
 
             <!-- 战场右下角悬浮：升级兵力轻量化药丸按钮 -->
-            <div class="non-blocking-hud absolute bottom-2 right-2.5 z-20">
+            <div class="formation-hidden non-blocking-hud absolute bottom-2 right-2.5 z-20">
                 <button id="btn-upgrade-troops" onclick="window.GameApp.upgradeTroops()" class="pointer-events-auto gold-btn rounded-full px-3 py-1 flex items-center space-x-1.5 active:scale-95 shadow-lg">
                     <span class="text-[11px] font-black">⬆️ 兵力 Lv.<span id="ui-troop-lv">1</span></span>
                     <span class="text-[10px] font-black text-amber-100 flex items-center bg-black/30 px-1.5 py-0.2 rounded-full">
@@ -725,7 +726,7 @@
         </div>
 
         <!-- 底部胡桃木金边底座：单排 6 帅位快捷条 + 三大自定义图标按钮 -->
-        <section class="walnut-dock flex-1 flex flex-col justify-between px-2 py-1.5 overflow-hidden z-20">
+        <section class="formation-hidden walnut-dock flex-1 flex flex-col justify-between px-2 py-1.5 overflow-hidden z-20">
             <div id="bottom-party-strip" class="grid grid-cols-6 gap-1 flex-1 min-h-0"></div>
 
             <div class="grid grid-cols-3 gap-2 mt-1 shrink-0">
@@ -746,6 +747,14 @@
                     <div id="battle-icon-starup" class="w-5 h-5 flex items-center justify-center shrink-0"></div>
                     <span data-i18n="menu_starup" class="text-[10.5px] font-black text-amber-200 truncate">升星</span>
                 </button>
+            </div>
+        </section>
+        <section id="formation-dock" class="hidden walnut-dock flex-1 flex-col justify-center gap-1 px-2 py-1.5 overflow-hidden z-20">
+            <div class="text-center text-xs font-black text-yellow-300">战前布阵 · 点击地图上的帅位选择名将</div>
+            <div id="stage-formation-bonds" class="text-center text-[9px] text-emerald-300 truncate"></div>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="window.GameApp.returnToMainLobby()" class="wood-panel py-2 rounded-xl font-black text-xs text-amber-200">🏠 返回大厅</button>
+                <button onclick="window.GameApp.confirmStageStart()" class="red-btn col-span-2 py-2 rounded-xl font-black text-sm">⚔️ 布阵完成 · 立即迎战</button>
             </div>
         </section>
     </div>
@@ -839,14 +848,13 @@
                     </button>
                 </div>
             </div>
-
             <div class="grid grid-cols-3 gap-2">
                 <button onclick="window.GameApp.closeModal('modal-stage-intro'); window.GameApp.returnToMainLobby();" class="wood-panel col-span-1 py-3 rounded-2xl font-black text-xs text-amber-200 cursor-pointer">
                     🏠 返回大厅
                 </button>
-                <button onclick="window.GameApp.confirmStageStart()" class="red-btn col-span-2 py-3 rounded-2xl font-guochao text-base font-black tracking-wider flex items-center justify-center space-x-2">
+                <button onclick="window.GameApp.beginFormation()" class="red-btn col-span-2 py-3 rounded-2xl font-guochao text-base font-black tracking-wider flex items-center justify-center space-x-2">
                     <span>⚔️</span>
-                    <span>立即迎战</span>
+                    <span>前往布阵</span>
                 </button>
             </div>
         </div>
@@ -2221,10 +2229,14 @@
     ];
 
     const DIFFICULTIES = {
-        easy: { name: '简单', enemyHp: 0.78, enemyDamage: 0.72, enemySpeed: 0.90, enemyCount: 0.90, killReward: 1, clearReward: 1 },
-        normal: { name: '标准', enemyHp: 1, enemyDamage: 1, enemySpeed: 1, enemyCount: 1, killReward: 1, clearReward: 1 },
-        hard: { name: '困难', enemyHp: 1.65, enemyDamage: 1.65, enemySpeed: 1.22, enemyCount: 1.40, killReward: 1.20, clearReward: 1.25 }
+        easy: { name: '简单', enemyHp: 1.56, enemyDamage: 1.44, enemySpeed: 0.90, enemyCount: 1.80, killReward: 1, clearReward: 1 },
+        normal: { name: '标准', enemyHp: 2, enemyDamage: 2, enemySpeed: 1, enemyCount: 2, killReward: 1, clearReward: 1 },
+        hard: { name: '困难', enemyHp: 3.30, enemyDamage: 3.30, enemySpeed: 1.22, enemyCount: 2.80, killReward: 1.20, clearReward: 1.25 }
     };
+    const INTRO_CHAPTER_SCALING = [
+        { hp: 0.35, damage: 0.5, count: 0.65 },
+        { hp: 0.42, damage: 0.65, count: 0.75 }
+    ];
     const TROOP_MAX_LEVEL = 25;
 
     const HERO_ROSTER_DB = [
@@ -2245,7 +2257,7 @@
         { id: 'sunce',         name: '孙策',   faction: '吴', rarity: 'SR',  weapon: '烈焰枪',   atk: 50, spd: 0.70, rng: 145, color: '#dc2626', voiceProfile: { gender: 'male', pitch: 0.92, rate: 1.08 }, quote: '江东小霸王在此，谁敢一战！', ultLine: '霸王破阵，烈焰焚城！给我破！', basicStyle: 'fire_hit',        ultName: '霸王横扫',   ultElement: 'fire',    ultType: 'firestorm', ultDesc: '🔥 霸王枪掀起多道赤炎冲击波 350% 伤害' },
         { id: 'lvbu',          name: '吕布',   faction: '群', rarity: 'SSR', weapon: '方天戟',   atk: 72, spd: 0.64, rng: 148, color: '#ef4444', voiceProfile: { gender: 'male', pitch: 0.80, rate: 1.02 }, quote: '人中吕布，马中赤兔！谁能挡我！', ultLine: '方天画戟，鬼神无双乱舞！', basicStyle: 'halberd_cleave',  ultName: '鬼神无双',   ultElement: 'crimson', ultType: 'aoe',       ultDesc: '💥 鬼神降世！红黑十字斩撕裂苍穹 500%' },
         { id: 'diaochan',      name: '貂蝉',   faction: '群', rarity: 'SR',  weapon: '流光扇',   atk: 35, spd: 0.64, rng: 155, color: '#ec4899', voiceProfile: { gender: 'female', pitch: 1.22, rate: 0.98 }, quote: '闭月羞花，舞倾天下，只为英雄舞。', ultLine: '月华倾泻，倾国倾城，离间之术！', basicStyle: 'charm_wave',      ultName: '闭月羞花',   ultElement: 'charm',   ultType: 'freeze',    ultDesc: '💘 月华魅惑全场敌军停滞 3.8 秒并回血 30' },
-        { id: 'dongzhuo',      name: '董卓',   faction: '群', rarity: 'SR',  weapon: '斩马刀',   atk: 49, spd: 0.52, rng: 135, color: '#991b1b', voiceProfile: { gender: 'male', pitch: 0.68, rate: 0.94 }, quote: '顺我者昌，逆我者亡！', ultLine: '酒池肉林，魔焰焚天！金银财宝通通留下！', basicStyle: 'smash_heavy',     ultName: '酒池肉林',   ultElement: 'crimson', ultType: 'freeze',    ultDesc: '💫 震晕全场敌军并掠夺额外 30 银两' },
+        { id: 'dongzhuo',      name: '董卓',   faction: '群', rarity: 'SR',  weapon: '斩马刀',   atk: 49, spd: 0.52, rng: 135, color: '#991b1b', voiceProfile: { gender: 'male', pitch: 0.68, rate: 0.94 }, quote: '顺我者昌，逆我者亡！', ultLine: '酒池肉林，魔焰焚天！金银财宝通通留下！', basicStyle: 'smash_heavy',     ultName: '酒池肉林',   ultElement: 'crimson', ultType: 'freeze',    ultDesc: '💫 震晕全场敌军并掠夺额外 15 银两' },
         { id: 'huatuo',        name: '华佗',   faction: '群', rarity: 'R',   weapon: '仙葫芦',   atk: 24, spd: 0.62, rng: 155, color: '#10b981', voiceProfile: { gender: 'male', pitch: 0.88, rate: 0.95 }, quote: '悬壶济世，医者仁心！', ultLine: '青囊济世，妙手回春，起死回生！', basicStyle: 'heal_orb',        ultName: '青囊济世',   ultElement: 'holy',    ultType: 'heal',      ultDesc: '💚 开启神医结界，大幅恢复主城耐久 30 点' },
         { id: 'zhangjiao',     name: '张角',   faction: '群', rarity: 'SR',  weapon: '雷公杖',   atk: 48, spd: 0.60, rng: 175, color: '#eab308', voiceProfile: { gender: 'male', pitch: 0.74, rate: 1.02 }, quote: '苍天已死，黄天当立！', ultLine: '苍天已死，黄天当立！太平妖雷，降临！', basicStyle: 'lightning_bolt',  ultName: '太平雷暴',   ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 唤起太平九霄神雷连环劈击全场敌军' },
         { id: 'zhangbao',      name: '张宝',   faction: '群', rarity: 'SR',  weapon: '流星锤',   atk: 43, spd: 0.58, rng: 170, color: '#ca8a04', voiceProfile: { gender: 'male', pitch: 0.78, rate: 1.00 }, quote: '黄巾军听令，随我破阵！', ultLine: '地公神威，黄天护佑！', basicStyle: 'lightning_bolt',  ultName: '地公雷阵',   ultElement: 'thunder', ultType: 'lightning', ultDesc: '⚡ 连环召雷轰击敌阵并减缓推进' },
@@ -2431,6 +2443,8 @@
         speed: 1,
         autoUlt: false, // 默认关闭自动大招，需玩家手动点击或主动开启
         paused: false,
+        battleFinished: false,
+        preparingFormation: false,
         openModals: 0,
         libraryFilter: 'ALL',
         starUpFactionFilter: 'ALL',
@@ -2547,6 +2561,82 @@
         };
     });
 
+    const LONG_TERM_SAVE_KEY = 'sg_td_v210_progress';
+    let progressSaveAvailable = true;
+    function saveLongTermProgress() {
+        if (!progressSaveAvailable) return;
+        try {
+            localStorage.setItem(LONG_TERM_SAVE_KEY, JSON.stringify({
+                version: 1,
+                roster: state.roster,
+                silver: state.silver,
+                gold: state.gold,
+                slot5Unlocked: state.slot5Unlocked,
+                slot6Unlocked: state.slot6Unlocked,
+                claimedStarRewards: [...state.claimedStarRewards],
+                claimedBondRewards: [...state.claimedBondRewards],
+                chapterIdx: state.chapterIdx,
+                chapterStars: state.chapterStars,
+                endlessCycle: state.endlessCycle,
+                stratagems: state.stratagems,
+                redeemedCodes: state.redeemedCodes
+            }));
+        } catch (error) {
+            progressSaveAvailable = false;
+            console.error('无法保存游戏进度：', error);
+            showToast('游戏进度保存失败，请检查设备存储空间');
+        }
+    }
+
+    function restoreLongTermProgress() {
+        let progress;
+        try {
+            const raw = localStorage.getItem(LONG_TERM_SAVE_KEY);
+            if (!raw) return;
+            progress = JSON.parse(raw);
+            const isCount = value => Number.isSafeInteger(value) && value >= 0;
+            const rosterValid = progress?.version === 1 && progress.roster &&
+                HERO_ROSTER_DB.every(hero => {
+                    const record = progress.roster[hero.id];
+                    return record && typeof record.owned === 'boolean' &&
+                        Number.isSafeInteger(record.star) && record.star >= 1 && record.star <= 5 && isCount(record.shards);
+                });
+            const validRewards = (values, ids) => Array.isArray(values) && values.every(value => ids.includes(value));
+            const heroIds = HERO_ROSTER_DB.map(hero => hero.id);
+            const bondIds = BONDS_DB.map(bond => bond.id);
+            if (!rosterValid || !progress.roster.liubei.owned || !isCount(progress.gold) || !isCount(progress.silver) ||
+                typeof progress.slot5Unlocked !== 'boolean' || typeof progress.slot6Unlocked !== 'boolean' ||
+                !validRewards(progress.claimedStarRewards, heroIds) || !validRewards(progress.claimedBondRewards, bondIds) ||
+                !Array.isArray(progress.chapterStars) || progress.chapterStars.length !== CHAPTERS.length ||
+                !progress.chapterStars.every(stars => isCount(stars) && stars <= 3) || !isCount(progress.endlessCycle) ||
+                !progress.stratagems || !Object.keys(state.stratagems).every(key => isCount(progress.stratagems[key])) ||
+                !progress.redeemedCodes || typeof progress.redeemedCodes !== 'object' || Array.isArray(progress.redeemedCodes)) {
+                throw new Error('存档格式无效');
+            }
+            HERO_ROSTER_DB.forEach(hero => { state.roster[hero.id] = progress.roster[hero.id]; });
+            state.gold = progress.gold;
+            state.silver = progress.silver;
+            state.slot5Unlocked = progress.slot5Unlocked;
+            state.slot6Unlocked = progress.slot6Unlocked;
+            state.claimedStarRewards = new Set(progress.claimedStarRewards);
+            state.claimedBondRewards = new Set(progress.claimedBondRewards);
+            state.chapterStars = progress.chapterStars;
+            state.endlessCycle = progress.endlessCycle;
+            if (Number.isSafeInteger(progress.chapterIdx) && progress.chapterIdx >= 0 && progress.chapterIdx < CHAPTERS.length &&
+                (progress.chapterIdx === 0 || state.chapterStars[progress.chapterIdx - 1] >= 2)) {
+                state.chapterIdx = progress.chapterIdx;
+            }
+            state.stratagems = progress.stratagems;
+            state.redeemedCodes = progress.redeemedCodes;
+        } catch (error) {
+            progressSaveAvailable = false;
+            console.error('无法读取游戏进度，已保留原存档：', error);
+            document.addEventListener('DOMContentLoaded', () => showToast('游戏存档读取失败，原存档已保留'), { once: true });
+        }
+    }
+
+    restoreLongTermProgress();
+
     function isSlotUnlocked(idx) {
         if (idx === 4) return state.slot5Unlocked;
         if (idx === 5) return state.slot6Unlocked;
@@ -2619,7 +2709,7 @@
 
     function getActiveBonds() {
         const deployedIds = state.slots.filter((id, idx) => id && isSlotUnlocked(idx));
-        return BONDS_DB.filter(b => b.heroes.filter(hid => deployedIds.includes(hid)).length >= b.min);
+        return BONDS_DB.filter(b => b.heroes.every(id => state.roster[id].owned && deployedIds.includes(id)));
     }
 
     function getCurrentRank() {
@@ -2882,7 +2972,8 @@
         spawner.spawned = 0;
         const baseCount = isBossWave ? 4 : 5 + waveNum * 2;
         const cycleCount = Math.min(1.5, 1 + state.endlessCycle * 0.04);
-        const scaledCount = Math.max(isBossWave ? 3 : 4, Math.round(baseCount * difficulty.enemyCount * cycleCount));
+        const introCount = INTRO_CHAPTER_SCALING[state.chapterIdx]?.count ?? 1;
+        const scaledCount = Math.max(isBossWave ? 3 : 4, Math.round(baseCount * difficulty.enemyCount * cycleCount * introCount));
         spawner.total = isBossWave ? scaledCount + 1 : scaledCount;
         spawner.interval = Math.max(1.25, 1.9 - state.chapterIdx * 0.025) / (difficulty.enemySpeed * (1 + state.endlessCycle * 0.02));
         spawner.timer = 0.4;
@@ -2900,24 +2991,26 @@
         if (!waypointsPx.length) resizeBattleCanvas();
         const chObj = CHAPTERS[state.chapterIdx];
         const difficulty = getDifficultySettings();
+        const introScale = INTRO_CHAPTER_SCALING[state.chapterIdx];
         const chapterScale = state.chapterIdx < 2
             ? 0.82 + state.chapterIdx * 0.08
             : 0.98 + (state.chapterIdx - 1) * 0.16 + ((state.chapterIdx - 1) ** 2) * 0.005;
         const waveScale = 1 + (state.wave - 1) * 0.12;
         const cycleHealth = 1 + state.endlessCycle * 0.18;
-        const enemyScale = chapterScale * waveScale * cycleHealth;
+        const enemyScale = chapterScale * waveScale * cycleHealth * (introScale?.hp ?? 1);
         const cycleEnemySpeed = 1 + state.endlessCycle * 0.02;
         const chapterDamageScale = state.chapterIdx < 2 ? 0.72 + state.chapterIdx * 0.12 : 0.96 + (state.chapterIdx - 1) * 0.10;
-        const cycleEnemyDamage = (1 + state.endlessCycle * 0.06) * chapterDamageScale;
+        const cycleEnemyDamage = (1 + state.endlessCycle * 0.06) * chapterDamageScale * (introScale?.damage ?? 1);
 
         if (isBoss) {
             const maxHp = Math.round(2400 * enemyScale * difficulty.enemyHp);
             enemies.push({
                 isBoss: true, enemyKey: chObj.bossId, name: chObj.bossName,
                 x: waypointsPx[0].x, y: waypointsPx[0].y, wpIdx: 1,
-                hp: maxHp, maxHp: maxHp, speed: 18 * difficulty.enemySpeed * cycleEnemySpeed, reward: Math.round(75 * difficulty.killReward),
+                hp: maxHp, maxHp: maxHp, speed: 18 * difficulty.enemySpeed * cycleEnemySpeed, reward: Math.round(75 * difficulty.killReward / 2),
                 dmg: Math.round(35 * difficulty.enemyDamage * cycleEnemyDamage * (1 + state.chapterIdx * 0.012)), color: '#dc2626',
-                stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0
+                stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0,
+                skillCooldown: 6, skillTimer: 0, skillType: '', lockedHeroId: null, castleAttackTimer: 0
             });
             document.getElementById('boss-hud').classList.remove('hidden');
             document.getElementById('boss-hud-name').innerText = `👹 ${chObj.bossTitle} · ${chObj.bossName}`;
@@ -2944,9 +3037,10 @@
             isBoss: false, isMiniBoss, enemyKey: pick.key, name: isMiniBoss ? miniBossName : pick.key,
             x: waypointsPx[0].x, y: waypointsPx[0].y, wpIdx: 1,
             hp: maxHp, maxHp: maxHp, speed: pick.spd * difficulty.enemySpeed * cycleEnemySpeed,
-            reward: Math.round(pick.rew * difficulty.killReward * miniBossRewardMultiplier),
+            reward: Math.round(pick.rew * difficulty.killReward * miniBossRewardMultiplier / 2),
             dmg: Math.round(pick.dmg * difficulty.enemyDamage * cycleEnemyDamage * miniBossDamageMultiplier), color: isMiniBoss ? '#fbbf24' : pick.color,
-            stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0
+            stunTimer: 0, slowTimer: 0, burnTimer: 0, frozenTimer: 0, hitFlash: 0,
+            skillCooldown: 6, skillTimer: 0, skillType: '', lockedHeroId: null, castleAttackTimer: 0
         });
     }
 
@@ -2967,6 +3061,7 @@
 
     function hitEnemy(enemy, dmg, isCrit = false, color = '#ffffff', styleTag = '', attackerSlotIdx = -1) {
         if (enemy.hp <= 0) return;
+        if (enemy.skillType === 'invincible' && enemy.skillTimer > 0) return;
         const finalDmg = Math.max(1, Math.round(dmg));
         enemy.hp -= finalDmg;
         enemy.hitFlash = 0.09;
@@ -2999,6 +3094,7 @@
         if (enemy.hp <= 0) {
             sfx.kill(enemy.isBoss);
             state.silver += enemy.reward;
+            saveLongTermProgress();
             floatTexts.push({ x: enemy.x, y: enemy.y - 36, text: `+${enemy.reward}银`, color: '#fde047', life: 0.85 });
             updateHeaderUI();
         }
@@ -3152,6 +3248,10 @@
         if (!isSlotUnlocked(slotIdx)) return;
         const heroId = state.slots[slotIdx];
         if (!heroId || state.rage[slotIdx] < 100) return;
+        if (enemies.some(e => e.hp > 0 && e.skillTimer > 0 && e.skillType === 'lock' && e.lockedHeroId === heroId)) {
+            showToast('名将被敌方大招锁定');
+            return;
+        }
 
         const h = HERO_ROSTER_DB.find(x => x.id === heroId);
         const atk = getHeroFinalAtk(heroId);
@@ -3272,7 +3372,10 @@
             });
         } else if (h.ultElement === 'crimson') {
             vfxList.push({ type: 'crimson_cross', x: cw * 0.5, y: ch * 0.45, life: 0.6 });
-            if (h.id === 'dongzhuo' && ev.climaxWavesTriggered === 1) state.silver += 30;
+            if (h.id === 'dongzhuo' && ev.climaxWavesTriggered === 1) {
+                state.silver += 15;
+                saveLongTermProgress();
+            }
             enemies.forEach(e => {
                 if (h.ultType === 'freeze') e.stunTimer = 3.0;
                 hitEnemy(e, ev.atk * 1.25, true, '#ef4444', '', -1);
@@ -3300,6 +3403,26 @@
         }
     }
 
+    function activateBossSkill(enemy) {
+        const skills = ['lock', 'slow', 'haste', 'siege', 'morale', 'invincible'];
+        const skill = skills[Math.floor(Math.random() * skills.length)];
+        enemy.skillType = skill;
+        enemy.skillTimer = 3 + Math.random() * 2;
+        enemy.skillCooldown = 12 + enemy.skillTimer;
+        const heroes = state.slots.filter((id, idx) => id && isSlotUnlocked(idx));
+        enemy.lockedHeroId = skill === 'lock' && heroes.length ? heroes[Math.floor(Math.random() * heroes.length)] : null;
+        const labels = {
+            lock: '锁定名将', slow: '降低我军攻速', haste: '加速敌军',
+            siege: '远程攻击城池', morale: '提升敌军士气', invincible: '无敌护盾'
+        };
+        showBanner(`⚠️ ${enemy.name}：${labels[skill]}！`, 'btn_tactic');
+        if (skill === 'siege') {
+            state.hp = Math.max(0, state.hp - 10);
+            updateHeaderUI();
+            if (state.hp <= 0) onChapterDefeat();
+        }
+    }
+
     function updateSimulation(dt) {
         const realDt = dt / Math.max(1, state.speed);
         updateActiveCinemaEvents(realDt);
@@ -3310,6 +3433,14 @@
             dt *= 0.25;
         }
         if (state.tempSpdTimer > 0) state.tempSpdTimer -= dt;
+        enemies.forEach(e => {
+            if (state.hp <= 0 || e.hp <= 0 || (!e.isBoss && !e.isMiniBoss)) return;
+            e.skillTimer = Math.max(0, e.skillTimer - dt);
+            e.skillCooldown -= dt;
+            if (e.skillCooldown <= 0 && e.frozenTimer <= 0 && e.stunTimer <= 0) activateBossSkill(e);
+        });
+        if (state.hp <= 0) return;
+        const activeBossEffects = enemies.filter(e => e.hp > 0 && e.skillTimer > 0);
 
         for (let i = mapHazards.length - 1; i >= 0; i--) {
             const hz = mapHazards[i];
@@ -3370,18 +3501,28 @@
                 e.burnTimer -= dt;
                 if (Math.random() < dt * 2.5) hitEnemy(e, 10 + state.chapterIdx * 2 + state.troopLv * 0.5, false, '#fb923c', '', -1);
             }
+            if (e.hp <= 0) { enemies.splice(i, 1); continue; }
             if (e.frozenTimer > 0) { e.frozenTimer -= dt; continue; }
             if (e.stunTimer > 0) { e.stunTimer -= dt; continue; }
 
             let spd = e.speed;
             if (e.slowTimer > 0) { e.slowTimer -= dt; spd *= 0.5; }
+            if (!e.isBoss && !e.isMiniBoss && activeBossEffects.some(b => b.skillType === 'haste')) spd *= 1.5;
 
             const targetWp = waypointsPx[e.wpIdx];
             if (!targetWp) {
-                state.hp = Math.max(0, state.hp - e.dmg);
+                if (e.isBoss || e.isMiniBoss) {
+                    e.castleAttackTimer -= dt;
+                    if (e.castleAttackTimer > 0) continue;
+                    e.castleAttackTimer = 2;
+                }
+                const damage = e.isBoss || e.isMiniBoss
+                    ? 5 + Math.floor(Math.random() * 6)
+                    : Math.round(e.dmg * (activeBossEffects.some(b => b.skillType === 'morale') ? 1.5 : 1));
+                state.hp = Math.max(0, state.hp - damage);
                 triggerScreenShake();
-                floatTexts.push({ x: cw * 0.5, y: ch * 0.86, text: `-${e.dmg} ❤️`, color: '#ef4444', life: 0.9 });
-                enemies.splice(i, 1);
+                floatTexts.push({ x: cw * 0.5, y: ch * 0.86, text: `-${damage} ❤️`, color: '#ef4444', life: 0.9 });
+                if (!e.isBoss && !e.isMiniBoss) enemies.splice(i, 1);
                 updateHeaderUI();
                 if (state.hp <= 0) {
                     onChapterDefeat();
@@ -3413,6 +3554,7 @@
             if (!isSlotUnlocked(i)) continue;
             const heroId = state.slots[i];
             if (!heroId) continue;
+            if (activeBossEffects.some(b => b.skillType === 'lock' && b.lockedHeroId === heroId)) continue;
 
             if (state.attackAnim[i] > 0) state.attackAnim[i] = Math.max(0, state.attackAnim[i] - dt);
             // 自然回怒与普攻协同蓄力；锦囊和奥义伤害不额外生成怒气。
@@ -3429,13 +3571,14 @@
                 const pos = slotsPx[i];
                 const target = enemies.find(e => e.hp > 0 && Math.hypot(e.x - pos.x, e.y - pos.y) <= h.rng);
                 if (target) {
-                    state.cooldowns[i] = 1 / Math.max(0.25, getHeroFinalSpd(heroId));
+                    const speedMultiplier = activeBossEffects.some(b => b.skillType === 'slow') ? 0.5 : 1;
+                    state.cooldowns[i] = 1 / Math.max(0.25, getHeroFinalSpd(heroId) * speedMultiplier);
                     state.attackAnim[i] = 0.28;
                     const angle = Math.atan2(target.y - pos.y, target.x - pos.x);
                     heroAimAngles[i] = angle;
 
                     const isCrit = Math.random() < 0.22;
-                    const dmg = getHeroFinalAtk(heroId) * (isCrit ? 1.65 : 1.0);
+                    const dmg = getHeroFinalAtk(heroId) * 0.5 * (isCrit ? 1.65 : 1.0);
                     sfx.basicAttack(h.basicStyle);
 
                     if (h.basicStyle === 'heal_orb' && state.hp < state.maxHp && Math.random() < 0.35) {
@@ -3679,14 +3822,14 @@
             if (!unlocked) {
                 const isSlot5 = (idx === 4);
                 ctx.save();
-                const grad = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, 24);
-                grad.addColorStop(0, isSlot5 ? 'rgba(16, 185, 129, 0.38)' : 'rgba(245, 158, 11, 0.40)');
-                grad.addColorStop(1, 'rgba(18, 24, 34, 0.65)');
-                ctx.fillStyle = grad;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
                 ctx.beginPath(); ctx.ellipse(s.x, s.y + 4, 24, 15, 0, 0, Math.PI * 2); ctx.fill();
 
+                ctx.strokeStyle = '#111827';
+                ctx.lineWidth = 5;
+                ctx.beginPath(); ctx.ellipse(s.x, s.y + 4, 24 + ringPulse * 0.6, 15 + ringPulse * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
                 ctx.strokeStyle = isSlot5 ? '#34d399' : '#facc15';
-                ctx.setLineDash([4, 3]); ctx.lineWidth = 2.0;
+                ctx.setLineDash([4, 3]); ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.ellipse(s.x, s.y + 4, 24 + ringPulse * 0.6, 15 + ringPulse * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
                 ctx.setLineDash([]);
 
@@ -3707,19 +3850,18 @@
 
             if (!heroId) {
                 ctx.save();
-                const grad = ctx.createRadialGradient(s.x, s.y + 4, 3, s.x, s.y + 4, 24);
-                grad.addColorStop(0, 'rgba(251, 191, 36, 0.34)');
-                grad.addColorStop(1, 'rgba(245, 158, 11, 0.06)');
-                ctx.fillStyle = grad;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
                 ctx.beginPath(); ctx.ellipse(s.x, s.y + 4, 24, 15, 0, 0, Math.PI * 2); ctx.fill();
 
-                ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)';
-                ctx.setLineDash([4, 3]); ctx.lineWidth = 1.8;
+                ctx.strokeStyle = '#111827';
+                ctx.lineWidth = 5;
                 ctx.beginPath(); ctx.ellipse(s.x, s.y + 4, 24 + ringPulse * 0.6, 15 + ringPulse * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
-                ctx.setLineDash([]);
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.ellipse(s.x, s.y + 4, 24 + ringPulse * 0.6, 15 + ringPulse * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
 
-                ctx.fillStyle = '#fef08a';
-                ctx.font = 'bold 16px sans-serif';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px sans-serif';
                 ctx.fillText('+', s.x, s.y + 1);
 
                 ctx.fillStyle = 'rgba(18, 24, 34, 0.78)';
@@ -4237,8 +4379,14 @@
         if (!grid) return;
 
         const heroes = sortHeroesByCollectionPriority(
-            HERO_ROSTER_DB.filter(h => state.starUpFactionFilter === 'ALL' || h.faction === state.starUpFactionFilter)
-        );
+            HERO_ROSTER_DB.filter(h => state.roster[h.id].owned && (state.starUpFactionFilter === 'ALL' || h.faction === state.starUpFactionFilter))
+        ).sort((a, b) => {
+            const ready = hero => {
+                const rec = state.roster[hero.id];
+                return rec.star < 5 && rec.shards >= rec.star * 10;
+            };
+            return Number(ready(b)) - Number(ready(a));
+        });
         if (!heroes.some(h => h.id === state.starUpSelectedHeroId)) {
             state.starUpSelectedHeroId = heroes.length ? heroes[0].id : null;
         }
@@ -4317,9 +4465,11 @@
         grid.innerHTML = heroes.map(hero => {
             const rec = state.roster[hero.id];
             const selected = hero.id === state.starUpSelectedHeroId;
+            const ready = rec.star < 5 && rec.shards >= rec.star * 10;
             return `
                 <button onclick="window.GameApp.selectStarUpHero('${hero.id}')" aria-pressed="${selected}"
-                        class="w-[66px] shrink-0 rounded-xl border-2 ${selected ? 'border-yellow-300 bg-amber-900/90' : rec.owned ? `rarity-${hero.rarity} bg-black/65` : 'border-stone-600 bg-black/55 opacity-70'} p-1 flex flex-col items-center active:scale-95">
+                        class="relative w-[66px] shrink-0 rounded-xl border-2 ${selected ? 'border-yellow-300 bg-amber-900/90' : `rarity-${hero.rarity} bg-black/65`} p-1 flex flex-col items-center active:scale-95">
+                    ${ready ? '<span class="absolute top-0 right-0 bg-red-700 text-white text-[8px] font-black px-1 rounded">UP</span>' : ''}
                     <span class="w-12 h-12">${renderHeroAvatarHTML(hero.id, !rec.owned)}</span>
                     <span class="w-full text-[8px] text-white font-bold truncate text-center">${hero.name}</span>
                     <span class="text-[7px] text-yellow-300">${rec.owned ? `★${rec.star}` : '🔒'}</span>
@@ -4348,14 +4498,17 @@
         const hudEl = document.getElementById('hud-active-bonds');
         if (hudEl) {
             hudEl.innerHTML = active.map(b => `
-                <div class="slg-pill border-amber-400/70 px-2 py-0.5 rounded-full text-[9.5px] font-black text-yellow-300">${b.icon} ${b.name}</div>
+                <div class="slg-pill border-amber-400/70 px-2 py-0.5 rounded-full text-[9.5px] font-black text-yellow-300">${b.icon} ${b.name} ${b.desc}</div>
             `).join('');
         }
 
         const deployedIds = state.slots.filter((id, idx) => id && isSlotUnlocked(idx));
         const listEl = document.getElementById('bonds-modal-list');
         if (listEl) {
-            listEl.innerHTML = BONDS_DB.map(b => {
+            listEl.innerHTML = [...BONDS_DB].sort((a, b) =>
+                Number(active.some(item => item.id === b.id)) - Number(active.some(item => item.id === a.id)) ||
+                Number(b.heroes.every(id => state.roster[id].owned)) - Number(a.heroes.every(id => state.roster[id].owned))
+            ).map(b => {
                 const isAct = active.some(x => x.id === b.id);
                 const collectedCount = b.heroes.filter(hid => state.roster[hid].owned).length;
                 const storyUnlocked = collectedCount === b.heroes.length;
@@ -4459,6 +4612,8 @@
     }
 
     function onChapterVictory() {
+        if (state.battleFinished) return;
+        state.battleFinished = true;
         const curCh = CHAPTERS[state.chapterIdx];
         const nextIdx = (state.chapterIdx + 1) % CHAPTERS.length;
         const nextCh = CHAPTERS[nextIdx];
@@ -4468,7 +4623,7 @@
         resetStratagemPurchaseCounts();
         updateAutoUltButton();
         const rewardMultiplier = getDifficultySettings().clearReward;
-        const silverReward = Math.round(curCh.rewardSilver * rewardMultiplier);
+        const silverReward = Math.round(curCh.rewardSilver * rewardMultiplier / 2);
         const goldReward = Math.round(curCh.rewardGold * rewardMultiplier);
 
         const earnedStars = { easy: 1, normal: 2, hard: 3 }[state.difficulty] || 1;
@@ -4478,6 +4633,7 @@
         state.silver += silverReward;
         state.gold += goldReward;
         state.lastVictoryLoot = { silver: silverReward, gold: goldReward, doubled: false };
+        saveLongTermProgress();
 
         sfx.starUp();
         updateHeaderUI();
@@ -4523,6 +4679,8 @@
     }
 
     function onChapterDefeat() {
+        if (state.battleFinished) return;
+        state.battleFinished = true;
         const curCh = CHAPTERS[state.chapterIdx];
         state.autoUlt = false;
         resetStratagemPurchaseCounts();
@@ -4530,14 +4688,15 @@
         document.getElementById('result-icon').innerText = '💥';
         document.getElementById('result-title').innerText = `战败撤退 ·【${curCh.fullName}】`;
 
-        state.silver += 50;
+        state.silver += 25;
+        saveLongTermProgress();
         updateHeaderUI();
 
         document.getElementById('result-loot').innerHTML = `
             <div class="text-[10px] font-black text-amber-300 mb-1.5">军饷抚恤补给</div>
             <div class="flex items-center justify-center space-x-2">
                 ${renderCurrencyIcon('silver', 'w-6 h-6')}
-                <span class="text-sm font-black text-amber-200">+50 银两</span>
+                <span class="text-sm font-black text-amber-200">+25 银两</span>
             </div>
         `;
 
@@ -4553,6 +4712,7 @@
     }
 
     function showStageStartOverlay() {
+        state.preparingFormation = true;
         const chObj = CHAPTERS[state.chapterIdx];
         if (!isDifficultyUnlocked(state.difficulty)) {
             state.difficulty = 'normal';
@@ -4581,7 +4741,24 @@
             : `<span class="text-5xl">👹</span>`;
 
         updateDifficultyButtons();
+        renderStageFormation();
         openModal('modal-stage-intro');
+    }
+
+    function renderStageFormation() {
+        document.getElementById('stage-formation-bonds').innerText = getActiveBonds()
+            .map(bond => `${bond.name} ${bond.desc}`).join(' · ') || '集齐并上阵羁绊成员可获得加成';
+    }
+
+    function resetChapterFormation() {
+        state.troopLv = 1;
+        state.wave = 1;
+        state.tempSpdTimer = 0;
+        state.hitStopTimer = 0;
+        state.slots = [null, null, null, 'liubei', null, null];
+        state.rage = [0, 0, 0, 15, 0, 0];
+        state.cooldowns = [0, 0, 0, 0, 0, 0];
+        state.attackAnim = [0, 0, 0, 0, 0, 0];
     }
 
     function updateDifficultyButtons() {
@@ -4642,12 +4819,10 @@
         const returnText = state.screen === 'battle' ? '继续游戏' : '返回大厅';
         btnBox.className = hasEnoughGold ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2';
         btnBox.innerHTML = `
-            ${hasEnoughGold ? `
-                <button onclick="window.GameApp.continueRecruitFromSinglePull()" class="gold-btn py-2.5 rounded-xl font-black text-xs flex items-center justify-center space-x-1">
+            <button onclick="window.GameApp.continueRecruitFromSinglePull()" class="gold-btn py-2.5 rounded-xl font-black text-xs flex items-center justify-center space-x-1">
                     <span>🔄 继续招募</span>
                     <span class="text-[9px]">💰 100</span>
-                </button>
-            ` : ''}
+            </button>
             <button onclick="window.GameApp.confirmSinglePullReturn()" class="emerald-btn py-2.5 rounded-xl font-black text-xs">
                 ↩ ${returnText}
             </button>
@@ -4937,6 +5112,19 @@
         enterBattleFromLobby() {
             sfx.init();
             sfx.click();
+            if (state.battleFinished) {
+                enemies = [];
+                bullets = [];
+                vfxList = [];
+                mapHazards = [];
+                activeCinemaEvents = [];
+                activeTacticEvents = [];
+                spawner.active = false;
+                state.hp = state.maxHp;
+                state.battleFinished = false;
+                document.getElementById('boss-hud').classList.add('hidden');
+            }
+            if (enemies.length === 0 && !spawner.active) resetChapterFormation();
             clearChapterRestrictedDeployments(state.chapterIdx);
             state.autoUlt = false;
             resetStratagemPurchaseCounts();
@@ -4973,6 +5161,10 @@
         returnToMainLobby() {
             sfx.click();
             voiceActor.stopCurrent();
+            state.preparingFormation = false;
+            document.getElementById('battleView').classList.remove('formation-mode');
+            document.getElementById('formation-dock').classList.add('hidden');
+            document.getElementById('formation-dock').classList.remove('flex');
             state.screen = 'lobby';
             state.paused = true;
             state.autoUlt = false;
@@ -4988,9 +5180,21 @@
             refreshLobbyUI();
         },
 
-        confirmStageStart() {
+        beginFormation() {
             sfx.click();
             closeModal('modal-stage-intro');
+            document.getElementById('battleView').classList.add('formation-mode');
+            document.getElementById('formation-dock').classList.remove('hidden');
+            document.getElementById('formation-dock').classList.add('flex');
+            renderStageFormation();
+        },
+
+        confirmStageStart() {
+            sfx.click();
+            state.preparingFormation = false;
+            document.getElementById('battleView').classList.remove('formation-mode');
+            document.getElementById('formation-dock').classList.add('hidden');
+            document.getElementById('formation-dock').classList.remove('flex');
             state.tacticAtk = 0;
             state.tacticSpd = 0;
             startWave(1);
@@ -5286,17 +5490,28 @@
                 infoBox.innerHTML = '';
             }
 
-            const ownedHeroes = HERO_ROSTER_DB.filter(h => state.roster[h.id].owned);
+            const deployedOthers = state.slots.filter((id, idx) => idx !== slotIdx && id && isSlotUnlocked(idx));
+            const recommendedBonds = BONDS_DB.filter(bond =>
+                bond.heroes.every(id => state.roster[id].owned && !isHeroRestrictedInChapter(id))
+                && bond.heroes.some(id => deployedOthers.includes(id))
+            );
+            const recommendations = heroId => recommendedBonds.filter(bond =>
+                bond.heroes.includes(heroId) && !deployedOthers.includes(heroId)
+            );
+            const ownedHeroes = HERO_ROSTER_DB.filter(h => state.roster[h.id].owned)
+                .sort((a, b) => Number(recommendations(b.id).length > 0) - Number(recommendations(a.id).length > 0));
             document.getElementById('deploy-options-grid').innerHTML = ownedHeroes.map(h => {
                 const rec = state.roster[h.id];
                 const deployed = state.slots.includes(h.id);
                 const restricted = isHeroRestrictedInChapter(h.id);
+                const suggested = recommendations(h.id);
                 return `
                     <button onclick="window.GameApp.assignHeroToSlot('${h.id}')" ${restricted ? 'disabled' : ''} class="p-2 rounded-xl border-2 rarity-${h.rarity} bg-stone-900 flex items-center space-x-2 text-left ${restricted ? 'opacity-40 cursor-not-allowed' : 'active:scale-95 cursor-pointer'}">
                         <div class="w-11 h-11 shrink-0">${renderHeroAvatarHTML(h.id, false)}</div>
                         <div class="min-w-0">
                             <div class="text-xs font-black text-white truncate">${h.name} <span class="text-yellow-300 text-[10px]">★${rec.star}</span></div>
                             <div class="text-[10px] text-emerald-300">⚔️ ${getHeroFinalAtk(h.id)}</div>
+                            ${suggested.length ? `<div class="text-[9px] text-yellow-300">羁绊推荐：${suggested.map(b => b.name).join('、')}</div>` : ''}
                             <div class="text-[9px] ${restricted ? 'text-rose-300' : 'text-amber-300/75'}">${restricted ? '🔒 剧情禁用' : deployed ? '⇄ 换位' : '✔ 上阵'}</div>
                         </div>
                     </button>
@@ -5321,6 +5536,7 @@
             closeModal('modal-deploy');
             renderBottomPartyStrip();
             refreshLobbyUI();
+            renderStageFormation();
         },
 
         unequipCurrentSlot() {
@@ -5330,6 +5546,7 @@
             closeModal('modal-deploy');
             renderBottomPartyStrip();
             refreshLobbyUI();
+            renderStageFormation();
         },
 
         unlockSlot6WithGold() {
@@ -5343,6 +5560,7 @@
             closeModal('modal-slot6');
             updateHeaderUI();
             renderBottomPartyStrip();
+            renderStageFormation();
             showToast('🏯 第6帅位（主城右禁卫）已解锁！');
         },
 
@@ -5417,12 +5635,13 @@
         },
 
         continueRecruitFromSinglePull() {
+            closeModal('modal-single-pull');
+            this.openRecruitModal();
             if (state.gold < 100) {
                 showToast('金元宝不足，无法继续招募');
                 return;
             }
-            closeModal('modal-single-pull');
-            this.openRecruitModal();
+            this.summonHeroes(1);
         },
 
         confirmSinglePullReturn() {
@@ -5552,6 +5771,7 @@
                 const nextChapterIdx = (state.chapterIdx + 1) % CHAPTERS.length;
                 if (isChapterUnlocked(nextChapterIdx)) state.chapterIdx = nextChapterIdx;
             }
+            resetChapterFormation();
             clearChapterRestrictedDeployments(state.chapterIdx);
             if (!isDifficultyUnlocked(state.difficulty)) state.difficulty = 'normal';
             enemies = [];
@@ -5560,7 +5780,9 @@
             mapHazards = [];
             activeCinemaEvents = [];
             activeTacticEvents = [];
+            spawner.active = false;
             state.hp = state.maxHp;
+            state.battleFinished = false;
             document.getElementById('boss-hud').classList.add('hidden');
             renderBottomPartyStrip();
             refreshLobbyUI();
@@ -5626,6 +5848,7 @@
             pendingAdType = null;
             sfx.starUp();
             updateHeaderUI();
+            renderStageFormation();
         },
 
         switchLanguage(code) {
@@ -5733,6 +5956,19 @@
         }
     };
 
+    [
+        'claimStarReward', 'claimBondReward', 'buySelectedStratagem', 'castOnMapStratagem',
+        'summonHeroes', 'doStarUp', 'upgradeTroops', 'unlockSlot6WithGold',
+        'claimAdReward', 'redeemPromoCode', 'selectChapterInLobby', 'handleResultContinue'
+    ].forEach(name => {
+        const action = window.GameApp[name];
+        window.GameApp[name] = function (...args) {
+            const result = action.apply(this, args);
+            saveLongTermProgress();
+            return result;
+        };
+    });
+
     // 首次交互解锁音频并播报刘备登场语音（仅当直接点击主城空白处而非具体按钮时触发）
     ['pointerdown', 'touchstart'].forEach(evtName => {
         document.addEventListener(evtName, (e) => {
@@ -5756,7 +5992,7 @@
             if (state.screen === 'lobby') {
                 updateAndDrawLobbyBg(rawDt);
             } else if (state.screen === 'battle') {
-                if (!state.paused && state.openModals === 0) {
+                if (!state.paused && !state.preparingFormation && state.openModals === 0) {
                     updateSimulation(rawDt * state.speed);
                 }
                 renderBattleCanvas();
