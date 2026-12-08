@@ -18,8 +18,11 @@
             margin: 0;
             padding: 0;
             width: 100%;
+            height: 100vh;
+            height: 100dvh;
             min-height: 100vh;
             min-height: 100dvh;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
             background-color: #06080c;
             font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
             display: flex;
@@ -32,8 +35,7 @@
 
         #app-container {
             width: min(100vw, 480px);
-            height: 100vh;
-            height: 100dvh;
+            height: 100%;
             max-height: 940px;
             min-height: 0;
             background: #0d131a;
@@ -61,9 +63,9 @@
             right: 0;
             z-index: 320;
             pointer-events: none;
-            padding-top: max(0.5rem, env(safe-area-inset-top));
-            padding-left: max(0.625rem, env(safe-area-inset-left));
-            padding-right: max(0.625rem, env(safe-area-inset-right));
+            padding-top: 0.5rem;
+            padding-left: 0.625rem;
+            padding-right: 0.625rem;
         }
         .global-hud-layer button, .global-hud-layer .interactive-pill { pointer-events: auto; }
         #mainLobby { position: relative; z-index: 200; }
@@ -72,16 +74,13 @@
             z-index: 500;
             overflow-y: auto;
             overscroll-behavior: contain;
-            padding-top: max(0.75rem, env(safe-area-inset-top));
-            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-            padding-left: max(0.75rem, env(safe-area-inset-left));
-            padding-right: max(0.75rem, env(safe-area-inset-right));
+            padding: 0.75rem;
         }
         #modal-hero-detail { z-index: 620; }
         .modal-backdrop.hidden { display: none !important; pointer-events: none !important; }
         .non-blocking-hud { pointer-events: none !important; }
         #battleView.formation-mode .formation-hidden { display: none !important; }
-        .walnut-dock { padding-bottom: max(0.625rem, env(safe-area-inset-bottom)); }
+        .walnut-dock { padding-bottom: 0.625rem; }
 
         .faction-badge {
             display: inline-flex;
@@ -104,15 +103,14 @@
         .faction-wu { background-color: #dc2626; }
         .faction-qun { background-color: #111827; }
         .faction-badge-compact { width: 1rem; height: 1rem; font-size: 0.55rem; }
-        .lobby-title { padding-top: max(6.5rem, calc(env(safe-area-inset-top) + 5.5rem)); }
+        .lobby-title { padding-top: 6.5rem; }
 
-        /* 商业 SLG 轻量化半透明悬浮胶囊 */
         .slg-pill {
-            background: rgba(18, 24, 34, 0.68);
+            background: linear-gradient(180deg, rgba(55, 33, 22, 0.94), rgba(25, 16, 12, 0.94));
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+            border: 1px solid rgba(205, 157, 91, 0.75);
+            box-shadow: inset 0 1px 0 rgba(255, 224, 161, 0.18), 0 2px 8px rgba(0, 0, 0, 0.5);
         }
 
         /* 1.5px 高对比黑色外描边白字（无框浮空图标专用） */
@@ -134,18 +132,19 @@
                  1px  1px 0 #090d14;
         }
 
-        /* 古典胡桃木金边底部导航底座 */
         .walnut-dock {
-            background: linear-gradient(180deg, #3b2414 0%, #24150b 55%, #160c06 100%);
-            border-top: 2px solid #d99b43;
-            box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(254, 240, 138, 0.3);
+            background:
+                repeating-linear-gradient(135deg, rgba(232, 183, 104, 0.24) 0 2px, transparent 2px 7px) top / 100% 5px no-repeat,
+                linear-gradient(180deg, #52311d 0%, #301c14 20%, #1c100d 100%);
+            border-top: 2px solid #e4b969;
+            box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.7), inset 0 2px 0 #744526, inset 0 6px 0 rgba(230, 177, 91, 0.25);
         }
 
         /* 底部破框溢出的圆形鎏金底座按钮 */
         .dock-orb {
-            background: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 70%, #0f172a 100%);
+            background: radial-gradient(circle at 35% 30%, #835431 0%, #4a291b 58%, #24130e 100%);
             border: 2px solid #e5b567;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 1px #59331b, 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 1px 3px rgba(255, 232, 177, 0.4);
         }
         .dock-orb-cta {
             background: radial-gradient(circle at 35% 30%, #ef4444 0%, #991b1b 70%, #450a0a 100%);
@@ -154,15 +153,32 @@
         }
 
         .wood-panel {
-            background: linear-gradient(180deg, rgba(44, 27, 16, 0.96) 0%, rgba(22, 13, 7, 0.98) 100%);
-            border: 1.5px solid #85562c;
-            box-shadow: inset 0 1px 0 rgba(255, 215, 0, 0.18), 0 6px 20px rgba(0, 0, 0, 0.65);
+            background: linear-gradient(180deg, #563523 0%, #352016 10%, #1d120e 100%);
+            border: 1.5px solid #c29457;
+            box-shadow: inset 0 0 0 2px rgba(72, 39, 23, 0.9), inset 0 0 0 3px rgba(232, 189, 112, 0.25), inset 0 1px 0 rgba(255, 225, 160, 0.45), 0 6px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-backdrop > .wood-panel > .border-b:first-child,
+        #modal-recruit > header,
+        #modal-starup > header {
+            background:
+                repeating-linear-gradient(135deg, rgba(212, 162, 85, 0.17) 0 2px, transparent 2px 8px) bottom / 100% 4px no-repeat,
+                linear-gradient(90deg, rgba(93, 52, 29, 0.75), rgba(46, 26, 17, 0.9), rgba(93, 52, 29, 0.75));
+            border-bottom: 1px solid #b68b52;
+            box-shadow: inset 0 -2px 0 rgba(43, 23, 15, 0.8);
+        }
+
+        #modal-recruit > main > section:last-child,
+        #modal-starup > main > section:last-child {
+            background: linear-gradient(180deg, rgba(65, 39, 26, 0.96), rgba(27, 16, 12, 0.98));
+            border: 1px solid #b68b52;
+            box-shadow: inset 0 0 0 2px rgba(225, 178, 107, 0.18), 0 4px 12px rgba(0, 0, 0, 0.6);
         }
 
         .gold-btn {
-            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
-            border: 1.5px solid #fde68a;
-            box-shadow: 0 3px 0 #78350f, 0 4px 12px rgba(0, 0, 0, 0.45);
+            background: linear-gradient(180deg, #ffe09a 0%, #eaaa40 9%, #b66b1e 54%, #8a4218 100%);
+            border: 1.5px solid #f6d48f;
+            box-shadow: inset 0 0 0 2px rgba(120, 63, 24, 0.6), inset 0 1px 1px #fff0bd, 0 3px 0 #60351e, 0 4px 12px rgba(0, 0, 0, 0.5);
             color: #fffbeb;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
             transition: transform 0.08s, filter 0.1s;
@@ -224,6 +240,8 @@
             min-width: 0;
             min-height: 0;
             aspect-ratio: 0.78;
+            background: linear-gradient(180deg, #523323, #301c15 65%, #20120e);
+            box-shadow: inset 0 0 0 2px rgba(231, 181, 108, 0.22), 0 2px 5px rgba(0, 0, 0, 0.5);
         }
         .codex-card-portrait {
             width: clamp(2.35rem, 14vw, 4.5rem);
@@ -249,7 +267,7 @@
                 min-height: 0;
             }
             .lobby-title {
-                padding-top: max(6.25rem, calc(env(safe-area-inset-top) + 5rem)) !important;
+                padding-top: 6.25rem !important;
             }
             #lobby-stage-box {
                 min-height: 0;
@@ -278,7 +296,7 @@
             }
             #mainLobby nav {
                 padding-top: 0.25rem;
-                padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+                padding-bottom: 0.375rem;
             }
         }
 
@@ -1019,7 +1037,7 @@
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2.5 shrink-0">
                 <div class="flex items-center space-x-1.5">
                     <span class="text-lg">⚙️</span>
-                    <h3 class="font-guochao text-base font-black text-yellow-300">⚙️ 设置与语音</h3>
+                    <h3 class="font-guochao text-base font-black text-yellow-300">⚙️ 设置与语音 · v22</h3>
                 </div>
                 <button onclick="window.GameApp.closeModal('modal-settings')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
@@ -1061,6 +1079,9 @@
                             <span id="lbl-bgm-vol" class="text-yellow-300">55%</span>
                         </div>
                         <input id="slider-bgm" type="range" min="0" max="100" value="55" oninput="window.GameApp.updateVolumes()" class="vol-slider w-full">
+                        <div class="text-[9px] text-amber-100/75 mt-1">音乐：Asian String Suite · BossLevelVGM · CC BY 3.0</div>
+                        <div class="text-[9px] text-amber-100/75">来源：opengameart.org/content/asian-string-suite</div>
+                        <div class="text-[9px] text-amber-100/75">许可：creativecommons.org/licenses/by/3.0/</div>
                     </div>
                     <div>
                         <div class="flex justify-between text-[11px] font-bold text-amber-200 mb-1">
@@ -1904,8 +1925,20 @@
             this.ctx = null;
             this.bgmVol = 0.55;
             this.sfxVol = 0.85;
-            this.bgmTimer = null;
-            this.step = 0;
+            this.bgm = new Audio('assets/music/asian-strings.mp3');
+            this.bgm.loop = true;
+            this.bgm.preload = 'auto';
+            this.bgm.volume = this.bgmVol * 0.4;
+            this.bgmStarting = false;
+            this.bgmFailed = false;
+            this.bgmStarted = false;
+            this.bgmInterrupted = false;
+            this.bgm.addEventListener('error', () => {
+                if (this.bgmFailed) return;
+                this.bgmFailed = true;
+                console.error('背景音乐加载失败：', this.bgm.error);
+                showToast('背景音乐加载失败，请检查游戏资源');
+            });
         }
         init() {
             try {
@@ -1914,8 +1947,21 @@
                     if (AC) this.ctx = new AC();
                 }
                 if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-                if (!this.bgmTimer) {
-                    this.bgmTimer = setInterval(() => this.playBgmTick(), 380);
+                if (this.bgm.paused && !this.bgmStarting && !this.bgmFailed && !document.hidden) {
+                    this.bgmStarting = true;
+                    this.bgmStarted = true;
+                    this.bgm.play().catch(error => {
+                        if (this.bgmInterrupted && error.name === 'AbortError') return;
+                        this.bgmFailed = true;
+                        console.error('背景音乐播放失败：', error);
+                        showToast('背景音乐播放失败，请检查音频设置');
+                    }).finally(() => {
+                        this.bgmStarting = false;
+                        if (this.bgmInterrupted) {
+                            this.bgmInterrupted = false;
+                            if (!document.hidden) this.init();
+                        }
+                    });
                 }
             } catch (e) {}
         }
@@ -2056,28 +2102,9 @@
             [440, 554, 659, 880].forEach((f, i) => this.tone(f, 'sine', 0.24, 0.16, null, i * 0.055));
         }
 
-        playBgmTick() {
-            try {
-                if (!this.ctx || this.ctx.state !== 'running' || this.bgmVol <= 0.01) return;
-                if (state.screen === 'battle' && state.paused) return;
-                const ducking = (activeCinemaEvents.length > 0 || activeTacticEvents.length > 0 || (voiceActor.currentAudio && !voiceActor.currentAudio.paused)) ? 0.22 : 1.0;
-                const homeNotes = [523.25, 0, 659.25, 587.33, 392.00, 0, 440.00, 523.25];
-                const battleNotes = [440, 440, 523.25, 659.25, 587.33, 523.25, 392.00, 440.00];
-                const arr = state.screen === 'battle' ? battleNotes : homeNotes;
-                const f = arr[this.step++ % arr.length];
-                if (!f) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(f, now);
-                gain.gain.setValueAtTime(0.042 * this.bgmVol * ducking, now);
-                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.36);
-            } catch (e) {}
+        updateBgmVolume() {
+            const ducking = (activeCinemaEvents.length > 0 || activeTacticEvents.length > 0 || (voiceActor.currentAudio && !voiceActor.currentAudio.paused)) ? 0.22 : 1;
+            this.bgm.volume = state.screen === 'battle' && state.paused ? 0 : this.bgmVol * 0.4 * ducking;
         }
     }
     const sfx = new EpicAudioEngine();
@@ -3153,6 +3180,8 @@
 
         const info = tacticInfoMap[key] || { text: '', icon: 'btn_tactic' };
         showBanner(info.text, info.icon);
+        const colors = { fire: '#fb923c', thunder: '#93c5fd', frost: '#bae6fd', morale: '#fde047' };
+        vfxList.push({ type: 'shockwave', x: cw * 0.5, y: ch * 0.5, color: colors[key], life: 0.8, duration: 0.8 });
 
         const basePower = 110 + (state.troopLv - 1) * 18 + state.chapterIdx * 18;
 
@@ -3265,6 +3294,8 @@
         const exactVoiceDuration = voiceActor.speakHeroLine(heroId, 'ult');
         sfx.ultimateStagePulse(h.ultElement, 1);
         triggerScreenShake();
+        vfxList.push({ type: 'shockwave', x: pos.x, y: pos.y, color: h.color, life: 0.8, duration: 0.8 });
+        spawnHitParticles(pos.x, pos.y, h.color, 16);
 
         activeCinemaEvents.push({
             hero: h,
@@ -3344,6 +3375,7 @@
         triggerScreenShake();
 
         vfxList.push({ type: 'golden_pillar', x: ev.posX, y: ev.posY, life: 0.55 });
+        vfxList.push({ type: 'shockwave', x: ev.posX, y: ev.posY, color: h.color, life: 0.6, duration: 0.6 });
 
         if (h.ultElement === 'water') {
             vfxList.push({ type: 'water_wave_sweep', y: 20 + ev.climaxWavesTriggered * 35, targetY: ch - 30, life: 0.65 });
@@ -3952,6 +3984,19 @@
         vfxList.forEach(v => {
             if (v.type === 'flash') {
                 ctx.fillStyle = v.color; ctx.fillRect(0, 0, cw, ch);
+            } else if (v.type === 'shockwave') {
+                const progress = 1 - Math.max(0, v.life / v.duration);
+                const radius = 12 + progress * Math.max(cw, ch) * 0.42;
+                ctx.save();
+                ctx.globalAlpha = (1 - progress) * 0.85;
+                ctx.strokeStyle = v.color;
+                ctx.lineWidth = 3 + (1 - progress) * 5;
+                ctx.shadowColor = v.color;
+                ctx.shadowBlur = 18;
+                ctx.beginPath(); ctx.arc(v.x, v.y, radius, 0, Math.PI * 2); ctx.stroke();
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(v.x, v.y, radius * 0.72, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
             } else if (v.type === 'lightning_bolt') {
                 ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 6.5;
                 ctx.beginPath();
@@ -5969,6 +6014,14 @@
         };
     });
 
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            sfx.bgmInterrupted = sfx.bgmStarting;
+            sfx.bgm.pause();
+        }
+        else if (sfx.bgmStarted) sfx.init();
+    });
+
     // 首次交互解锁音频并播报刘备登场语音（仅当直接点击主城空白处而非具体按钮时触发）
     ['pointerdown', 'touchstart'].forEach(evtName => {
         document.addEventListener(evtName, (e) => {
@@ -5988,6 +6041,7 @@
         try {
             const rawDt = Math.min(0.05, (now - lastFrameTime) / 1000);
             lastFrameTime = now;
+            sfx.updateBgmVolume();
 
             if (state.screen === 'lobby') {
                 updateAndDrawLobbyBg(rawDt);
