@@ -228,23 +228,45 @@
             outline: 2px solid white;
             outline-offset: 3px;
         }
-        #tutorial-guide { position: absolute; inset: 0; z-index: 980; pointer-events: none; }
-        #tutorial-highlight { position: absolute; border: 3px solid #facc15; border-radius: 0.75rem; box-shadow: 0 0 12px #facc15; }
+        #tutorial-guide { position: absolute; inset: 0; z-index: 980; pointer-events: none; overflow: hidden; }
+        #tutorial-guide.tutorial-dim { background: rgba(0, 0, 0, 0.72); }
+        #tutorial-highlight {
+            position: absolute;
+            border: 3px solid #facc15;
+            border-radius: 0.75rem;
+            box-shadow: 0 0 12px #facc15, 0 0 0 200vmax rgba(0, 0, 0, 0.72);
+        }
         #tutorial-message {
             position: absolute;
-            left: 5%;
-            width: 90%;
-            padding: 0.6rem 0.8rem;
+            left: 3%;
+            width: 94%;
+            display: flex;
+            align-items: flex-end;
+            gap: 0.3rem;
+        }
+        #tutorial-adviser {
+            width: clamp(70px, 23%, 115px);
+            max-height: 145px;
+            object-fit: contain;
+            flex-shrink: 0;
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.8));
+        }
+        #tutorial-dialogue {
+            flex: 1;
+            min-width: 0;
+            padding: 0.55rem 0.7rem;
             border: 2px solid #facc15;
             border-radius: 0.75rem;
             background: rgba(36, 20, 10, 0.96);
             color: #fff3cc;
-            text-align: center;
-            font-size: 0.75rem;
+            text-align: left;
+            font-size: 0.7rem;
             font-weight: bold;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
         }
-        #tutorial-finish { pointer-events: auto; margin-top: 0.4rem; }
+        #tutorial-dialogue strong { display: block; color: #facc15; margin-bottom: 0.2rem; }
+        #tutorial-dialogue button { pointer-events: auto; margin-top: 0.35rem; }
+        #tutorial-skip { display: block; color: #e7d2ab; text-decoration: underline; font-size: 0.6rem; }
 
         .gold-btn {
             background: linear-gradient(180deg, #ffe09a 0%, #eaaa40 9%, #b66b1e 54%, #8a4218 100%);
@@ -1468,9 +1490,15 @@
 
     <div id="tutorial-guide" class="hidden">
         <div id="tutorial-highlight"></div>
-        <div id="tutorial-message" role="status" aria-live="polite">
-            <span id="tutorial-text"></span>
-            <button id="tutorial-finish" class="hidden gold-btn rounded-lg px-4 py-1" onclick="window.GameApp.finishTutorial()">完成</button>
+        <div id="tutorial-message">
+            <img id="tutorial-adviser" src="assets/heroes/zhugeliang.png" alt="诸葛亮">
+            <div id="tutorial-dialogue" role="status" aria-live="polite">
+                <strong>军师 · 诸葛亮</strong>
+                <span id="tutorial-text"></span>
+                <button id="tutorial-next" class="hidden gold-btn rounded-lg px-3 py-1" onclick="window.GameApp.nextTutorial()">继续</button>
+                <button id="tutorial-finish" class="hidden gold-btn rounded-lg px-3 py-1" onclick="window.GameApp.finishTutorial()">完成</button>
+                <button id="tutorial-skip" onclick="window.GameApp.skipTutorial()">不需要麻烦军师，我已学会了</button>
+            </div>
         </div>
     </div>
     <!-- 全局浮动 Toast 提示 -->
@@ -2551,11 +2579,12 @@
     const STAR_REWARD_AMOUNT = 50;
     const BOND_REWARD_AMOUNT = 50;
     const TUTORIAL_STEPS = [
-        'start', 'easy_select', 'easy_formation', 'easy_slot3', 'easy_assign3', 'easy_slot4', 'easy_assign4',
-        'easy_begin', 'easy_troops', 'easy_tactic', 'easy_wait_ult', 'easy_ult', 'easy_win', 'easy_return', 'easy_retry',
-        'recruit_open', 'recruit_draw', 'recruit_return', 'star_open', 'star_upgrade', 'star_return',
+        'welcome', 'welcome_game', 'start', 'easy_select', 'easy_formation', 'easy_slot3', 'easy_assign3', 'easy_slot4', 'easy_assign4',
+        'easy_move2', 'easy_move_liubei', 'easy_begin', 'easy_hp', 'easy_troops', 'easy_tactic', 'easy_wait_ult', 'easy_ult', 'easy_win', 'easy_return', 'easy_retry',
+        'recruit_open', 'recruit_info', 'recruit_faction', 'recruit_ad', 'recruit_draw', 'recruit_result', 'recruit_return',
+        'star_open', 'star_info', 'star_filter', 'star_shards', 'star_upgrade', 'star_return',
         'normal_open', 'normal_select', 'normal_formation', 'normal_begin', 'normal_win', 'normal_return',
-        'bonds_open', 'bonds_close', 'library_open', 'library_close', 'rank_open', 'rank_close',
+        'bonds_open', 'bonds_info', 'bonds_rewards', 'bonds_close', 'library_open', 'library_close', 'rank_open', 'rank_close',
         'daily_open', 'daily_close', 'achievement_open', 'achievement_close', 'finish', 'done'
     ];
     const STRATAGEM_NAMES = {
@@ -2617,7 +2646,7 @@
         claimedBondRewards: new Set(),
         claimedAchievements: new Set(),
         dailyTasks: { date: getLocalDateKey(), completed: [] },
-        tutorialStep: 'start',
+        tutorialStep: 'welcome',
         chapterStars: Array(CHAPTERS.length).fill(0),
         tacticAtk: 0,
         tacticSpd: 0,
@@ -3187,7 +3216,8 @@
 
     function onSlotClicked(idx) {
         if ((state.tutorialStep === 'easy_slot3' && idx !== 2) ||
-            (state.tutorialStep === 'easy_slot4' && idx !== 3)) {
+            (state.tutorialStep === 'easy_slot4' && idx !== 3) ||
+            (state.tutorialStep === 'easy_move2' && idx !== 1)) {
             showToast('请先选择教程提示的帅位');
             return;
         }
@@ -5784,7 +5814,7 @@
 
         confirmStageStart() {
             if (state.tutorialStep === 'easy_begin' && (state.difficulty !== 'easy' ||
-                state.slots[2] !== 'sunshangxiang' || state.slots[3] !== 'liubei')) {
+                state.slots[2] !== 'sunshangxiang' || state.slots[1] !== 'liubei')) {
                 showToast('请先按提示完成布阵');
                 return;
             }
@@ -6223,7 +6253,7 @@
                 else { rec.shards += 10; }
                 pulls.push({ hero: picked, isNew });
             }
-            if (state.tutorialStep === 'recruit_draw') state.tutorialStep = 'recruit_return';
+            if (state.tutorialStep === 'recruit_draw') state.tutorialStep = 'recruit_result';
             recordDailyTask('recruit');
 
             const newlyRecruitedHero = pulls.find(pull => pull.isNew)?.hero;
@@ -6583,44 +6613,58 @@
     };
 
     const TUTORIAL_GUIDE = {
-        start: { selector: '#mainLobby button[onclick*="enterBattleFromLobby"]', text: '主公，请点击开始征战，先体验第一章节。', next: 'easy_select', check: () => state.screen === 'battle' },
-        easy_select: { selector: '#difficulty-easy', text: '首次挑战请选择简单难度。', next: 'easy_formation', check: () => state.difficulty === 'easy' },
-        easy_formation: { selector: '#modal-stage-intro button[onclick*="beginFormation"]', text: '选择前往布阵，准备派遣名将。', next: 'easy_slot3', check: () => document.getElementById('modal-stage-intro').classList.contains('hidden') },
-        easy_slot3: { selector: '#battle-canvas', slot: 2, text: '点击地图上的第3帅位，派遣孙尚香。', next: 'easy_assign3', check: () => state.selectedSlotIdx === 2 && !document.getElementById('modal-deploy').classList.contains('hidden') },
-        easy_assign3: { selector: '#deploy-options-grid button[onclick*="sunshangxiang"]', text: '选择孙尚香上阵。', next: 'easy_slot4', check: () => state.slots[2] === 'sunshangxiang' },
-        easy_slot4: { selector: '#battle-canvas', slot: 3, text: '再点击第4帅位，确认刘备上阵。', next: 'easy_assign4', check: () => state.selectedSlotIdx === 3 && !document.getElementById('modal-deploy').classList.contains('hidden') },
-        easy_assign4: { selector: '#deploy-options-grid button[onclick*="liubei"]', text: '选择刘备，守卫腹地。', next: 'easy_begin', check: () => state.slots[3] === 'liubei' && document.getElementById('modal-deploy').classList.contains('hidden') },
-        easy_begin: { selector: '#formation-dock button[onclick*="confirmStageStart"]', text: '两位名将已就位，点击立即迎战。', next: 'easy_troops', check: () => !state.preparingFormation },
-        easy_troops: { selector: '#btn-upgrade-troops', text: '消耗银两提升兵力，可增强名将战斗力。' },
-        easy_tactic: { selector: '#battleView button[onclick*="castOnMapStratagem"]', text: '已赠送火烧连营锦囊，点击释放它！', next: 'easy_wait_ult', check: () => activeTacticEvents.some(event => event.key === 'fire') },
-        easy_wait_ult: { text: '攻击敌军积攒怒气，等待一位名将的怒气充满。' },
-        easy_ult: { selector: () => `#bottom-party-strip [data-party-slot="${tutorialUltimateSlot()}"]`, text: '名将怒气已满，点击头像释放大招！' },
-        easy_win: { text: '继续守卫城池，击败首领完成第一场战斗。' },
-        easy_return: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '恭喜通关！点击返回大厅，解锁招募。', next: 'recruit_open', check: () => state.screen === 'lobby' },
-        easy_retry: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '请返回大厅，再次完成简单难度和战斗教学。', next: 'start', check: () => state.screen === 'lobby' },
-        recruit_open: { selector: '#mainLobby button[onclick*="openRecruitModal"]', text: '招募功能已解锁，点击招募。', next: 'recruit_draw', check: () => !document.getElementById('modal-recruit').classList.contains('hidden') },
-        recruit_draw: { selector: '#modal-recruit button[onclick*="summonHeroes(1)"]', text: '点击天下寻将，本次将获得刘备的10个碎片。' },
-        recruit_return: { selector: '#sp-action-buttons button[onclick*="confirmSinglePullReturn"]', text: '获得碎片后，点击返回大厅解锁升星。', next: 'star_open', check: () => document.getElementById('modal-single-pull').classList.contains('hidden') },
-        star_open: { selector: '#mainLobby button[onclick*="openStarUpModal"]', text: '升星功能已解锁，点击升星。', next: 'star_upgrade', check: () => !document.getElementById('modal-starup').classList.contains('hidden') },
-        star_upgrade: { selector: '#starup-btn-upgrade', text: '使用刘备碎片，将刘备升至2星。' },
-        star_return: { selector: '#modal-starup button[onclick*="closeModal"]', text: '升至5星还能觉醒，有惊喜哦！现在返回大厅。', next: 'normal_open', check: () => document.getElementById('modal-starup').classList.contains('hidden') },
-        normal_open: { selector: '#mainLobby button[onclick*="enterBattleFromLobby"]', text: '带上2星刘备和孙尚香，挑战第一章标准难度。', next: 'normal_select', check: () => state.screen === 'battle' },
-        normal_select: { selector: '#difficulty-normal', text: '请选择标准难度。', next: 'normal_formation', check: () => state.difficulty === 'normal' },
-        normal_formation: { selector: '#modal-stage-intro button[onclick*="beginFormation"]', text: '前往布阵，可自行调整上阵名将。', next: 'normal_begin', check: () => document.getElementById('modal-stage-intro').classList.contains('hidden') },
-        normal_begin: { selector: '#formation-dock button[onclick*="confirmStageStart"]', text: '可点击地图帅位调整阵容，准备好后开始挑战。' },
-        normal_win: { text: '挑战标准难度，结束后请返回大厅。' },
-        normal_return: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '挑战结束，请返回大厅继续了解功能。', next: 'bonds_open', check: () => state.screen === 'lobby' },
-        bonds_open: { selector: '#mainLobby button[onclick*="modal-bonds"]', text: '点击羁绊，了解名将组合。', next: 'bonds_close', check: () => !document.getElementById('modal-bonds').classList.contains('hidden') },
-        bonds_close: { selector: '#modal-bonds button[onclick*="closeModal"]', text: '集齐组合解锁奖励，全员上阵后获得战斗加成。', next: 'library_open', check: () => document.getElementById('modal-bonds').classList.contains('hidden') },
-        library_open: { selector: '#mainLobby button[onclick*="openHeroLibraryModal"]', text: '点击名将录，查看所有名将。', next: 'library_close', check: () => !document.getElementById('modal-hero-library').classList.contains('hidden') },
-        library_close: { selector: '#modal-hero-library button[onclick*="closeModal"]', text: '名将录可以查看武将资料、技能与觉醒立绘。', next: 'rank_open', check: () => document.getElementById('modal-hero-library').classList.contains('hidden') },
-        rank_open: { selector: '#lobby-campaign-status', text: '点击官阶与战绩，查看晋升之路。', next: 'rank_close', check: () => !document.getElementById('modal-rank').classList.contains('hidden') },
-        rank_close: { selector: '#modal-rank button[onclick*="closeModal"]', text: '连续困难三星通关章节可晋升官阶，获得攻击加成。', next: 'daily_open', check: () => document.getElementById('modal-rank').classList.contains('hidden') },
-        daily_open: { selector: '#lobby-daily-button', text: '点击每日任务，查看每日活动奖励。', next: 'daily_close', check: () => !document.getElementById('modal-daily-tasks').classList.contains('hidden') },
-        daily_close: { selector: '#modal-daily-tasks button[onclick*="closeModal"]', text: '每日完成指定任务，即自动获得金元宝。', next: 'achievement_open', check: () => document.getElementById('modal-daily-tasks').classList.contains('hidden') },
-        achievement_open: { selector: '#lobby-achievement-button', text: '点击主公成就，查看长期目标。', next: 'achievement_close', check: () => !document.getElementById('modal-achievements').classList.contains('hidden') },
-        achievement_close: { selector: '#modal-achievements button[onclick*="closeModal"]', text: '收集名将、觉醒、羁绊、通关与官阶成就均有奖励。', next: 'finish', check: () => document.getElementById('modal-achievements').classList.contains('hidden') },
-        finish: { selector: '#tutorial-finish', text: '祝主公早日登顶皇帝之位，一统天下！' }
+        welcome: { info: true, text: '主公，欢迎来到《主公请留步》！亮愿为主公执扇献策，陪您共谋天下。', next: 'welcome_game' },
+        welcome_game: { info: true, text: '乱世群雄并起，主公可招揽名将、排兵布阵、守卫城池，再以羁绊和升星壮大麾下。请随亮先试一战。', next: 'start' },
+        start: { selector: '#mainLobby button[onclick*="enterBattleFromLobby"]', text: '主公，请点开始征战，迎击黄巾军。', next: 'easy_select', check: () => state.screen === 'battle' },
+        easy_select: { selector: '#difficulty-easy', text: '初战宜稳，请主公选择简单难度。', next: 'easy_formation', check: () => state.difficulty === 'easy' },
+        easy_formation: { selector: '#modal-stage-intro button[onclick*="beginFormation"]', text: '知己知彼，方能百战不殆。请前往布阵。', next: 'easy_slot3', check: () => document.getElementById('modal-stage-intro').classList.contains('hidden') },
+        easy_slot3: { selector: '#battle-canvas', slot: 2, text: '主公请点地图上的第3帅位，派遣孙尚香。', next: 'easy_assign3', check: () => state.selectedSlotIdx === 2 && !document.getElementById('modal-deploy').classList.contains('hidden') },
+        easy_assign3: { selector: '#deploy-options-grid button[onclick*="sunshangxiang"]', text: '请选择孙尚香，她将为我军御敌。', next: 'easy_slot4', check: () => state.slots[2] === 'sunshangxiang' },
+        easy_slot4: { selector: '#battle-canvas', slot: 3, text: '再点第4帅位，安排刘备上阵。', next: 'easy_assign4', check: () => state.selectedSlotIdx === 3 && !document.getElementById('modal-deploy').classList.contains('hidden') },
+        easy_assign4: { selector: '#deploy-options-grid button[onclick*="liubei"]', text: '请选择刘备，守卫腹地。', next: 'easy_move2', check: () => state.slots[3] === 'liubei' && document.getElementById('modal-deploy').classList.contains('hidden') },
+        easy_move2: { selector: '#battle-canvas', slot: 1, text: '战阵可随机应变。主公请点第2帅位，试着为刘备换位。', next: 'easy_move_liubei', check: () => state.selectedSlotIdx === 1 && !document.getElementById('modal-deploy').classList.contains('hidden') },
+        easy_move_liubei: { selector: '#deploy-options-grid button[onclick*="liubei"]', text: '再选已上阵的刘备，即可将他从第4位移至第2位。', next: 'easy_begin', check: () => state.slots[1] === 'liubei' && document.getElementById('modal-deploy').classList.contains('hidden') },
+        easy_begin: { selector: '#formation-dock button[onclick*="confirmStageStart"]', text: '阵势已定，请主公下令迎战！', next: 'easy_hp', check: () => !state.preparingFormation },
+        easy_hp: { selector: '#ui-hp-text', info: true, text: '主公，此处是城池血量。敌军抵达城池或攻击城池会使其下降；降至零便会战败，务必守住！', next: 'easy_troops' },
+        easy_troops: { selector: '#btn-upgrade-troops', text: '请主公消耗银两提升兵力，增强我军名将的战力。' },
+        easy_tactic: { selector: '#battleView button[onclick*="castOnMapStratagem"]', text: '亮备下了一枚火烧连营锦囊，请主公点它释放，焚烧敌军！', next: 'easy_wait_ult', check: () => activeTacticEvents.some(event => event.key === 'fire') },
+        easy_wait_ult: { text: '名将攻击时会积攒怒气，主公稍候，待怒气满后便可施展绝技。' },
+        easy_ult: { selector: () => `#bottom-party-strip [data-party-slot="${tutorialUltimateSlot()}"]`, text: '名将怒气已满！请主公点击头像，释放无双大招。' },
+        easy_win: { text: '主公，请继续守卫城池，击退敌军首领！' },
+        easy_return: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '主公旗开得胜！请返回大厅，招揽更多英才。', next: 'recruit_open', check: () => state.screen === 'lobby' },
+        easy_retry: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '胜败乃兵家常事，请主公返回大厅，重整旗鼓再战。', next: 'start', check: () => state.screen === 'lobby' },
+        recruit_open: { selector: '#mainLobby button[onclick*="openRecruitModal"]', text: '招募已开放，请主公点击招募，广纳天下英才。', next: 'recruit_info', check: () => !document.getElementById('modal-recruit').classList.contains('hidden') },
+        recruit_info: { selector: '#modal-recruit button[onclick*="summonHeroes(1)"]', info: true, text: '天下寻将每次消耗100金元宝，从全部阵营随机招募；若已拥有该名将，则获得10枚碎片。', next: 'recruit_faction' },
+        recruit_faction: { selector: '#modal-recruit fieldset', info: true, text: '主公可先选魏、蜀、吴或群，再用阵营寻将花费150金元宝，从所选阵营寻访名将。', next: 'recruit_ad' },
+        recruit_ad: { selector: '#btn-free-recruit-ad', info: true, text: '奇缘寻将可观看广告免费招募，每日最多10次。下方返回按钮可离开招募。', next: 'recruit_draw' },
+        recruit_draw: { selector: '#modal-recruit button[onclick*="summonHeroes(1)"]', text: '请主公点天下寻将；此次亮已安排好，将获得刘备的10枚碎片。' },
+        recruit_result: { selector: '#sp-action-buttons button[onclick*="continueRecruitFromSinglePull"]', info: true, text: '主公可用继续招募再次寻将；返回按钮则带您回到进入招募前的位置。', next: 'recruit_return' },
+        recruit_return: { selector: '#sp-action-buttons button[onclick*="confirmSinglePullReturn"]', text: '刘备碎片已到手，请主公返回大厅，准备升星。', next: 'star_open', check: () => document.getElementById('modal-single-pull').classList.contains('hidden') },
+        star_open: { selector: '#mainLobby button[onclick*="openStarUpModal"]', text: '升星之法已开放，请主公点击升星。', next: 'star_info', check: () => !document.getElementById('modal-starup').classList.contains('hidden') },
+        star_info: { selector: '#starup-heroes-grid', info: true, text: '这里可选择名将；亮起的 UP 标记表示碎片足够升星。选择后可查看该名将的星级与战力。', next: 'star_filter' },
+        star_filter: { selector: '#starup-flt-ALL', info: true, text: '这些按钮可按全部或魏、蜀、吴、群阵营筛选名将，方便主公查找。', next: 'star_shards' },
+        star_shards: { selector: '#starup-selected-shards', info: true, text: '重复招募可得碎片。升星会消耗对应碎片并提升名将战力；达到五星还能觉醒并领取奖励。', next: 'star_upgrade' },
+        star_upgrade: { selector: '#starup-btn-upgrade', text: '请主公消耗刘备碎片，将他升至2星。' },
+        star_return: { selector: '#modal-starup button[onclick*="closeModal"]', text: '刘备已更进一步！五星觉醒还有惊喜，主公请先返回大厅。', next: 'normal_open', check: () => document.getElementById('modal-starup').classList.contains('hidden') },
+        normal_open: { selector: '#mainLobby button[onclick*="enterBattleFromLobby"]', text: '请主公带上2星刘备与孙尚香，再战第一章标准难度。', next: 'normal_select', check: () => state.screen === 'battle' },
+        normal_select: { selector: '#difficulty-normal', text: '主公，请选择标准难度。', next: 'normal_formation', check: () => state.difficulty === 'normal' },
+        normal_formation: { selector: '#modal-stage-intro button[onclick*="beginFormation"]', text: '请前往布阵，主公可自行调整上阵名将。', next: 'normal_begin', check: () => document.getElementById('modal-stage-intro').classList.contains('hidden') },
+        normal_begin: { selector: '#formation-dock button[onclick*="confirmStageStart"]', text: '主公可点击帅位调整阵容，准备妥当便可迎战。' },
+        normal_win: { text: '主公请挑战标准难度，战斗结束后返回大厅。' },
+        normal_return: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '战事已了，请主公返回大厅，亮再介绍其他要事。', next: 'bonds_open', check: () => state.screen === 'lobby' },
+        bonds_open: { selector: '#mainLobby button[onclick*="modal-bonds"]', text: '名将之间亦有渊源，请主公点击羁绊。', next: 'bonds_info', check: () => !document.getElementById('modal-bonds').classList.contains('hidden') },
+        bonds_info: { selector: '#bonds-modal-list > div:first-child', info: true, text: '这里列出组合、成员与加成。已招募的名字为亮色；集齐成员后，灰色图片变为彩色并可点击放大。', next: 'bonds_rewards' },
+        bonds_rewards: { selector: '#bonds-modal-list > div:first-child button[onclick*="claimBondReward"]', info: true, text: '集齐组合后可点此领取金元宝；将组合成员全部派上战场，方可激活对应战斗加成。', next: 'bonds_close' },
+        bonds_close: { selector: '#modal-bonds button[onclick*="closeModal"]', text: '主公可日后细览各组羁绊，现在请关闭此页。', next: 'library_open', check: () => document.getElementById('modal-bonds').classList.contains('hidden') },
+        library_open: { selector: '#mainLobby button[onclick*="openHeroLibraryModal"]', text: '请主公打开名将录，看看天下英才。', next: 'library_close', check: () => !document.getElementById('modal-hero-library').classList.contains('hidden') },
+        library_close: { selector: '#modal-hero-library button[onclick*="closeModal"]', text: '名将录可查看武将资料、技能与觉醒立绘，请主公关闭此页。', next: 'rank_open', check: () => document.getElementById('modal-hero-library').classList.contains('hidden') },
+        rank_open: { selector: '#lobby-campaign-status', text: '主公请点击官阶与战绩，查看晋升之路。', next: 'rank_close', check: () => !document.getElementById('modal-rank').classList.contains('hidden') },
+        rank_close: { selector: '#modal-rank button[onclick*="closeModal"]', text: '连续困难三星通关可晋升官阶，获得攻击加成。请主公关闭此页。', next: 'daily_open', check: () => document.getElementById('modal-rank').classList.contains('hidden') },
+        daily_open: { selector: '#lobby-daily-button', text: '请主公打开每日任务，查看每日奖赏。', next: 'daily_close', check: () => !document.getElementById('modal-daily-tasks').classList.contains('hidden') },
+        daily_close: { selector: '#modal-daily-tasks button[onclick*="closeModal"]', text: '每日完成指定任务，金元宝便会自动入账。请主公关闭此页。', next: 'achievement_open', check: () => document.getElementById('modal-daily-tasks').classList.contains('hidden') },
+        achievement_open: { selector: '#lobby-achievement-button', text: '请主公打开主公成就，看看长远目标。', next: 'achievement_close', check: () => !document.getElementById('modal-achievements').classList.contains('hidden') },
+        achievement_close: { selector: '#modal-achievements button[onclick*="closeModal"]', text: '收集、觉醒、羁绊、通关与官阶成就均有奖赏，请主公关闭此页。', next: 'finish', check: () => document.getElementById('modal-achievements').classList.contains('hidden') },
+        finish: { selector: '#tutorial-finish', text: '亮愿伴主公成就霸业，祝主公早日登顶皇帝之位，一统天下！' }
     };
 
     function setTutorialStep(step) {
@@ -6639,49 +6683,83 @@
     }
 
     let renderedTutorialStep = null;
+    let lastTutorialLayout = '';
     function renderTutorial() {
         renderedTutorialStep = state.tutorialStep;
+        lastTutorialLayout = '';
         const layer = document.getElementById('tutorial-guide');
-        const highlight = document.getElementById('tutorial-highlight');
-        const message = document.getElementById('tutorial-message');
         const guide = TUTORIAL_GUIDE[state.tutorialStep];
         layer.classList.toggle('hidden', !guide);
         if (!guide) return;
         document.getElementById('tutorial-text').innerText = guide.text;
+        document.getElementById('tutorial-next').classList.toggle('hidden', !guide.info);
         document.getElementById('tutorial-finish').classList.toggle('hidden', state.tutorialStep !== 'finish');
         const target = tutorialTarget(guide);
-        if (!target || target.getClientRects().length === 0) {
+        if (target && !document.getElementById('tutorial-message').contains(target)) {
+            target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+        positionTutorial();
+    }
+
+    function positionTutorial() {
+        const guide = TUTORIAL_GUIDE[state.tutorialStep];
+        if (!guide) return;
+        const layer = document.getElementById('tutorial-guide');
+        const highlight = document.getElementById('tutorial-highlight');
+        const message = document.getElementById('tutorial-message');
+        const target = tutorialTarget(guide);
+        const hasTarget = target && !message.contains(target) && target.getClientRects().length > 0;
+        const appRect = document.getElementById('app-container').getBoundingClientRect();
+        let rect = hasTarget ? target.getBoundingClientRect() : null;
+        if (rect && guide.slot !== undefined) {
+            const point = NORM_SLOTS[guide.slot];
+            rect = { left: rect.left + rect.width * point.x - 30, top: rect.top + rect.height * point.y - 30, width: 60, height: 60 };
+        }
+        const layout = [state.tutorialStep, appRect.width, appRect.height, message.offsetHeight,
+            rect?.left, rect?.top, rect?.width, rect?.height].join(':');
+        if (layout === lastTutorialLayout) return;
+        lastTutorialLayout = layout;
+        layer.classList.toggle('tutorial-dim', !hasTarget && (guide.info || state.tutorialStep === 'finish' || !!guide.selector));
+        if (!hasTarget) {
             highlight.style.display = 'none';
             message.style.top = '12%';
             return;
-        }
-        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-        const appRect = document.getElementById('app-container').getBoundingClientRect();
-        let rect = target.getBoundingClientRect();
-        if (guide.slot !== undefined) {
-            const point = NORM_SLOTS[guide.slot];
-            rect = { left: rect.left + rect.width * point.x - 30, top: rect.top + rect.height * point.y - 30, width: 60, height: 60 };
         }
         highlight.style.display = 'block';
         highlight.style.left = `${rect.left - appRect.left - 3}px`;
         highlight.style.top = `${rect.top - appRect.top - 3}px`;
         highlight.style.width = `${rect.width + 6}px`;
         highlight.style.height = `${rect.height + 6}px`;
-        message.style.top = rect.top - appRect.top < appRect.height / 2 ? '68%' : '12%';
+        const above = rect.top - appRect.top - 8;
+        const below = appRect.bottom - (rect.top + rect.height) - 8;
+        const top = above >= message.offsetHeight || above >= below
+            ? Math.max(4, above - message.offsetHeight)
+            : Math.min(appRect.height - message.offsetHeight - 4, rect.top + rect.height - appRect.top + 8);
+        message.style.top = `${Math.max(4, top)}px`;
     }
 
     function resumeTutorial() {
         const step = state.tutorialStep;
         if (step === 'easy_return') state.tutorialStep = 'recruit_open';
         else if (step === 'easy_retry' || step.startsWith('easy_')) state.tutorialStep = 'start';
-        else if (step === 'recruit_return') state.tutorialStep = 'star_open';
-        else if (step === 'recruit_draw') state.tutorialStep = 'recruit_open';
+        else if (step === 'recruit_result' || step === 'recruit_return') state.tutorialStep = 'star_open';
+        else if (step.startsWith('recruit_') && step !== 'recruit_open') state.tutorialStep = 'recruit_open';
         else if (step === 'star_return') state.tutorialStep = 'normal_open';
-        else if (step === 'star_upgrade') state.tutorialStep = 'star_open';
+        else if (step.startsWith('star_') && step !== 'star_open') state.tutorialStep = 'star_open';
         else if (step === 'normal_return') state.tutorialStep = 'bonds_open';
         else if (step.startsWith('normal_') && step !== 'normal_open') state.tutorialStep = 'normal_open';
+        else if (step === 'bonds_info' || step === 'bonds_rewards') state.tutorialStep = 'bonds_open';
         else if (step.endsWith('_close')) state.tutorialStep = step.replace('_close', '_open');
     }
+
+    window.GameApp.nextTutorial = function () {
+        const guide = TUTORIAL_GUIDE[state.tutorialStep];
+        if (guide && guide.info && guide.next) setTutorialStep(guide.next);
+    };
+
+    window.GameApp.skipTutorial = function () {
+        if (TUTORIAL_GUIDE[state.tutorialStep]) setTutorialStep('done');
+    };
 
     window.GameApp.finishTutorial = function () {
         if (state.tutorialStep === 'finish') setTutorialStep('done');
@@ -6691,7 +6769,12 @@
         const step = state.tutorialStep;
         const guide = TUTORIAL_GUIDE[step];
         if (!guide) return;
-        if (step === 'normal_begin') {
+        if (event.target.closest('#tutorial-skip, #tutorial-next')) return;
+        if (guide.info) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        } else if (step === 'normal_begin') {
             const allowed = event.target.closest('#battle-canvas, #deploy-options-grid button, #modal-deploy button[onclick*="closeModal"], #modal-deploy button[onclick*="unequipCurrentSlot"], #formation-dock button[onclick*="confirmStageStart"]');
             if (!allowed) {
                 event.preventDefault();
@@ -6756,7 +6839,7 @@
                 updateAndDrawLobbyBg(rawDt);
             } else if (state.screen === 'battle') {
                 if (!document.hidden && !state.paused && !state.preparingFormation && state.openModals === 0 &&
-                    !['easy_troops', 'easy_tactic', 'easy_ult'].includes(state.tutorialStep)) {
+                    !['easy_hp', 'easy_troops', 'easy_tactic', 'easy_ult'].includes(state.tutorialStep)) {
                     updateSimulation(rawDt * state.speed);
                 }
                 renderBattleCanvas();
@@ -6766,6 +6849,7 @@
                 setTutorialStep('easy_ult');
             }
             if (renderedTutorialStep !== state.tutorialStep) renderTutorial();
+            else if (TUTORIAL_GUIDE[state.tutorialStep]) positionTutorial();
             updateCinemaVideo();
         } catch (err) {
             console.error('Frame error recovered:', err);
