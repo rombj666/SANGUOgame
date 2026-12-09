@@ -175,6 +175,77 @@
             box-shadow: inset 0 0 0 2px rgba(225, 178, 107, 0.18), 0 4px 12px rgba(0, 0, 0, 0.6);
         }
 
+        #modal-recruit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(20, 12, 8, 0.3) 0%, rgba(10, 7, 5, 0.58) 100%), url('assets/backgrounds/recruit_hall.jpg') center / cover;
+            transform: scale(1.25);
+            transform-origin: center bottom;
+        }
+        .recruit-wanderer {
+            position: absolute;
+            width: 18%;
+            height: min(28%, 7rem);
+            left: var(--x1);
+            bottom: var(--y1);
+            animation: recruit-wander var(--duration) ease-in-out infinite alternate, recruit-arrive 0.6s ease both;
+            animation-delay: var(--delay), var(--arrival);
+            pointer-events: none;
+        }
+        @keyframes recruit-wander {
+            0% { left: var(--x1); bottom: var(--y1); }
+            50% { left: var(--x2); bottom: var(--y2); }
+            100% { left: var(--x3); bottom: var(--y3); }
+        }
+        @keyframes recruit-arrive {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .recruit-wanderer { animation: none; }
+        }
+        @media (max-height: 540px) {
+            #modal-recruit::before { transform: scale(1.6); }
+        }
+        .recruit-action {
+            width: 100%;
+            min-height: 2.4rem;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 5.5rem;
+            align-items: center;
+            padding: 0.4rem 1rem;
+            text-align: left;
+        }
+        .recruit-action-cost { display: flex; align-items: center; justify-content: center; gap: 0.25rem; }
+        .recruit-faction-option input:checked + .faction-badge {
+            outline: 2px solid #facc15;
+            outline-offset: 2px;
+        }
+        .recruit-faction-option input:focus-visible + .faction-badge {
+            outline: 2px solid white;
+            outline-offset: 3px;
+        }
+        #tutorial-guide { position: absolute; inset: 0; z-index: 980; pointer-events: none; }
+        #tutorial-highlight { position: absolute; border: 3px solid #facc15; border-radius: 0.75rem; box-shadow: 0 0 12px #facc15; }
+        #tutorial-message {
+            position: absolute;
+            left: 5%;
+            width: 90%;
+            padding: 0.6rem 0.8rem;
+            border: 2px solid #facc15;
+            border-radius: 0.75rem;
+            background: rgba(36, 20, 10, 0.96);
+            color: #fff3cc;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+        }
+        #tutorial-finish { pointer-events: auto; margin-top: 0.4rem; }
+
         .gold-btn {
             background: linear-gradient(180deg, #ffe09a 0%, #eaaa40 9%, #b66b1e 54%, #8a4218 100%);
             border: 1.5px solid #f6d48f;
@@ -420,6 +491,14 @@
                 <button onclick="window.GameApp.openGiftCodeModal()" class="flex flex-col items-center active:scale-90 cursor-pointer" aria-label="礼包兑换">
                     <div id="left-float-chest" class="w-11 h-11 flex items-center justify-center"></div>
                     <span class="stroke-label text-[10px] font-black leading-none mt-0.5">礼包码</span>
+                </button>
+                <button id="lobby-daily-button" onclick="window.GameApp.openDailyTasks()" class="flex flex-col items-center active:scale-90 cursor-pointer" aria-label="每日任务">
+                    <span class="dock-orb w-11 h-11 rounded-full flex items-center justify-center text-xl">📜</span>
+                    <span class="stroke-label text-[10px] font-black leading-none mt-0.5">每日任务</span>
+                </button>
+                <button id="lobby-achievement-button" onclick="window.GameApp.openAchievements()" class="flex flex-col items-center active:scale-90 cursor-pointer" aria-label="主公成就">
+                    <span class="dock-orb w-11 h-11 rounded-full flex items-center justify-center text-xl">🏆</span>
+                    <span class="stroke-label text-[10px] font-black leading-none mt-0.5">主公成就</span>
                 </button>
             </div>
         </div>
@@ -677,6 +756,11 @@
                 <button id="btn-pause" onclick="window.GameApp.togglePause()" class="slg-pill w-8 h-8 rounded-full text-xs font-black text-white flex items-center justify-center active:scale-95 cursor-pointer">
                     ⏸
                 </button>
+            </div>
+
+            <div id="ult-video-overlay" class="non-blocking-hud hidden absolute inset-0 z-30 flex items-center justify-center">
+                <video id="ult-video" style="display:none" preload="none" muted playsinline></video>
+                <canvas id="ult-video-canvas" width="640" height="360" class="max-w-full max-h-full object-contain"></canvas>
             </div>
 
             <!-- 电影级无双大招 Cut-in 特写横幅 -->
@@ -1037,7 +1121,7 @@
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2.5 shrink-0">
                 <div class="flex items-center space-x-1.5">
                     <span class="text-lg">⚙️</span>
-                    <h3 class="font-guochao text-base font-black text-yellow-300">⚙️ 设置与语音 · v22</h3>
+                    <h3 class="font-guochao text-base font-black text-yellow-300">⚙️ 设置与语音 · v23</h3>
                 </div>
                 <button onclick="window.GameApp.closeModal('modal-settings')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
@@ -1082,6 +1166,10 @@
                         <div class="text-[9px] text-amber-100/75 mt-1">音乐：Asian String Suite · BossLevelVGM · CC BY 3.0</div>
                         <div class="text-[9px] text-amber-100/75">来源：opengameart.org/content/asian-string-suite</div>
                         <div class="text-[9px] text-amber-100/75">许可：creativecommons.org/licenses/by/3.0/</div>
+                        <div class="text-[9px] text-amber-100/75 mt-1">冰冻特效及音效：vinish.dev · CC BY 4.0</div>
+                        <div class="text-[9px] text-amber-100/75">来源：vinish.dev/free-vfx · vinish.dev/free-sound-effects</div>
+                        <div class="text-[9px] text-amber-100/75">许可：creativecommons.org/licenses/by/4.0/</div>
+                        <div class="text-[9px] text-amber-100/75">雷电素材：OpenGameArt.org/content/lightning-animation · CC0（缩放、重新排列）</div>
                     </div>
                     <div>
                         <div class="flex justify-between text-[11px] font-bold text-amber-200 mb-1">
@@ -1148,6 +1236,26 @@
     </div>
 
     <!-- 弹窗：阵位部署与替换 -->
+    <div id="modal-daily-tasks" class="modal-backdrop hidden absolute inset-0 bg-black/90 flex items-center justify-center p-4">
+        <div class="wood-panel w-full max-w-sm rounded-2xl p-4 border-2 border-amber-400 flex flex-col max-h-[85%]">
+            <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2">
+                <h3 class="font-guochao text-base font-black text-yellow-300">📜 每日任务</h3>
+                <button onclick="window.GameApp.closeModal('modal-daily-tasks')" class="text-amber-400 text-lg font-bold px-2" aria-label="关闭每日任务">✕</button>
+            </div>
+            <p class="text-[10px] text-amber-100/80 mb-2">每天按本机日期重置，完成后自动发放金元宝。</p>
+            <div id="daily-tasks-list" class="space-y-2 overflow-y-auto"></div>
+        </div>
+    </div>
+    <div id="modal-achievements" class="modal-backdrop hidden absolute inset-0 bg-black/90 flex items-center justify-center p-4">
+        <div class="wood-panel w-full max-w-sm rounded-2xl p-4 border-2 border-amber-400 flex flex-col max-h-[85%]">
+            <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2">
+                <h3 class="font-guochao text-base font-black text-yellow-300">🏆 主公成就</h3>
+                <button onclick="window.GameApp.closeModal('modal-achievements')" class="text-amber-400 text-lg font-bold px-2" aria-label="关闭主公成就">✕</button>
+            </div>
+            <p class="text-[10px] text-amber-100/80 mb-2">每项成就仅奖励一次，完成后自动发放金元宝。</p>
+            <div id="achievements-list" class="space-y-2 overflow-y-auto"></div>
+        </div>
+    </div>
     <div id="modal-deploy" class="modal-backdrop hidden absolute inset-0 bg-black/85 flex items-center justify-center p-3.5">
         <div class="wood-panel w-full max-w-sm rounded-2xl p-4 flex flex-col max-h-[85%] border-2 border-amber-500/80">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2 shrink-0">
@@ -1155,7 +1263,7 @@
                 <button onclick="window.GameApp.closeModal('modal-deploy')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
             <div id="deploy-current-info" class="mb-2 shrink-0"></div>
-            <div id="deploy-options-grid" class="grid grid-cols-2 gap-2 overflow-y-auto no-scrollbar flex-1"></div>
+            <div id="deploy-options-grid" class="space-y-2 overflow-y-auto no-scrollbar flex-1"></div>
             <button onclick="window.GameApp.unequipCurrentSlot()" class="mt-2.5 w-full py-2 rounded-xl bg-stone-800 border border-stone-600 text-xs text-stone-300 font-bold shrink-0 cursor-pointer">
                 ⬇️ 撤下当前武将
             </button>
@@ -1163,8 +1271,7 @@
     </div>
 
     <!-- 独立页面：招募 -->
-    <div id="modal-recruit" class="modal-backdrop hidden absolute inset-0 flex flex-col overflow-hidden text-white"
-         style="background-image: linear-gradient(180deg, rgba(20, 12, 8, 0.3) 0%, rgba(10, 7, 5, 0.58) 100%), url('assets/backgrounds/recruit_hall.jpg'); background-size: cover; background-position: center;">
+    <div id="modal-recruit" class="modal-backdrop hidden absolute inset-0 flex flex-col overflow-hidden text-white">
         <header class="shrink-0 flex items-center justify-between gap-2 px-3 pt-3 pb-2 border-b border-amber-400/50 bg-black/30">
             <div class="flex items-center gap-2 min-w-0">
                 <span id="recruit-title-chest" class="w-7 h-7 shrink-0 inline-flex items-center justify-center"></span>
@@ -1179,27 +1286,27 @@
             </div>
         </header>
         <main class="flex-1 min-h-0 flex flex-col p-2.5">
-            <section class="flex-1 min-h-0 flex flex-col items-center justify-center text-center">
-                <div class="pedestal-glow w-40 h-8 rounded-full"></div>
-                <div id="recruit-selected-portrait" class="w-44 h-44 sm:w-52 sm:h-52 -mt-7 flex items-center justify-center drop-shadow-2xl"></div>
-                <div class="bg-black/65 border border-amber-400/70 rounded-full px-5 py-1.5 -mt-1">
-                    <div id="recruit-selected-name" class="font-guochao text-lg font-black text-yellow-200">关羽</div>
-                    <div id="recruit-selected-badge" class="flex items-center justify-center gap-1 text-[9px] font-black text-amber-100">
-                        <span class="text-amber-100">SSR</span><span class="faction-badge faction-shu">蜀</span>
-                    </div>
-                </div>
+            <section id="recruit-wandering-heroes" aria-label="名将游历" class="flex-1 min-h-0 relative overflow-hidden">
             </section>
             <section class="shrink-0 max-h-[60%] flex flex-col overflow-hidden rounded-2xl border border-amber-400/60 bg-black/65">
                 <div class="flex-1 min-h-0 overflow-y-auto no-scrollbar p-2">
-                    <div class="text-[9px] font-black text-amber-200 mb-1">本期名将展示 · 招募结果随机</div>
-                    <div id="recruit-preview-row" class="grid grid-cols-5 gap-1.5 mb-2"></div>
-                    <button onclick="window.GameApp.summonHeroes(1)" class="wood-panel w-full py-2.5 rounded-xl font-black text-xs text-amber-200 active:scale-95 flex items-center justify-center space-x-1 cursor-pointer">
-                        <span>招募 ×1 ·</span>
-                        <span class="w-4 h-4 inline-flex items-center justify-center" id="recruit-gold-1"></span>
-                        <span>100</span>
+                    <button onclick="window.GameApp.summonHeroes(1)" class="recruit-action wood-panel rounded-xl font-black text-xs text-amber-200 active:scale-95 cursor-pointer">
+                        <span>天下寻将 ×1</span>
+                        <span class="recruit-action-cost"><span class="w-4 h-4 inline-flex items-center justify-center" id="recruit-gold-1"></span>100</span>
                     </button>
-                    <button id="btn-free-recruit-ad" onclick="window.GameApp.triggerAdReward('summon')" class="emerald-btn w-full py-2.5 mt-2 rounded-xl font-black text-xs">
-                        🎬 今日免费招募 0/10
+                    <fieldset class="flex items-center justify-center gap-3 my-2" aria-label="指定招募阵营">
+                        <span class="text-[10px] font-bold text-amber-100">指定阵营</span>
+                        <label class="recruit-faction-option cursor-pointer"><input class="sr-only" type="radio" name="recruit-faction" value="魏" aria-label="魏"><span class="faction-badge faction-wei">魏</span></label>
+                        <label class="recruit-faction-option cursor-pointer"><input class="sr-only" type="radio" name="recruit-faction" value="蜀" aria-label="蜀" checked><span class="faction-badge faction-shu">蜀</span></label>
+                        <label class="recruit-faction-option cursor-pointer"><input class="sr-only" type="radio" name="recruit-faction" value="吴" aria-label="吴"><span class="faction-badge faction-wu">吴</span></label>
+                        <label class="recruit-faction-option cursor-pointer"><input class="sr-only" type="radio" name="recruit-faction" value="群" aria-label="群"><span class="faction-badge faction-qun">群</span></label>
+                    </fieldset>
+                    <button onclick="window.GameApp.summonFactionHero()" class="recruit-action gold-btn rounded-xl font-black text-xs">
+                        <span>阵营寻将 ×1</span>
+                        <span class="recruit-action-cost"><span class="w-4 h-4 inline-flex items-center justify-center" id="recruit-gold-faction"></span>150</span>
+                    </button>
+                    <button id="btn-free-recruit-ad" onclick="window.GameApp.triggerAdReward('summon')" class="recruit-action emerald-btn mt-2 rounded-xl font-black text-xs">
+                        <span>奇缘寻将 ×1</span><span id="free-recruit-ad-status" class="recruit-action-cost">🎬 免费 0/10</span>
                     </button>
                     <div id="free-recruit-ad-limit" class="text-[9px] text-emerald-200/80 mt-1 text-center">每日最多观看广告免费招募 10 次</div>
                     <div id="recruit-result-box" class="mt-2 grid grid-cols-5 gap-1.5"></div>
@@ -1297,7 +1404,6 @@
                 <div class="text-[9px] font-black text-sky-200 mt-1">史实背景（正史与演义有别）</div>
                 <p id="bond-art-history" class="text-[9px] text-sky-100/85 leading-relaxed mt-1"></p>
                 <p id="bond-art-story" class="text-[10px] text-amber-100/85 leading-relaxed mt-1"></p>
-                <p id="bond-art-video" class="text-[9px] text-sky-200/85 leading-relaxed mt-1"></p>
             </div>
         </div>
     </div>
@@ -1360,6 +1466,13 @@
         </div>
     </div>
 
+    <div id="tutorial-guide" class="hidden">
+        <div id="tutorial-highlight"></div>
+        <div id="tutorial-message" role="status" aria-live="polite">
+            <span id="tutorial-text"></span>
+            <button id="tutorial-finish" class="hidden gold-btn rounded-lg px-4 py-1" onclick="window.GameApp.finishTutorial()">完成</button>
+        </div>
+    </div>
     <!-- 全局浮动 Toast 提示 -->
     <div id="toast-box" class="non-blocking-hud absolute top-14 left-1/2 -translate-x-1/2 w-[88%] text-center opacity-0 transition-opacity duration-300 z-[999]">
         <div class="inline-flex items-center space-x-1.5 slg-pill border-yellow-400 px-4 py-1.5 rounded-full shadow-xl">
@@ -1419,6 +1532,7 @@
         bosses: {},
         enemies: {},
         lobbyBackgrounds: {},
+        effects: {},
         ui: {}
     };
 
@@ -1491,6 +1605,11 @@
         });
         ENEMY_IDS_5.forEach(eid => loadLocalAssetImage(ASSETS.enemies, eid, `assets/enemies/${eid}.png`, onAssetUpdated));
         UI_ASSET_IDS.forEach(uid => loadLocalAssetImage(ASSETS.ui, uid, `assets/ui/${uid}.png`, onAssetUpdated));
+        ['lightning-cc0', 'frozen-block', 'ice-shatter'].forEach(id => {
+            loadLocalAssetImage(ASSETS.effects, id, `assets/vfx/${id}.png`, key => {
+                if (!ASSETS.effects[key].loaded) console.error(`特效素材加载失败: ${ASSETS.effects[key].path}`);
+            });
+        });
         voiceActor.preloadAllMp3Voices();
     }
 
@@ -1535,6 +1654,7 @@
         setHtml('recruit-title-chest', renderCustomUiIconHTML('chest'));
         setHtml('recruit-gold-header-icon', renderCustomUiIconHTML('gold'));
         setHtml('recruit-gold-1', renderCustomUiIconHTML('gold'));
+        setHtml('recruit-gold-faction', renderCustomUiIconHTML('gold'));
 
         setHtml('tactic-icon-fire', renderCustomUiIconHTML('tactic_fire'));
         setHtml('tactic-icon-thunder', renderCustomUiIconHTML('tactic_thunder'));
@@ -1591,7 +1711,6 @@
             this.volume = 1.0;
             this.mp3Cache = {};
             this.currentAudio = null;
-            this.pendingInitialIntro = true;
             this.zhMaleVoice = null;
             this.zhFemaleVoice = null;
             this.zhFallbackVoice = null;
@@ -1634,9 +1753,6 @@
                         const cnt = Object.values(this.mp3Cache).filter(x => x.loaded).length;
                         statusEl.innerText = `MP3 已加载: ${cnt}`;
                     }
-                    if (key === 'liubei_intro' && this.pendingInitialIntro && state.screen === 'lobby') {
-                        this.tryPlayInitialLiuBeiIntro();
-                    }
                 };
 
                 audio.addEventListener('loadedmetadata', onReady, { once: true });
@@ -1657,24 +1773,6 @@
                 this.preloadSingleMp3(`tactic_${tk}`, 3.8);
             });
             this.preloadSingleMp3('boss_spawn', 4.2);
-        }
-
-        tryPlayInitialLiuBeiIntro() {
-            if (!this.pendingInitialIntro) return;
-            const rec = this.mp3Cache['liubei_intro'];
-            if (rec && rec.loaded && this.enabled) {
-                try {
-                    const testPlayer = new Audio(rec.url);
-                    testPlayer.volume = this.volume;
-                    this.currentAudio = testPlayer;
-                    testPlayer.addEventListener('ended', () => {
-                        if (this.currentAudio === testPlayer) this.currentAudio = null;
-                    }, { once: true });
-                    testPlayer.play().then(() => {
-                        this.pendingInitialIntro = false;
-                    }).catch(() => {});
-                } catch (e) {}
-            }
         }
 
         getEffectiveDuration(key, fallbackSec = 4.2) {
@@ -1933,6 +2031,15 @@
             this.bgmFailed = false;
             this.bgmStarted = false;
             this.bgmInterrupted = false;
+            this.effectSounds = {};
+            this.effectPlayTokens = {};
+            this.failedEffectSounds = new Set();
+            ['spell_ice', 'spell_lightning'].forEach(name => {
+                const audio = new Audio(`assets/sfx/${name}.mp3`);
+                audio.preload = 'auto';
+                audio.addEventListener('error', () => this.reportEffectSoundError(name, audio.error));
+                this.effectSounds[name] = audio;
+            });
             this.bgm.addEventListener('error', () => {
                 if (this.bgmFailed) return;
                 this.bgmFailed = true;
@@ -1964,6 +2071,28 @@
                     });
                 }
             } catch (e) {}
+        }
+        reportEffectSoundError(name, error) {
+            if (this.failedEffectSounds.has(name)) return;
+            this.failedEffectSounds.add(name);
+            console.error(`特效音频播放失败: ${name}`, error);
+            showToast('特效音频无法播放，请检查游戏资源和音频设置');
+        }
+        playEffectSound(name) {
+            if (this.sfxVol <= 0.01 || this.failedEffectSounds.has(name)) return;
+            const audio = this.effectSounds[name];
+            const token = (this.effectPlayTokens[name] || 0) + 1;
+            this.effectPlayTokens[name] = token;
+            try {
+                audio.pause();
+                audio.currentTime = 0;
+                audio.volume = this.sfxVol;
+                audio.play().catch(error => {
+                    if (this.effectPlayTokens[name] === token) this.reportEffectSoundError(name, error);
+                });
+            } catch (error) {
+                this.reportEffectSoundError(name, error);
+            }
         }
         tone(freq, type, dur, vol = 0.14, slide = null, delay = 0) {
             if (this.sfxVol <= 0.01) return;
@@ -2051,27 +2180,6 @@
                     break;
                 default:
                     this.tone(659.25, 'sine', 0.10, 0.06, 987.77);
-            }
-        }
-
-        ultimateStagePulse(element, stage) {
-            if (stage === 1) {
-                this.tone(95, 'sine', 0.35, 0.18, 40, 0);
-                this.tone(440, 'triangle', 0.25, 0.12, 659.25, 0.05);
-            } else if (stage === 2) {
-                if (element === 'thunder') {
-                    this.noise(0.35, 0.22, 650, 'lowpass');
-                    this.tone(1150, 'sawtooth', 0.25, 0.14, 130);
-                } else if (element === 'fire' || element === 'crimson') {
-                    this.noise(0.35, 0.20, 950, 'bandpass');
-                    this.tone(160, 'sawtooth', 0.32, 0.15, 520);
-                } else if (element === 'water' || element === 'ice') {
-                    this.noise(0.35, 0.18, 1500, 'bandpass');
-                    this.tone(659.25, 'sine', 0.28, 0.14, 987.77);
-                } else {
-                    this.noise(0.25, 0.18, 2200, 'bandpass');
-                    this.tone(260, 'sawtooth', 0.28, 0.15, 780);
-                }
             }
         }
 
@@ -2439,10 +2547,17 @@
     const startingStratagem = ['fire', 'thunder', 'frost', 'morale'][Math.floor(Math.random() * 4)];
     const DAILY_FREE_RECRUIT_AD_LIMIT = 10;
     const DAILY_FREE_RECRUIT_AD_KEY = 'sg_td_v210_daily_free_summon';
-    const RECRUIT_FEATURED_HERO_IDS = ['guanyu', 'zhugeliang', 'zhouyu', 'caocao', 'lvbu'];
     const TROOP_UPGRADE_COST_PER_LEVEL = 150;
     const STAR_REWARD_AMOUNT = 50;
     const BOND_REWARD_AMOUNT = 50;
+    const TUTORIAL_STEPS = [
+        'start', 'easy_select', 'easy_formation', 'easy_slot3', 'easy_assign3', 'easy_slot4', 'easy_assign4',
+        'easy_begin', 'easy_troops', 'easy_tactic', 'easy_wait_ult', 'easy_ult', 'easy_win', 'easy_return', 'easy_retry',
+        'recruit_open', 'recruit_draw', 'recruit_return', 'star_open', 'star_upgrade', 'star_return',
+        'normal_open', 'normal_select', 'normal_formation', 'normal_begin', 'normal_win', 'normal_return',
+        'bonds_open', 'bonds_close', 'library_open', 'library_close', 'rank_open', 'rank_close',
+        'daily_open', 'daily_close', 'achievement_open', 'achievement_close', 'finish', 'done'
+    ];
     const STRATAGEM_NAMES = {
         fire: '火烧连营',
         thunder: '呼风唤雨',
@@ -2476,7 +2591,6 @@
         libraryFilter: 'ALL',
         starUpFactionFilter: 'ALL',
         starUpSelectedHeroId: 'liubei',
-        recruitShowcaseHeroId: 'guanyu',
         currentDetailHeroId: 'liubei',
         singlePullHeroId: 'liubei',
 
@@ -2501,6 +2615,9 @@
         roster: {},
         claimedStarRewards: new Set(),
         claimedBondRewards: new Set(),
+        claimedAchievements: new Set(),
+        dailyTasks: { date: getLocalDateKey(), completed: [] },
+        tutorialStep: 'start',
         chapterStars: Array(CHAPTERS.length).fill(0),
         tacticAtk: 0,
         tacticSpd: 0,
@@ -2550,10 +2667,12 @@
         if (savedDifficulty && DIFFICULTIES[savedDifficulty]) state.difficulty = savedDifficulty;
     } catch (e) {}
 
+    let hadCareerProgress = false;
     function restoreCareerProgress() {
         try {
             const saved = localStorage.getItem('sg_td_v210_career');
             if (!saved) return;
+            hadCareerProgress = true;
             const progress = JSON.parse(saved);
             if (Number.isSafeInteger(progress.endlessCycle) && progress.endlessCycle >= 0) state.endlessCycle = progress.endlessCycle;
             if (Array.isArray(progress.chapterStars)) {
@@ -2588,11 +2707,98 @@
         };
     });
 
+    const DAILY_TASKS = [
+        { id: 'recruit', name: '招募一次' },
+        { id: 'star', name: '升星一次' },
+        { id: 'challenge', name: '挑战一次' },
+        { id: 'ultimate', name: '使用一次名将大招' }
+    ];
+    function getAchievements() {
+        const owned = HERO_ROSTER_DB.filter(hero => state.roster[hero.id].owned);
+        const awakened = owned.filter(hero => state.roster[hero.id].star >= 5).length;
+        const bonds = BONDS_DB.filter(bond => bond.heroes.every(id => state.roster[id].owned)).length;
+        return [
+            ...[5, 15, 20, 40].map(n => ({ id: `heroes_${n}`, name: `收集 ${n} 位名将`, value: owned.length, target: n })),
+            ...[1, 10, 20, 40].map(n => ({ id: `awakened_${n}`, name: `${n} 位名将达到五星觉醒`, value: awakened, target: n })),
+            ...[1, 5, 10, 19].map(n => ({ id: `bonds_${n}`, name: `集齐 ${n} 组羁绊`, value: bonds, target: n })),
+            ...['魏', '蜀', '吴', '群'].map(faction => {
+                const heroes = HERO_ROSTER_DB.filter(hero => hero.faction === faction);
+                return { id: `faction_${faction}`, name: `集齐${faction}阵营名将`, value: heroes.filter(hero => state.roster[hero.id].owned).length, target: heroes.length };
+            }),
+            ...CHAPTERS.map((chapter, index) => ({ id: `hard_${index}`, name: `困难通关：${chapter.shortName}`, value: getChapterStars(index) >= 3 ? 1 : 0, target: 1 })),
+            ...RANKS_DB.map(rank => ({ id: `rank_${rank.stars}`, name: `达到官阶：${rank.name}`, value: getRankProgressStars() >= rank.stars ? 1 : 0, target: 1 }))
+        ];
+    }
+
+    function settleAchievements() {
+        let count = 0;
+        getAchievements().forEach(item => {
+            if (item.value >= item.target && !state.claimedAchievements.has(item.id)) {
+                state.claimedAchievements.add(item.id);
+                state.gold += 50;
+                count++;
+            }
+        });
+        return count;
+    }
+
+    function refreshDailyTasks() {
+        const today = getLocalDateKey();
+        if (state.dailyTasks.date !== today) state.dailyTasks = { date: today, completed: [] };
+    }
+
+    function recordDailyTask(id) {
+        if (!DAILY_TASKS.some(task => task.id === id)) {
+            console.error('未知每日任务：', id);
+            return;
+        }
+        refreshDailyTasks();
+        if (state.dailyTasks.completed.includes(id)) return;
+        if (!progressSaveAvailable) {
+            showToast('无法保存每日任务奖励，请检查设备存储');
+            return;
+        }
+        state.dailyTasks.completed.push(id);
+        state.gold += 20;
+        if (!saveLongTermProgress()) {
+            state.dailyTasks.completed = state.dailyTasks.completed.filter(taskId => taskId !== id);
+            state.gold -= 20;
+            return;
+        }
+        updateHeaderUI();
+        showToast('📜 每日任务完成，获得 20 金元宝');
+    }
+
+    function renderDailyTasks() {
+        refreshDailyTasks();
+        document.getElementById('daily-tasks-list').innerHTML = DAILY_TASKS.map(task => {
+            const done = state.dailyTasks.completed.includes(task.id);
+            return `<div class="rounded-xl border border-amber-700/60 bg-stone-950/80 p-2 flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-amber-100">${task.name}</span>
+                <span class="text-[10px] font-black ${done ? 'text-emerald-300' : 'text-yellow-300'}">${done ? '已完成 · 已领20金' : '奖励 20 金元宝'}</span>
+            </div>`;
+        }).join('');
+    }
+
+    function renderAchievements() {
+        const items = getAchievements().sort((a, b) => Number(state.claimedAchievements.has(b.id)) - Number(state.claimedAchievements.has(a.id)));
+        document.getElementById('achievements-list').innerHTML = items.map(item => {
+            const done = state.claimedAchievements.has(item.id);
+            return `<div class="rounded-xl border border-amber-700/60 bg-stone-950/80 p-2 flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-amber-100">${item.name}<span class="block text-[9px] text-stone-300">${Math.min(item.value, item.target)}/${item.target}</span></span>
+                <span class="text-[10px] font-black ${done ? 'text-emerald-300' : 'text-yellow-300'}">${done ? '已领取50金' : '奖励 50 金元宝'}</span>
+            </div>`;
+        }).join('');
+    }
+
     const LONG_TERM_SAVE_KEY = 'sg_td_v210_progress';
     let progressSaveAvailable = true;
     function saveLongTermProgress() {
-        if (!progressSaveAvailable) return;
+        if (!progressSaveAvailable) return false;
+        const previousGold = state.gold;
+        const previousAchievements = new Set(state.claimedAchievements);
         try {
+            const achievementsEarned = settleAchievements();
             localStorage.setItem(LONG_TERM_SAVE_KEY, JSON.stringify({
                 version: 1,
                 roster: state.roster,
@@ -2602,16 +2808,24 @@
                 slot6Unlocked: state.slot6Unlocked,
                 claimedStarRewards: [...state.claimedStarRewards],
                 claimedBondRewards: [...state.claimedBondRewards],
+                claimedAchievements: [...state.claimedAchievements],
+                dailyTasks: state.dailyTasks,
+                tutorialStep: state.tutorialStep,
                 chapterIdx: state.chapterIdx,
                 chapterStars: state.chapterStars,
                 endlessCycle: state.endlessCycle,
                 stratagems: state.stratagems,
                 redeemedCodes: state.redeemedCodes
             }));
+            if (achievementsEarned) showToast(`🏆 达成 ${achievementsEarned} 项成就，获得 ${achievementsEarned * 50} 金元宝`);
+            return true;
         } catch (error) {
+            state.gold = previousGold;
+            state.claimedAchievements = previousAchievements;
             progressSaveAvailable = false;
             console.error('无法保存游戏进度：', error);
             showToast('游戏进度保存失败，请检查设备存储空间');
+            return false;
         }
     }
 
@@ -2619,7 +2833,10 @@
         let progress;
         try {
             const raw = localStorage.getItem(LONG_TERM_SAVE_KEY);
-            if (!raw) return;
+            if (!raw) {
+                if (hadCareerProgress) state.tutorialStep = 'done';
+                return;
+            }
             progress = JSON.parse(raw);
             const isCount = value => Number.isSafeInteger(value) && value >= 0;
             const rosterValid = progress?.version === 1 && progress.roster &&
@@ -2631,9 +2848,14 @@
             const validRewards = (values, ids) => Array.isArray(values) && values.every(value => ids.includes(value));
             const heroIds = HERO_ROSTER_DB.map(hero => hero.id);
             const bondIds = BONDS_DB.map(bond => bond.id);
+            const achievementIds = getAchievements().map(item => item.id);
             if (!rosterValid || !progress.roster.liubei.owned || !isCount(progress.gold) || !isCount(progress.silver) ||
                 typeof progress.slot5Unlocked !== 'boolean' || typeof progress.slot6Unlocked !== 'boolean' ||
                 !validRewards(progress.claimedStarRewards, heroIds) || !validRewards(progress.claimedBondRewards, bondIds) ||
+                (progress.claimedAchievements !== undefined && !validRewards(progress.claimedAchievements, achievementIds)) ||
+                (progress.dailyTasks !== undefined && (!progress.dailyTasks || !/^\d{4}-\d{2}-\d{2}$/.test(progress.dailyTasks.date) ||
+                    !validRewards(progress.dailyTasks.completed, DAILY_TASKS.map(task => task.id)))) ||
+                (progress.tutorialStep !== undefined && !TUTORIAL_STEPS.includes(progress.tutorialStep)) ||
                 !Array.isArray(progress.chapterStars) || progress.chapterStars.length !== CHAPTERS.length ||
                 !progress.chapterStars.every(stars => isCount(stars) && stars <= 3) || !isCount(progress.endlessCycle) ||
                 !progress.stratagems || !Object.keys(state.stratagems).every(key => isCount(progress.stratagems[key])) ||
@@ -2647,6 +2869,9 @@
             state.slot6Unlocked = progress.slot6Unlocked;
             state.claimedStarRewards = new Set(progress.claimedStarRewards);
             state.claimedBondRewards = new Set(progress.claimedBondRewards);
+            state.claimedAchievements = new Set(progress.claimedAchievements || []);
+            if (progress.dailyTasks) state.dailyTasks = progress.dailyTasks;
+            state.tutorialStep = progress.tutorialStep === undefined ? 'done' : progress.tutorialStep;
             state.chapterStars = progress.chapterStars;
             state.endlessCycle = progress.endlessCycle;
             if (Number.isSafeInteger(progress.chapterIdx) && progress.chapterIdx >= 0 && progress.chapterIdx < CHAPTERS.length &&
@@ -2657,6 +2882,7 @@
             state.redeemedCodes = progress.redeemedCodes;
         } catch (error) {
             progressSaveAvailable = false;
+            state.tutorialStep = 'done';
             console.error('无法读取游戏进度，已保留原存档：', error);
             document.addEventListener('DOMContentLoaded', () => showToast('游戏存档读取失败，原存档已保留'), { once: true });
         }
@@ -2808,7 +3034,7 @@
         `;
     }
 
-    function drawVoxelEntityOnCanvas(ctx, id, x, y, scale, primaryColor, isBoss = false, attackAnimTimer = 0, attackAngle = 0, customCanvas = null, isHero = false, isFrozen = false, hitFlashTimer = 0) {
+    function drawVoxelEntityOnCanvas(ctx, id, x, y, scale, primaryColor, isBoss = false, attackAnimTimer = 0, attackAngle = 0, customCanvas = null, isHero = false, isFrozen = false, hitFlashTimer = 0, frozenVisualTime = 0) {
         const bob = Math.sin(performance.now() / 180 + x * 0.05) * 2.2;
         ctx.save();
         ctx.translate(x, y);
@@ -2882,15 +3108,11 @@
         }
 
         if (isFrozen) {
-            const bw = isBoss ? 70 : 38;
-            const bh = isBoss ? 80 : 46;
+            const size = isBoss ? 140 : 76;
+            const frame = Math.min(63, Math.floor(frozenVisualTime * 30));
             ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.4;
-            ctx.fillRect(-bw / 2, -bh + 22, bw, bh);
-            ctx.strokeRect(-bw / 2, -bh + 22, bw, bh);
+            ctx.globalAlpha = 0.8;
+            drawEffectFrame(ctx, 'frozen-block', frame, 8, 128, 128, -size / 2, 22 - size, size, size);
             ctx.restore();
         }
 
@@ -2964,6 +3186,11 @@
     });
 
     function onSlotClicked(idx) {
+        if ((state.tutorialStep === 'easy_slot3' && idx !== 2) ||
+            (state.tutorialStep === 'easy_slot4' && idx !== 3)) {
+            showToast('请先选择教程提示的帅位');
+            return;
+        }
         sfx.click();
         if (!isSlotUnlocked(idx)) {
             if (idx === 4) openModal('modal-slot5');
@@ -2988,6 +3215,254 @@
     let activeTacticEvents = [];
     let heroAimAngles = [0, 0, 0, 0, 0, 0];
     let spawner = { active: false, spawned: 0, total: 6, timer: 0, interval: 1.8 };
+    const cinemaVideo = document.getElementById('ult-video');
+    const cinemaVideoOverlay = document.getElementById('ult-video-overlay');
+    const cinemaVideoCanvas = document.getElementById('ult-video-canvas');
+    const cinemaVideos = {
+        liubei: { src: 'assets/video/liubei_clean_ult.mp4', key: [20 / 277, 66 / 277] },
+        sunshangxiang: { src: 'assets/video/sunshangxiang_clean_ult.mp4', key: [13 / 219, 172 / 219] },
+        guanyu: { src: 'assets/video/guanyu_clean_ult.mp4', key: [213 / 386, 21 / 386] },
+        zhangfei: { src: 'assets/video/zhangfei_clean_ult.mp4', key: [17 / 218, 169 / 218] },
+        zhaoyun: { src: 'assets/video/zhaoyun_clean_ult.mp4', key: [0.0852, 0.7444] },
+        zhugeliang: { src: 'assets/video/zhugeliang_clean_ult.mp4', key: [0.0837, 0.6207] },
+        huangzhong: { src: 'assets/video/huangzhong_clean_ult.mp4', key: [0.0074, 0.3272] },
+        machao: { src: 'assets/video/machao_clean_ult.mp4', key: [0.0683, 0.8100] },
+        pangtong: { src: 'assets/video/pangtong_clean_ult.mp4', key: [0.0500, 0.6667] },
+        jiangwei: { src: 'assets/video/jiangwei_clean_ult.mp4', key: [0.5242, 0.1232] },
+        liuzhang: { src: 'assets/video/liuzhang_clean_ult.mp4', key: [0.0408, 0.3265] },
+        caocao: { src: 'assets/video/caocao_clean_ult.mp4', key: [0.3373, 0.4551], green: true },
+        xiahoudun: { src: 'assets/video/xiahoudun_clean_ult.mp4', key: [0.4785, 0.2240], edge: [0.025, 0.070] },
+        simayi: { src: 'assets/video/simayi_clean_ult.mp4', key: [0.2207, 0.4933], green: true },
+        zhangliao: { src: 'assets/video/zhangliao_clean_ult.mp4', key: [0.2001, 0.4907], green: true },
+        xuchu: { src: 'assets/video/xuchu_clean_ult.mp4', key: [0.2798, 0.4318], green: true },
+        dianwei: { src: 'assets/video/dianwei_clean_ult.mp4', key: [0.2450, 0.4200], green: true },
+        xuhuang: { src: 'assets/video/xuhuang_clean_ult.mp4', key: [0.2639, 0.4317], green: true },
+        caozhen: { src: 'assets/video/caozhen_clean_ult.mp4', key: [0.2469, 0.4585], green: true },
+        zhanghe: { src: 'assets/video/zhanghe_clean_ult.mp4', key: [0.3303, 0.4289], green: true },
+        caoshuang: { src: 'assets/video/caoshuang_clean_ult.mp4', key: [0.2939, 0.4567], green: true },
+        daqiao: { src: 'assets/video/daqiao_clean_ult.mp4', key: [0.2883, 0.3814], green: true, softGreen: true },
+        diaochan: { src: 'assets/video/diaochan_clean_ult.mp4', key: [0.2632, 0.4178], green: true, softGreen: true },
+        dongzhuo: { src: 'assets/video/dongzhuo_clean_ult.mp4', key: [0.3254, 0.4563], green: true, softGreen: true },
+        ganning: { src: 'assets/video/ganning_clean_ult.mp4', key: [0.5200, 0.1171] },
+        huatuo: { src: 'assets/video/huatuo_clean_ult.mp4', key: [0.5394, 0.1701] },
+        luxun: { src: 'assets/video/luxun_clean_ult.mp4', key: [0.0588, 0.6791] },
+        lvbu: { src: 'assets/video/lvbu_clean_ult.mp4', key: [0.0702, 0.7368] },
+        lvmeng: { src: 'assets/video/lvmeng_clean_ult.mp4', key: [0.2478, 0.4646], green: true, softGreen: true },
+        menghuo: { src: 'assets/video/menghuo_clean_ult.mp4', key: [0.2660, 0.4581], green: true, softGreen: true },
+        sunce: { src: 'assets/video/sunce_clean_ult.mp4', key: [0.1633, 0.4776], green: true, softGreen: true },
+        sunhao: { src: 'assets/video/sunhao_clean_ult.mp4', key: [0.2597, 0.4457], green: true, softGreen: true },
+        sunquan: { src: 'assets/video/sunquan_clean_ult.mp4', key: [0.0440, 0.6868] },
+        taishici: { src: 'assets/video/taishici_clean_ult.mp4', key: [0.2902, 0.4275], green: true, softGreen: true },
+        xiaoqiao: { src: 'assets/video/xiaoqiao_clean_ult.mp4', key: [0.0476, 0.6720] },
+        yuanshao: { src: 'assets/video/yuanshao_clean_ult.mp4', key: [0.1868, 0.4780], green: true, softGreen: true },
+        zhangbao: { src: 'assets/video/zhangbao_clean_ult.mp4', key: [0.3252, 0.4187], green: true, softGreen: true },
+        zhangjiao: { src: 'assets/video/zhangjiao_clean_ult.mp4', key: [0.2512, 0.4408], green: true, softGreen: true },
+        zhangliang: { src: 'assets/video/zhangliang_clean_ult.mp4', key: [0.2299, 0.4770], green: true, softGreen: true },
+        zhouyu: { src: 'assets/video/zhouyu_clean_ult.mp4', key: [0.3056, 0.4398], green: true, softGreen: true }
+    };
+    const tacticVideos = {
+        fire: { src: 'assets/video/tactic_fire_clean.mp4', key: [0.09, 0.35], edge: [0.04, 0.12] },
+        thunder: { src: 'assets/video/tactic_thunder_clean.mp4', lightEdge: [0.48, 0.65] },
+        frost: { src: 'assets/video/tactic_freeze_clean.mp4', key: [0.23, 0.41], green: true, greenEdge: [0.0, 0.012] },
+        morale: { src: 'assets/video/tactic_rage_clean.mp4', lightEdge: [0.50, 0.68] }
+    };
+    let cinemaSequence = 0;
+    let cinemaVideoEvent = null;
+    let cinemaVideoRequest = 0;
+    let cinemaVideoPending = false;
+    let cinemaVideoRenderer = null;
+
+    function createCinemaVideoRenderer() {
+        const gl = cinemaVideoCanvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+        if (!gl) throw new Error('WebGL 不可用');
+        const compile = (type, source) => {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                throw new Error(gl.getShaderInfoLog(shader));
+            }
+            return shader;
+        };
+        const program = gl.createProgram();
+        gl.attachShader(program, compile(gl.VERTEX_SHADER, `
+            attribute vec2 position;
+            varying vec2 uv;
+            void main() {
+                uv = position * 0.5 + 0.5;
+                gl_Position = vec4(position, 0.0, 1.0);
+            }
+        `));
+        gl.attachShader(program, compile(gl.FRAGMENT_SHADER, `
+            precision mediump float;
+            varying vec2 uv;
+            uniform sampler2D frame;
+            uniform vec2 keyColor;
+            uniform vec2 keyEdge;
+            uniform float greenKey;
+            uniform float softGreenKey;
+            uniform vec2 greenEdge;
+            uniform vec2 lightEdge;
+            void main() {
+                vec3 color = texture2D(frame, uv).rgb;
+                vec2 chroma = color.rg / max(color.r + color.g + color.b, 0.001);
+                float alpha = smoothstep(keyEdge.x, keyEdge.y, distance(chroma, keyColor));
+                if (greenKey > 0.5) {
+                    float keyDominance = keyColor.y - max(keyColor.x, 1.0 - keyColor.x - keyColor.y);
+                    float dominance = chroma.y - max(chroma.x, 1.0 - chroma.x - chroma.y);
+                    vec2 limits = softGreenKey > 0.5 ? vec2(0.01, 0.035) : vec2(keyDominance * 0.28, keyDominance * 0.60);
+                    if (greenEdge.y > greenEdge.x) limits = greenEdge;
+                    alpha = 1.0 - smoothstep(limits.x, limits.y, dominance);
+                }
+                if (lightEdge.y > lightEdge.x) {
+                    alpha = smoothstep(lightEdge.x, lightEdge.y, max(color.r, max(color.g, color.b)));
+                }
+                gl_FragColor = vec4(color, alpha);
+            }
+        `));
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            throw new Error(gl.getProgramInfoLog(program));
+        }
+        gl.useProgram(program);
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const position = gl.getAttribLocation(program, 'position');
+        gl.enableVertexAttribArray(position);
+        gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+        const texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.viewport(0, 0, cinemaVideoCanvas.width, cinemaVideoCanvas.height);
+        const keyColor = gl.getUniformLocation(program, 'keyColor');
+        const keyEdge = gl.getUniformLocation(program, 'keyEdge');
+        const greenKey = gl.getUniformLocation(program, 'greenKey');
+        const softGreenKey = gl.getUniformLocation(program, 'softGreenKey');
+        const greenEdge = gl.getUniformLocation(program, 'greenEdge');
+        const lightEdge = gl.getUniformLocation(program, 'lightEdge');
+        return (key = [0, 0], edge = [0.08, 0.22], green = false, softGreen = false, light = [0, 0], greenLimits = [0, 0]) => {
+            if (gl.isContextLost()) throw new Error('WebGL 上下文丢失');
+            if (cinemaVideo.videoWidth && cinemaVideo.videoHeight &&
+                (cinemaVideoCanvas.width !== cinemaVideo.videoWidth || cinemaVideoCanvas.height !== cinemaVideo.videoHeight)) {
+                cinemaVideoCanvas.width = cinemaVideo.videoWidth;
+                cinemaVideoCanvas.height = cinemaVideo.videoHeight;
+            }
+            gl.viewport(0, 0, cinemaVideoCanvas.width, cinemaVideoCanvas.height);
+            gl.uniform2fv(keyColor, key);
+            gl.uniform2fv(keyEdge, edge);
+            gl.uniform1f(greenKey, green ? 1 : 0);
+            gl.uniform1f(softGreenKey, softGreen ? 1 : 0);
+            gl.uniform2fv(greenEdge, greenLimits);
+            gl.uniform2fv(lightEdge, light);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cinemaVideo);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        };
+    }
+
+    function pauseCinemaVideo() {
+        cinemaVideoRequest++;
+        cinemaVideoPending = false;
+        cinemaVideo.pause();
+    }
+
+    function failCinemaVideo(ev, error) {
+        if (ev.videoFailed) return;
+        ev.videoFailed = true;
+        console.error(`${ev.hero ? ev.hero.name : ev.key}大招视频播放失败：`, error);
+        showToast('大招视频无法播放，已恢复普通特效');
+        pauseCinemaVideo();
+        cinemaVideoOverlay.classList.add('hidden');
+    }
+
+    cinemaVideo.addEventListener('error', () => {
+        if (cinemaVideoEvent) failCinemaVideo(cinemaVideoEvent, cinemaVideo.error);
+    });
+    cinemaVideoCanvas.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        cinemaVideoRenderer = null;
+        if (cinemaVideoEvent) failCinemaVideo(cinemaVideoEvent, new Error('WebGL 上下文丢失'));
+    });
+
+    function updateCinemaVideo() {
+        const heroEvent = activeCinemaEvents[activeCinemaEvents.length - 1];
+        const tacticEvent = activeTacticEvents[activeTacticEvents.length - 1];
+        const latest = !heroEvent ? tacticEvent : !tacticEvent || heroEvent.order > tacticEvent.order ? heroEvent : tacticEvent;
+        const ev = state.screen === 'battle' && !state.battleFinished ? latest : null;
+        const videoConfig = ev && (ev.hero ? cinemaVideos[ev.hero.id] : tacticVideos[ev.key]);
+        if (!videoConfig) {
+            if (cinemaVideoEvent) {
+                pauseCinemaVideo();
+                cinemaVideoOverlay.classList.add('hidden');
+                cinemaVideoEvent = null;
+            }
+            return;
+        }
+
+        if (cinemaVideoEvent !== ev) {
+            pauseCinemaVideo();
+            cinemaVideoOverlay.classList.add('hidden');
+            cinemaVideoEvent = ev;
+            cinemaVideo.src = videoConfig.src;
+            cinemaVideo.load();
+            try {
+                if (!cinemaVideoRenderer) cinemaVideoRenderer = createCinemaVideoRenderer();
+            } catch (error) {
+                failCinemaVideo(ev, error);
+            }
+        }
+
+        const suspended = state.paused || state.preparingFormation || state.openModals > 0 || document.hidden;
+        if (suspended) {
+            if (!cinemaVideo.paused || cinemaVideoPending) pauseCinemaVideo();
+            if (ev.voiceAudio && ev.voiceAudio === voiceActor.currentAudio && !ev.voiceAudio.paused) {
+                ev.voiceAudio.pause();
+                ev.voicePausedByCinema = true;
+            }
+            return;
+        }
+        if (ev.voicePausedByCinema) {
+            ev.voicePausedByCinema = false;
+            if (ev.voiceAudio === voiceActor.currentAudio) {
+                ev.voiceAudio.play().catch(error => {
+                    console.error('大招语音恢复失败：', error);
+                    showToast('大招语音恢复失败，请检查音频设置');
+                });
+            }
+        }
+        if (ev.videoFailed) return;
+        if (ev.voiceAudio && ev.voiceAudio === voiceActor.currentAudio && !ev.voiceAudio.paused && ev.voiceAudio.currentTime === 0) return;
+
+        if (cinemaVideo.readyState >= 1 && Number.isFinite(cinemaVideo.duration)) {
+            const target = Math.min(ev.elapsed, Math.max(0, cinemaVideo.duration - 0.01));
+            if (Math.abs(cinemaVideo.currentTime - target) > 0.3) cinemaVideo.currentTime = target;
+        }
+        if (cinemaVideo.readyState >= 2 && !cinemaVideo.paused) {
+            try {
+                cinemaVideoRenderer(videoConfig.key, videoConfig.edge, videoConfig.green, videoConfig.softGreen, videoConfig.lightEdge, videoConfig.greenEdge);
+                cinemaVideoOverlay.classList.remove('hidden');
+            } catch (error) {
+                failCinemaVideo(ev, error);
+                return;
+            }
+        }
+        if (cinemaVideo.ended || !cinemaVideo.paused || cinemaVideoPending) return;
+
+        const request = ++cinemaVideoRequest;
+        cinemaVideoPending = true;
+        cinemaVideo.play().then(() => {
+            if (request !== cinemaVideoRequest) return;
+            cinemaVideoPending = false;
+        }).catch(error => {
+            if (request !== cinemaVideoRequest) return;
+            cinemaVideoPending = false;
+            failCinemaVideo(ev, error);
+        });
+    }
 
     function startWave(waveNum) {
         state.wave = waveNum;
@@ -3086,18 +3561,18 @@
         }
     }
 
-    function hitEnemy(enemy, dmg, isCrit = false, color = '#ffffff', styleTag = '', attackerSlotIdx = -1) {
+    function hitEnemy(enemy, dmg, isCrit = false, color = '#ffffff', styleTag = '', attackerSlotIdx = -1, showEffects = true) {
         if (enemy.hp <= 0) return;
         if (enemy.skillType === 'invincible' && enemy.skillTimer > 0) return;
         const finalDmg = Math.max(1, Math.round(dmg));
         enemy.hp -= finalDmg;
         enemy.hitFlash = 0.09;
 
-        spawnHitParticles(enemy.x, enemy.y - 6, color, isCrit ? 12 : 7);
+        if (showEffects) spawnHitParticles(enemy.x, enemy.y - 6, color, isCrit ? 12 : 7);
 
         if (styleTag === 'water_wave' || styleTag === 'magic_wind') enemy.slowTimer = Math.max(enemy.slowTimer, 1.5);
         if (styleTag === 'fire_orb' || styleTag === 'fire_hit') enemy.burnTimer = Math.max(enemy.burnTimer, 2.0);
-        if (styleTag === 'spear_thrust' || styleTag === 'smash_heavy' || isCrit) {
+        if (showEffects && (styleTag === 'spear_thrust' || styleTag === 'smash_heavy' || isCrit)) {
             vfxList.push({ type: 'ring', x: enemy.x, y: enemy.y + 8, r: 8, maxR: isCrit ? 46 : 34, color, life: 0.34 });
         }
 
@@ -3174,21 +3649,29 @@
 
         state.stratagems[key] -= 1;
         updateStratagemCountsUI();
-        sfx.stratagemCast(key);
+        if (key === 'thunder' || key === 'frost') {
+            sfx.playEffectSound(key === 'thunder' ? 'spell_lightning' : 'spell_ice');
+        } else {
+            sfx.stratagemCast(key);
+        }
         const audioDuration = voiceActor.speakStratagem(key);
         triggerScreenShake();
 
         const info = tacticInfoMap[key] || { text: '', icon: 'btn_tactic' };
         showBanner(info.text, info.icon);
         const colors = { fire: '#fb923c', thunder: '#93c5fd', frost: '#bae6fd', morale: '#fde047' };
-        vfxList.push({ type: 'shockwave', x: cw * 0.5, y: ch * 0.5, color: colors[key], life: 0.8, duration: 0.8 });
+        if (key !== 'thunder' && key !== 'frost') {
+            vfxList.push({ type: 'shockwave', x: cw * 0.5, y: ch * 0.5, color: colors[key], life: 0.8, duration: 0.8 });
+        }
 
         const basePower = 110 + (state.troopLv - 1) * 18 + state.chapterIdx * 18;
 
         activeTacticEvents.push({
             key,
+            order: ++cinemaSequence,
             elapsed: 0,
             duration: audioDuration,
+            voiceAudio: voiceActor.enabled && voiceActor.volume > 0.01 ? voiceActor.currentAudio : null,
             pulseCount: 0,
             maxPulses: 4,
             basePower
@@ -3207,7 +3690,14 @@
     function updateActiveTacticEvents(dt) {
         for (let i = activeTacticEvents.length - 1; i >= 0; i--) {
             const ev = activeTacticEvents[i];
-            ev.elapsed += dt;
+            const voice = ev.voiceAudio;
+            const voiceKey = { fire: 'tactic_fire', thunder: 'tactic_thunder', frost: 'tactic_freeze', morale: 'tactic_rage' }[ev.key];
+            const cached = voiceActor.mp3Cache[voiceKey];
+            if (voice && Number.isFinite(voice.duration) && voice.duration > 0.3) ev.duration = voice.duration;
+            else if (cached && cached.loaded && cached.duration > 0.3) ev.duration = cached.duration;
+            else if (cinemaVideoEvent === ev && Number.isFinite(cinemaVideo.duration) && cinemaVideo.duration > 0.3) ev.duration = cinemaVideo.duration;
+            if (voice && voice === voiceActor.currentAudio && !voice.paused) ev.elapsed = voice.currentTime;
+            else ev.elapsed += dt;
             const progress = Math.min(1, ev.elapsed / ev.duration);
 
             const targetPulse = Math.min(ev.maxPulses, Math.floor(progress * ev.maxPulses) + 1);
@@ -3219,8 +3709,6 @@
             if (ev.key === 'fire' && Math.random() < dt * 16) {
                 const wp = waypointsPx[Math.floor(Math.random() * waypointsPx.length)];
                 if (wp) spawnHitParticles(wp.x + (Math.random() - 0.5) * 30, wp.y + (Math.random() - 0.5) * 20, '#f97316', 3);
-            } else if (ev.key === 'frost' && Math.random() < dt * 18) {
-                vfxList.push({ type: 'ice_arrow', x: Math.random() * cw, y: -20, targetY: ch * (0.15 + Math.random() * 0.72), life: 0.5 });
             }
 
             if (ev.elapsed >= ev.duration) {
@@ -3230,7 +3718,7 @@
     }
 
     function triggerTacticBeat(ev) {
-        sfx.stratagemCast(ev.key);
+        if (ev.key !== 'thunder' && ev.key !== 'frost') sfx.stratagemCast(ev.key);
         if (ev.key === 'fire') {
             vfxList.push({ type: 'flash', color: 'rgba(249, 115, 22, 0.25)', life: 0.25 });
             for (let i = 0; i < waypointsPx.length - 1; i += 2) {
@@ -3250,7 +3738,6 @@
                     ? enemies[(k + ev.pulseCount) % enemies.length]
                     : { x: cw * (0.2 + Math.random() * 0.6), y: ch * (0.2 + Math.random() * 0.6) };
                 vfxList.push({ type: 'lightning_bolt', x: target.x + (Math.random() - 0.5) * 18, y: target.y, life: 0.55 });
-                vfxList.push({ type: 'ring', x: target.x, y: target.y + 8, r: 10, maxR: 58, color: '#93c5fd', life: 0.42 });
                 enemies.forEach(e => {
                     if (Math.hypot(e.x - target.x, e.y - target.y) <= 78) {
                         hitEnemy(e, ev.basePower * 0.75, true, '#93c5fd', '', -1);
@@ -3260,6 +3747,7 @@
         } else if (ev.key === 'frost') {
             vfxList.push({ type: 'flash', color: 'rgba(186, 230, 253, 0.30)', life: 0.28 });
             enemies.forEach(e => {
+                if (e.frozenTimer <= 0) e.frozenVisualTime = 0;
                 e.frozenTimer = Math.max(e.frozenTimer, 2.2);
                 hitEnemy(e, ev.basePower * 0.52, true, '#7dd3fc', '', -1);
             });
@@ -3273,11 +3761,20 @@
         }
     }
 
+    function isHeroUltimateLocked(heroId) {
+        return enemies.some(e => e.hp > 0 && e.skillTimer > 0 && e.skillType === 'lock' && e.lockedHeroId === heroId);
+    }
+
+    function tutorialUltimateSlot() {
+        return state.rage.findIndex((rage, index) => rage >= 100 && state.slots[index] &&
+            isSlotUnlocked(index) && !isHeroUltimateLocked(state.slots[index]));
+    }
+
     function triggerHeroUltimate(slotIdx) {
         if (!isSlotUnlocked(slotIdx)) return;
         const heroId = state.slots[slotIdx];
         if (!heroId || state.rage[slotIdx] < 100) return;
-        if (enemies.some(e => e.hp > 0 && e.skillTimer > 0 && e.skillType === 'lock' && e.lockedHeroId === heroId)) {
+        if (isHeroUltimateLocked(heroId)) {
             showToast('名将被敌方大招锁定');
             return;
         }
@@ -3287,24 +3784,29 @@
         const pos = slotsPx[slotIdx];
 
         state.rage[slotIdx] = 0;
+        if (state.tutorialStep === 'easy_ult') setTutorialStep('easy_win');
+        recordDailyTask('ultimate');
         state.attackAnim[slotIdx] = 0.55;
         state.hitStopTimer = 0.14;
 
         // 大招释放：自动播放 assets/voices/{heroId}_ult.mp3
         const exactVoiceDuration = voiceActor.speakHeroLine(heroId, 'ult');
-        sfx.ultimateStagePulse(h.ultElement, 1);
-        triggerScreenShake();
-        vfxList.push({ type: 'shockwave', x: pos.x, y: pos.y, color: h.color, life: 0.8, duration: 0.8 });
-        spawnHitParticles(pos.x, pos.y, h.color, 16);
+        if (!cinemaVideos[h.id]) {
+            triggerScreenShake();
+            vfxList.push({ type: 'shockwave', x: pos.x, y: pos.y, color: h.color, life: 0.8, duration: 0.8 });
+            spawnHitParticles(pos.x, pos.y, h.color, 16);
+        }
 
         activeCinemaEvents.push({
             hero: h,
+            order: ++cinemaSequence,
             slotIdx,
             posX: pos.x,
             posY: pos.y,
             atk,
             elapsed: 0,
             duration: exactVoiceDuration,
+            voiceAudio: voiceActor.enabled && voiceActor.volume > 0.01 ? voiceActor.currentAudio : null,
             climaxWavesTriggered: 0,
             maxClimaxWaves: 4
         });
@@ -3318,23 +3820,37 @@
         const botBar = document.getElementById('cinema-bot-bar');
 
         if (activeCinemaEvents.length === 0) {
-            if (overlay && !overlay.classList.contains('hidden')) {
-                overlay.classList.add('hidden');
-                topBar.classList.add('hidden');
-                botBar.classList.add('hidden');
-            }
+            overlay.classList.add('hidden');
+            topBar.classList.add('hidden');
+            botBar.classList.add('hidden');
             return;
         }
 
         for (let i = activeCinemaEvents.length - 1; i >= 0; i--) {
             const ev = activeCinemaEvents[i];
-            ev.elapsed += dt;
+            if (cinemaVideos[ev.hero.id]) {
+                const voice = ev.voiceAudio;
+                const cached = voiceActor.mp3Cache[`${ev.hero.id}_ult`];
+                if (voice && Number.isFinite(voice.duration) && voice.duration > 0.3) ev.duration = voice.duration;
+                else if (cached && cached.loaded && cached.duration > 0.3) ev.duration = cached.duration;
+                else if (cinemaVideoEvent === ev && Number.isFinite(cinemaVideo.duration) && cinemaVideo.duration > 0.3) ev.duration = cinemaVideo.duration;
+                if (voice && voice === voiceActor.currentAudio && !voice.paused) {
+                    ev.elapsed = voice.currentTime;
+                } else {
+                    ev.elapsed += dt;
+                }
+            } else {
+                ev.elapsed += dt;
+            }
             const progress = Math.min(1, ev.elapsed / ev.duration);
+            const showLegacyEffects = !cinemaVideos[ev.hero.id] || ev.videoFailed;
 
             if (i === activeCinemaEvents.length - 1) {
-                overlay.classList.remove('hidden');
-                topBar.classList.remove('hidden');
-                botBar.classList.remove('hidden');
+                const tacticShowing = cinemaVideoEvent && !cinemaVideoEvent.hero && !cinemaVideoOverlay.classList.contains('hidden');
+                const showingVideo = !cinemaVideoOverlay.classList.contains('hidden');
+                overlay.classList.toggle('hidden', showingVideo);
+                topBar.classList.toggle('hidden', tacticShowing);
+                botBar.classList.toggle('hidden', tacticShowing);
 
                 document.getElementById('ult-cutin-portrait').innerHTML = renderHeroAvatarHTML(ev.hero.id, false);
                 document.getElementById('ult-cutin-title').innerText = `${ev.hero.name} · ${ev.hero.ultName}`;
@@ -3344,7 +3860,7 @@
             }
 
             if (progress < 0.30) {
-                if (Math.random() < dt * 14) {
+                if (showLegacyEffects && Math.random() < dt * 14) {
                     vfxList.push({ type: 'ring', x: ev.posX, y: ev.posY + 10, r: 42 * (1 - progress / 0.30), maxR: 6, color: ev.hero.color, life: 0.25 });
                     spawnHitParticles(ev.posX, ev.posY, '#fde047', 3);
                 }
@@ -3356,7 +3872,7 @@
                     executeUltimateClimaxWave(ev);
                 }
             } else {
-                if (Math.random() < dt * 10) {
+                if (showLegacyEffects && Math.random() < dt * 10) {
                     spawnHitParticles(cw * (0.2 + Math.random() * 0.6), ch * (0.2 + Math.random() * 0.6), ev.hero.color, 2);
                 }
             }
@@ -3370,50 +3886,51 @@
     function executeUltimateClimaxWave(ev) {
         const h = ev.hero;
         const waveDmgMult = 1.15;
+        const showLegacyEffects = !cinemaVideos[h.id] || ev.videoFailed;
         state.attackAnim[ev.slotIdx] = 0.35;
-        sfx.ultimateStagePulse(h.ultElement, 2);
-        triggerScreenShake();
-
-        vfxList.push({ type: 'golden_pillar', x: ev.posX, y: ev.posY, life: 0.55 });
-        vfxList.push({ type: 'shockwave', x: ev.posX, y: ev.posY, color: h.color, life: 0.6, duration: 0.6 });
+        if (showLegacyEffects) {
+            triggerScreenShake();
+            vfxList.push({ type: 'golden_pillar', x: ev.posX, y: ev.posY, life: 0.55 });
+            vfxList.push({ type: 'shockwave', x: ev.posX, y: ev.posY, color: h.color, life: 0.6, duration: 0.6 });
+        }
 
         if (h.ultElement === 'water') {
-            vfxList.push({ type: 'water_wave_sweep', y: 20 + ev.climaxWavesTriggered * 35, targetY: ch - 30, life: 0.65 });
+            if (showLegacyEffects) vfxList.push({ type: 'water_wave_sweep', y: 20 + ev.climaxWavesTriggered * 35, targetY: ch - 30, life: 0.65 });
             enemies.forEach(e => {
-                vfxList.push({ type: 'water_pillar', x: e.x, y: e.y, life: 0.55 });
+                if (showLegacyEffects) vfxList.push({ type: 'water_pillar', x: e.x, y: e.y, life: 0.55 });
                 e.slowTimer = 3.5;
-                hitEnemy(e, ev.atk * (h.ultType === 'heal' ? 0.7 : waveDmgMult), true, '#38bdf8', '', -1);
+                hitEnemy(e, ev.atk * (h.ultType === 'heal' ? 0.7 : waveDmgMult), true, '#38bdf8', '', -1, showLegacyEffects);
             });
             if (h.ultType === 'heal' && ev.climaxWavesTriggered === 1) {
                 state.hp = Math.min(state.maxHp, state.hp + 30);
                 updateHeaderUI();
             }
         } else if (h.ultElement === 'fire') {
-            vfxList.push({ type: 'flash', color: 'rgba(249, 115, 22, 0.32)', life: 0.32 });
+            if (showLegacyEffects) vfxList.push({ type: 'flash', color: 'rgba(249, 115, 22, 0.32)', life: 0.32 });
             enemies.forEach(e => {
-                vfxList.push({ type: 'fire_pillar', x: e.x, y: e.y, life: 0.65 });
+                if (showLegacyEffects) vfxList.push({ type: 'fire_pillar', x: e.x, y: e.y, life: 0.65 });
                 e.burnTimer = 4.5;
-                hitEnemy(e, ev.atk * (h.ultType === 'snipe' ? 1.45 : waveDmgMult), true, '#fb923c', '', -1);
+                hitEnemy(e, ev.atk * (h.ultType === 'snipe' ? 1.45 : waveDmgMult), true, '#fb923c', '', -1, showLegacyEffects);
             });
         } else if (h.ultElement === 'thunder') {
-            vfxList.push({ type: 'flash', color: 'rgba(96, 165, 250, 0.32)', life: 0.30 });
+            if (showLegacyEffects) vfxList.push({ type: 'flash', color: 'rgba(96, 165, 250, 0.32)', life: 0.30 });
             enemies.forEach(e => {
-                vfxList.push({ type: 'lightning_bolt', x: e.x + (Math.random() - 0.5) * 16, y: e.y, life: 0.55 });
+                if (showLegacyEffects) vfxList.push({ type: 'lightning_bolt', x: e.x + (Math.random() - 0.5) * 16, y: e.y, life: 0.55 });
                 e.slowTimer = 4.0;
-                hitEnemy(e, ev.atk * waveDmgMult, true, '#93c5fd', '', -1);
+                hitEnemy(e, ev.atk * waveDmgMult, true, '#93c5fd', '', -1, showLegacyEffects);
             });
         } else if (h.ultElement === 'crimson') {
-            vfxList.push({ type: 'crimson_cross', x: cw * 0.5, y: ch * 0.45, life: 0.6 });
+            if (showLegacyEffects) vfxList.push({ type: 'crimson_cross', x: cw * 0.5, y: ch * 0.45, life: 0.6 });
             if (h.id === 'dongzhuo' && ev.climaxWavesTriggered === 1) {
                 state.silver += 15;
                 saveLongTermProgress();
             }
             enemies.forEach(e => {
                 if (h.ultType === 'freeze') e.stunTimer = 3.0;
-                hitEnemy(e, ev.atk * 1.25, true, '#ef4444', '', -1);
+                hitEnemy(e, ev.atk * 1.25, true, '#ef4444', '', -1, showLegacyEffects);
             });
         } else if (h.ultElement === 'charm' || h.ultElement === 'holy') {
-            vfxList.push({ type: 'flash', color: h.ultElement === 'charm' ? 'rgba(244, 114, 182, 0.32)' : 'rgba(52, 211, 153, 0.32)', life: 0.35 });
+            if (showLegacyEffects) vfxList.push({ type: 'flash', color: h.ultElement === 'charm' ? 'rgba(244, 114, 182, 0.32)' : 'rgba(52, 211, 153, 0.32)', life: 0.35 });
             if (ev.climaxWavesTriggered === 1) {
                 state.hp = Math.min(state.maxHp, state.hp + 30);
                 state.tempSpdTimer = 5.0;
@@ -3424,13 +3941,13 @@
             }
             enemies.forEach(e => {
                 if (h.ultType === 'freeze') e.stunTimer = 3.8;
-                hitEnemy(e, ev.atk * 0.75, true, h.color, '', -1);
+                hitEnemy(e, ev.atk * 0.75, true, h.color, '', -1, showLegacyEffects);
             });
         } else {
-            vfxList.push({ type: 'blade_storm', color: h.color, life: 0.52 });
+            if (showLegacyEffects) vfxList.push({ type: 'blade_storm', color: h.color, life: 0.52 });
             enemies.forEach(e => {
                 if (h.ultType === 'freeze') e.stunTimer = 3.0;
-                hitEnemy(e, ev.atk * waveDmgMult, true, h.color, '', -1);
+                hitEnemy(e, ev.atk * waveDmgMult, true, h.color, '', -1, showLegacyEffects);
             });
         }
     }
@@ -3534,7 +4051,14 @@
                 if (Math.random() < dt * 2.5) hitEnemy(e, 10 + state.chapterIdx * 2 + state.troopLv * 0.5, false, '#fb923c', '', -1);
             }
             if (e.hp <= 0) { enemies.splice(i, 1); continue; }
-            if (e.frozenTimer > 0) { e.frozenTimer -= dt; continue; }
+            if (e.frozenTimer > 0) {
+                e.frozenVisualTime = (e.frozenVisualTime || 0) + dt;
+                e.frozenTimer -= dt;
+                if (e.frozenTimer <= 0) {
+                    vfxList.push({ type: 'ice_shatter', x: e.x, y: e.y, size: e.isBoss ? 140 : 76, life: 64 / 30, duration: 64 / 30 });
+                }
+                continue;
+            }
             if (e.stunTimer > 0) { e.stunTimer -= dt; continue; }
 
             let spd = e.speed;
@@ -3663,7 +4187,6 @@
             const v = vfxList[i];
             v.life -= dt;
             if (v.type === 'water_wave_sweep') v.y += (v.targetY - v.y) * 6 * dt;
-            if (v.type === 'ice_arrow') v.y += (v.targetY - v.y) * 8 * dt;
             if (v.type === 'ring') v.r += (v.maxR - v.r) * 10 * dt;
             if (v.life <= 0) vfxList.splice(i, 1);
         }
@@ -3759,6 +4282,23 @@
             default:
                 ctx.fillStyle = b.color; ctx.fillRect(-6, -6, 12, 12);
         }
+        ctx.restore();
+    }
+
+    function drawEffectFrame(target, key, frame, columns, frameWidth, frameHeight, x, y, width, height) {
+        const asset = ASSETS.effects[key];
+        if (!asset || !asset.loaded) return;
+        target.drawImage(asset.rawImg, (frame % columns) * frameWidth, Math.floor(frame / columns) * frameHeight,
+            frameWidth, frameHeight, x, y, width, height);
+    }
+
+    function renderLightningBolt(v) {
+        const frame = Math.min(10, Math.floor((0.55 - v.life) / 0.55 * 11));
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, Math.max(0, v.life) * 5);
+        ctx.translate(v.x, v.y);
+        ctx.rotate(-Math.PI / 2);
+        drawEffectFrame(ctx, 'lightning-cc0', Math.max(0, frame), 4, 384, 192, 0, -70, Math.max(v.y, 1), 140);
         ctx.restore();
     }
 
@@ -3955,7 +4495,7 @@
 
         enemies.forEach(e => {
             const customSrc = e.isBoss ? getBossCanvasSource(e.enemyKey) : getEnemyCanvasSource(e.enemyKey);
-            drawVoxelEntityOnCanvas(ctx, e.enemyKey, e.x, e.y, 1.0, e.color, e.isBoss, 0, 0, customSrc, false, e.frozenTimer > 0, e.hitFlash);
+            drawVoxelEntityOnCanvas(ctx, e.enemyKey, e.x, e.y, 1.0, e.color, e.isBoss, 0, 0, customSrc, false, e.frozenTimer > 0, e.hitFlash, e.frozenVisualTime || 0);
 
             const topY = e.isBoss ? e.y - 54 : e.y - 28;
             if (e.frozenTimer > 0) { ctx.font = '13px sans-serif'; ctx.fillText('🧊', e.x, topY - 10); }
@@ -3998,14 +4538,13 @@
                 ctx.beginPath(); ctx.arc(v.x, v.y, radius * 0.72, 0, Math.PI * 2); ctx.stroke();
                 ctx.restore();
             } else if (v.type === 'lightning_bolt') {
-                ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 6.5;
-                ctx.beginPath();
-                ctx.moveTo(v.x + (Math.random() - 0.5) * 26, 0);
-                ctx.lineTo(v.x - 12, v.y * 0.45);
-                ctx.lineTo(v.x + 14, v.y * 0.72);
-                ctx.lineTo(v.x, v.y);
-                ctx.stroke();
-                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+                renderLightningBolt(v);
+            } else if (v.type === 'ice_shatter') {
+                const frame = Math.min(63, Math.floor((v.duration - v.life) * 30));
+                ctx.save();
+                ctx.globalCompositeOperation = 'source-over';
+                drawEffectFrame(ctx, 'ice-shatter', frame, 8, 128, 128, v.x - v.size / 2, v.y + 22 - v.size, v.size, v.size);
+                ctx.restore();
             } else if (v.type === 'fire_pillar' || v.type === 'water_pillar' || v.type === 'golden_pillar') {
                 const col = v.type === 'fire_pillar' ? 'rgba(249, 115, 22, 0.72)'
                           : (v.type === 'water_pillar' ? 'rgba(56, 189, 248, 0.72)' : 'rgba(253, 224, 71, 0.75)');
@@ -4024,9 +4563,6 @@
                 ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 5; ctx.stroke();
             } else if (v.type === 'blade_storm') {
                 ctx.fillStyle = v.color + '66'; ctx.fillRect(0, 0, cw, ch);
-            } else if (v.type === 'ice_arrow') {
-                ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3.5;
-                ctx.beginPath(); ctx.moveTo(v.x, v.y - 26); ctx.lineTo(v.x, v.y); ctx.stroke();
             } else if (v.type === 'ring') {
                 ctx.strokeStyle = v.color; ctx.lineWidth = 3.5;
                 ctx.beginPath(); ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2); ctx.stroke();
@@ -4263,7 +4799,7 @@
                 totalPower += getHeroCP(heroId);
 
                 html += `
-                    <div onclick="window.GameApp.triggerHeroUltimate(${i})" title="${ready ? '点击释放大招' : '怒气未满'}"
+                    <div data-party-slot="${i}" onclick="window.GameApp.triggerHeroUltimate(${i})" title="${ready ? '点击释放大招' : '怒气未满'}"
                          class="h-full rounded-xl border-2 rarity-${h.rarity} bg-rarity-${h.rarity} p-1 flex flex-col items-center justify-between relative cursor-pointer ${ready ? 'ult-ready' : ''}">
                         <span class="absolute top-0.5 left-1 text-[7.5px] font-black text-yellow-300 drop-shadow">★${rec.star}</span>
                         <div class="w-8 h-8 mt-1 flex items-center justify-center">${renderHeroAvatarHTML(heroId, false)}</div>
@@ -4355,14 +4891,15 @@
     function updateDailyFreeRecruitAdButton() {
         const button = document.getElementById('btn-free-recruit-ad');
         const note = document.getElementById('free-recruit-ad-limit');
-        if (!button || !note) return;
+        const status = document.getElementById('free-recruit-ad-status');
+        if (!button || !note || !status) return;
         const usage = readDailyFreeRecruitAdUsage();
         const canWatch = usage.writable && usage.count < DAILY_FREE_RECRUIT_AD_LIMIT;
         button.disabled = !canWatch;
-        button.innerText = canWatch
-            ? `🎬 今日免费招募 ${usage.count}/${DAILY_FREE_RECRUIT_AD_LIMIT}`
-            : `🎬 今日已达上限 ${DAILY_FREE_RECRUIT_AD_LIMIT}/${DAILY_FREE_RECRUIT_AD_LIMIT}`;
-        button.className = `w-full py-2.5 rounded-xl font-black text-xs ${canWatch ? 'emerald-btn' : 'bg-stone-700 text-stone-400 cursor-not-allowed'}`;
+        status.innerText = canWatch
+            ? `🎬 免费 ${usage.count}/${DAILY_FREE_RECRUIT_AD_LIMIT}`
+            : `已达上限 ${usage.count}/${DAILY_FREE_RECRUIT_AD_LIMIT}`;
+        button.className = `recruit-action mt-2 rounded-xl font-black text-xs ${canWatch ? 'emerald-btn' : 'bg-stone-700 text-stone-400 cursor-not-allowed'}`;
         note.innerText = usage.writable
             ? `每日最多观看广告免费招募 ${DAILY_FREE_RECRUIT_AD_LIMIT} 次`
             : '免费招募次数暂不可读取，请检查本机存储设置';
@@ -4376,38 +4913,19 @@
     }
 
     function renderRecruitShowcase() {
-        if (!RECRUIT_FEATURED_HERO_IDS.includes(state.recruitShowcaseHeroId)) {
-            state.recruitShowcaseHeroId = RECRUIT_FEATURED_HERO_IDS[0];
+        const area = document.getElementById('recruit-wandering-heroes');
+        const pool = [...HERO_ROSTER_DB];
+        const heroes = [];
+        for (let i = 0; i < 5 && pool.length; i++) {
+            heroes.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
         }
-        const selectedHero = HERO_ROSTER_DB.find(h => h.id === state.recruitShowcaseHeroId);
-        const portrait = document.getElementById('recruit-selected-portrait');
-        const name = document.getElementById('recruit-selected-name');
-        const badge = document.getElementById('recruit-selected-badge');
-        const preview = document.getElementById('recruit-preview-row');
-        if (!selectedHero || !portrait || !preview) return;
-
-        portrait.innerHTML = `
-            <button onclick="window.GameApp.openHeroDetailModal('${selectedHero.id}')" class="w-full h-full flex items-center justify-center">
-                ${renderHeroAvatarHTML(selectedHero.id, false)}
-            </button>
-        `;
-        if (name) name.innerText = selectedHero.name;
-        if (badge) {
-            badge.innerHTML = `<span class="${selectedHero.rarity === 'SSR' ? 'text-rose-300' : selectedHero.rarity === 'SR' ? 'text-orange-300' : 'text-sky-300'}">${selectedHero.rarity}</span><span class="faction-badge faction-${factionBadgeKey(selectedHero.faction)} faction-badge-compact">${selectedHero.faction}</span>`;
-        }
-        preview.innerHTML = RECRUIT_FEATURED_HERO_IDS.map(id => {
-            const hero = HERO_ROSTER_DB.find(h => h.id === id);
-            if (!hero) return '';
-            const selected = id === state.recruitShowcaseHeroId;
-            return `
-                <button onclick="window.GameApp.selectRecruitShowcaseHero('${id}')" aria-pressed="${selected}"
-                        style="${selected ? '' : `border-color:${hero.color}`}"
-                        class="rounded-xl border-2 ${selected ? 'border-yellow-300 bg-amber-900/80' : 'border-stone-700 bg-black/50'} p-1 flex flex-col items-center min-w-0 active:scale-95">
-                    <span class="w-11 h-11">${renderHeroAvatarHTML(id, false)}</span>
-                    <span class="w-full text-[8px] text-amber-100 font-bold truncate text-center">${hero.name}</span>
-                </button>
-            `;
-        }).join('');
+        const coord = max => `${Math.round(Math.random() * max)}%`;
+        const laneCoord = index => `${Math.round(index * 17 + Math.random() * 12)}%`;
+        area.innerHTML = heroes.map((hero, index) => `
+            <div class="recruit-wanderer" style="--x1:${laneCoord(index)};--y1:${coord(10)};--x2:${laneCoord(index)};--y2:${coord(10)};--x3:${laneCoord(index)};--y3:${coord(10)};--duration:${9 + index * 3}s;--delay:-${index * 2}s;--arrival:${index * 0.8}s">
+                ${renderHeroAvatarHTML(hero.id, false)}
+            </div>
+        `).join('');
     }
 
     function renderStarUpScreen() {
@@ -4547,7 +5065,6 @@
             `).join('');
         }
 
-        const deployedIds = state.slots.filter((id, idx) => id && isSlotUnlocked(idx));
         const listEl = document.getElementById('bonds-modal-list');
         if (listEl) {
             listEl.innerHTML = [...BONDS_DB].sort((a, b) =>
@@ -4561,18 +5078,17 @@
                 const canClaimReward = storyUnlocked && !rewardClaimed;
                 const badges = b.heroes.map(hid => {
                     const h = HERO_ROSTER_DB.find(x => x.id === hid);
-                    const onField = deployedIds.includes(hid);
                     const owned = state.roster[hid].owned;
                     return `<span onclick="window.GameApp.closeModal('modal-bonds'); window.GameApp.openHeroDetailModal('${hid}');" class="inline-flex items-center space-x-1 px-1 py-0.5 rounded text-[8px] font-bold border cursor-pointer ${
-                        onField ? 'bg-amber-700/85 border-yellow-300 text-white' : owned ? 'bg-stone-900 border-stone-600 text-stone-200' : 'bg-stone-950 border-stone-800 text-stone-500'
+                        owned ? 'bg-amber-700/85 border-yellow-300 text-white' : 'bg-stone-950 border-stone-800 text-stone-500'
                     }"><span class="w-4 h-4 inline-block">${renderHeroAvatarHTML(hid, false)}</span><span>${h.name}</span></span>`;
                 }).join(' ');
                 return `
                     <div class="rounded-xl p-2 border ${isAct ? 'bg-amber-950/90 border-yellow-400' : 'bg-stone-950/80 border-stone-700'}">
                         <div class="flex items-start gap-2.5">
-                            <button onclick="window.GameApp.openBondArt('${b.id}')" aria-label="放大查看${b.name}" class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-lg border border-amber-700/50 bg-gradient-to-b from-stone-800 to-amber-950/80 overflow-hidden active:scale-95">
-                                <img src="assets/bonds/bond_${b.id}.png" alt="${b.name}" loading="lazy" decoding="async" class="w-full h-full object-contain">
-                                <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-bold text-amber-100 py-0.5">点击放大</span>
+                            <button ${storyUnlocked ? `onclick="window.GameApp.openBondArt('${b.id}')"` : 'disabled'} aria-label="${storyUnlocked ? '放大查看' : '尚未解锁'}${b.name}" class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-lg border border-amber-700/50 bg-gradient-to-b from-stone-800 to-amber-950/80 overflow-hidden ${storyUnlocked ? 'active:scale-95' : ''}">
+                                <img src="assets/bonds/bond_${b.id}.png" alt="${b.name}" loading="lazy" decoding="async" class="w-full h-full object-contain" ${storyUnlocked ? '' : 'style="filter:grayscale(1)"'}>
+                                <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-bold text-amber-100 py-0.5">${storyUnlocked ? '点击放大' : '集齐解锁'}</span>
                             </button>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between gap-1">
@@ -4580,12 +5096,11 @@
                                     <span class="text-[8px] font-black shrink-0 ${isAct ? 'text-emerald-300' : 'text-stone-400'}">${isAct ? '已激活' : '未激活'}</span>
                                 </div>
                                 <div class="text-[8px] text-amber-200/80 mt-0.5">${b.desc}</div>
-                                <div class="text-[8px] text-stone-400 mt-0.5">${storyUnlocked ? '📜 故事已解锁' : `收集 ${collectedCount}/${b.heroes.length}`}</div>
+                                <div class="text-[8px] text-stone-400 mt-0.5">${storyUnlocked ? '图片已解锁' : `收集 ${collectedCount}/${b.heroes.length}`}</div>
                                 <div class="flex flex-wrap gap-1 mt-1.5">${badges}</div>
                                 <button onclick="window.GameApp.claimBondReward('${b.id}')" ${canClaimReward ? '' : 'disabled'} class="mt-1 px-2 py-1 rounded-lg text-[8px] font-black ${canClaimReward ? 'gold-btn' : 'bg-stone-800 text-stone-500'}">${rewardClaimed ? `已领取 ${BOND_REWARD_AMOUNT} 金元宝` : storyUnlocked ? `🎁 领取 ${BOND_REWARD_AMOUNT} 金元宝` : `集齐可领 ${BOND_REWARD_AMOUNT}`}</button>
                             </div>
                         </div>
-                        <div class="text-[8px] text-stone-400 mt-1">${storyUnlocked ? '点击图案阅读组合故事' : `集齐 ${b.heroes.length} 位武将解锁故事`}</div>
                     </div>
                 `;
             }).join('');
@@ -4601,11 +5116,14 @@
 
         const collectedCount = bond.heroes.filter(id => state.roster[id].owned).length;
         const storyUnlocked = collectedCount === bond.heroes.length;
+        if (!storyUnlocked) {
+            showToast(`集齐 ${bond.heroes.length} 位组合武将后解锁图片`);
+            return;
+        }
         const image = document.getElementById('bond-art-image');
         const storyTitle = document.getElementById('bond-art-story-title');
         const history = document.getElementById('bond-art-history');
         const story = document.getElementById('bond-art-story');
-        const videoBrief = document.getElementById('bond-art-video');
         const heroNames = bond.heroes.map(id => HERO_ROSTER_DB.find(hero => hero.id === id)?.name || id);
 
         image.src = `assets/bonds/bond_${bond.id}.png`;
@@ -4615,7 +5133,6 @@
         document.getElementById('bond-art-heroes').innerText = `组合武将：${heroNames.join('、')}`;
         history.innerText = BOND_HISTORY[bond.id] || '此组合关联的历史人物与事件，详见下方组合故事。';
         story.innerText = storyUnlocked ? bond.story : `集齐 ${bond.heroes.length} 位组合武将后解锁故事。当前 ${collectedCount}/${bond.heroes.length}。`;
-        videoBrief.innerText = storyUnlocked ? `短片方向：${bond.videoBrief}` : '';
         openModal('modal-bond-art');
     }
 
@@ -4678,6 +5195,9 @@
         state.silver += silverReward;
         state.gold += goldReward;
         state.lastVictoryLoot = { silver: silverReward, gold: goldReward, doubled: false };
+        if (state.tutorialStep === 'easy_win') state.tutorialStep = 'easy_return';
+        else if (state.tutorialStep.startsWith('easy_')) state.tutorialStep = 'easy_retry';
+        else if (state.tutorialStep === 'normal_win') state.tutorialStep = 'normal_return';
         saveLongTermProgress();
 
         sfx.starUp();
@@ -4733,6 +5253,8 @@
         document.getElementById('result-icon').innerText = '💥';
         document.getElementById('result-title').innerText = `战败撤退 ·【${curCh.fullName}】`;
 
+        if (state.tutorialStep.startsWith('easy_')) state.tutorialStep = 'easy_retry';
+        else if (state.tutorialStep === 'normal_win') state.tutorialStep = 'normal_return';
         state.silver += 25;
         saveLongTermProgress();
         updateHeaderUI();
@@ -4860,13 +5382,14 @@
         document.getElementById('sp-ult-desc').innerText = hero.ultDesc;
 
         const btnBox = document.getElementById('sp-action-buttons');
-        const hasEnoughGold = state.gold >= 100;
+        const nextRecruitCost = lastRecruitFaction === null ? 100 : 150;
+        const hasEnoughGold = state.gold >= nextRecruitCost;
         const returnText = state.screen === 'battle' ? '继续游戏' : '返回大厅';
         btnBox.className = hasEnoughGold ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2';
         btnBox.innerHTML = `
             <button onclick="window.GameApp.continueRecruitFromSinglePull()" class="gold-btn py-2.5 rounded-xl font-black text-xs flex items-center justify-center space-x-1">
-                    <span>🔄 继续招募</span>
-                    <span class="text-[9px]">💰 100</span>
+                    <span>🔄 继续招募${lastRecruitFaction === null ? '' : ` · ${lastRecruitFaction}`}</span>
+                    <span class="text-[9px]">💰 ${nextRecruitCost}</span>
             </button>
             <button onclick="window.GameApp.confirmSinglePullReturn()" class="emerald-btn py-2.5 rounded-xl font-black text-xs">
                 ↩ ${returnText}
@@ -4953,6 +5476,19 @@
     }
 
     function openModal(id) {
+        const milestones = {
+            'modal-recruit': 'recruit_open',
+            'modal-starup': 'star_open',
+            'modal-bonds': 'bonds_open',
+            'modal-hero-library': 'library_open',
+            'modal-rank': 'rank_open',
+            'modal-daily-tasks': 'daily_open',
+            'modal-achievements': 'achievement_open'
+        };
+        if (milestones[id] && TUTORIAL_STEPS.indexOf(state.tutorialStep) < TUTORIAL_STEPS.indexOf(milestones[id])) {
+            showToast('完成新手引导后解锁此功能');
+            return;
+        }
         const el = document.getElementById(id);
         if (el && el.classList.contains('hidden')) {
             el.classList.remove('hidden');
@@ -5077,10 +5613,19 @@
      * 11. 全局唯一安全控制器 `window.GameApp`
      * ============================================================================
      */
+    let lastRecruitFaction = null;
     window.GameApp = {
         openModal,
         closeModal,
         openBondArt,
+        openDailyTasks() {
+            renderDailyTasks();
+            openModal('modal-daily-tasks');
+        },
+        openAchievements() {
+            renderAchievements();
+            openModal('modal-achievements');
+        },
         openRankModal() {
             refreshLobbyUI();
             openModal('modal-rank');
@@ -5169,7 +5714,10 @@
                 state.battleFinished = false;
                 document.getElementById('boss-hud').classList.add('hidden');
             }
-            if (enemies.length === 0 && !spawner.active) resetChapterFormation();
+            if (enemies.length === 0 && !spawner.active) {
+                resetChapterFormation();
+                if (state.tutorialStep === 'normal_open') state.slots[2] = 'sunshangxiang';
+            }
             clearChapterRestrictedDeployments(state.chapterIdx);
             state.autoUlt = false;
             resetStratagemPurchaseCounts();
@@ -5192,11 +5740,6 @@
             updateHeaderUI();
             renderBottomPartyStrip();
             updateStratagemCountsUI();
-
-            // 开战出征时播放当前出战主帅的 {id}_intro.mp3
-            voiceActor.pendingInitialIntro = false;
-            const firstHero = state.slots.find(id => id) || state.lobbyHeroId;
-            voiceActor.speakHeroLine(firstHero, 'intro');
 
             if (enemies.length === 0 && !spawner.active) {
                 showStageStartOverlay();
@@ -5223,6 +5766,11 @@
             document.getElementById('lobby-left-floats').classList.remove('hidden');
 
             refreshLobbyUI();
+            if (['easy_troops', 'easy_tactic', 'easy_wait_ult', 'easy_ult', 'easy_win'].includes(state.tutorialStep)) {
+                setTutorialStep('start');
+            } else if (state.tutorialStep === 'normal_win') {
+                setTutorialStep('normal_open');
+            }
         },
 
         beginFormation() {
@@ -5235,6 +5783,11 @@
         },
 
         confirmStageStart() {
+            if (state.tutorialStep === 'easy_begin' && (state.difficulty !== 'easy' ||
+                state.slots[2] !== 'sunshangxiang' || state.slots[3] !== 'liubei')) {
+                showToast('请先按提示完成布阵');
+                return;
+            }
             sfx.click();
             state.preparingFormation = false;
             document.getElementById('battleView').classList.remove('formation-mode');
@@ -5243,6 +5796,7 @@
             state.tacticAtk = 0;
             state.tacticSpd = 0;
             startWave(1);
+            recordDailyTask('challenge');
         },
 
         setDifficulty(key) {
@@ -5303,7 +5857,6 @@
         // 大厅点击刘备/中央武将时直接播放 assets/voices/{id}_intro.mp3
         speakHeroLobbyLine() {
             sfx.init();
-            voiceActor.pendingInitialIntro = false;
             voiceActor.speakHeroLine(state.lobbyHeroId, 'intro');
         },
 
@@ -5470,7 +6023,6 @@
             `;
 
             openModal('modal-hero-detail');
-            // 打开名将录详情鉴赏不再自动播放语音（仅在点击试听按钮或派驻上阵时播放）
         },
 
         doStarUpFromDetail(heroId) {
@@ -5501,8 +6053,6 @@
             state.slots[targetSlot] = heroId;
             state.rage[targetSlot] = 15;
             sfx.starUp();
-            // 派遣上阵时自动播放 {id}_intro.mp3
-            voiceActor.speakHeroLine(heroId, 'intro');
             closeModal('modal-hero-detail');
             closeModal('modal-hero-library');
             renderBottomPartyStrip();
@@ -5545,22 +6095,33 @@
             );
             const ownedHeroes = HERO_ROSTER_DB.filter(h => state.roster[h.id].owned)
                 .sort((a, b) => Number(recommendations(b.id).length > 0) - Number(recommendations(a.id).length > 0));
-            document.getElementById('deploy-options-grid').innerHTML = ownedHeroes.map(h => {
+            const activeBonds = getActiveBonds();
+            const renderOption = h => {
                 const rec = state.roster[h.id];
                 const deployed = state.slots.includes(h.id);
                 const restricted = isHeroRestrictedInChapter(h.id);
                 const suggested = recommendations(h.id);
+                const active = activeBonds.filter(bond => bond.heroes.includes(h.id));
                 return `
                     <button onclick="window.GameApp.assignHeroToSlot('${h.id}')" ${restricted ? 'disabled' : ''} class="p-2 rounded-xl border-2 rarity-${h.rarity} bg-stone-900 flex items-center space-x-2 text-left ${restricted ? 'opacity-40 cursor-not-allowed' : 'active:scale-95 cursor-pointer'}">
                         <div class="w-11 h-11 shrink-0">${renderHeroAvatarHTML(h.id, false)}</div>
                         <div class="min-w-0">
                             <div class="text-xs font-black text-white truncate">${h.name} <span class="text-yellow-300 text-[10px]">★${rec.star}</span></div>
                             <div class="text-[10px] text-emerald-300">⚔️ ${getHeroFinalAtk(h.id)}</div>
+                            ${active.length ? `<div class="text-[9px] text-emerald-300">已激活：${active.map(b => b.name).join('、')}</div>` : ''}
                             ${suggested.length ? `<div class="text-[9px] text-yellow-300">羁绊推荐：${suggested.map(b => b.name).join('、')}</div>` : ''}
                             <div class="text-[9px] ${restricted ? 'text-rose-300' : 'text-amber-300/75'}">${restricted ? '🔒 剧情禁用' : deployed ? '⇄ 换位' : '✔ 上阵'}</div>
                         </div>
                     </button>
                 `;
+            };
+            document.getElementById('deploy-options-grid').innerHTML = ['魏', '蜀', '吴', '群'].map(faction => {
+                const heroes = ownedHeroes.filter(h => h.faction === faction);
+                if (!heroes.length) return '';
+                return `<section aria-label="${faction}阵营名将">
+                    <h4 class="flex items-center gap-1.5 mb-1 text-xs font-bold text-amber-200"><span class="faction-badge faction-${factionBadgeKey(faction)} faction-badge-compact">${faction}</span>${faction}阵营</h4>
+                    <div class="grid grid-cols-2 gap-2">${heroes.map(renderOption).join('')}</div>
+                </section>`;
             }).join('');
 
             openModal('modal-deploy');
@@ -5576,8 +6137,6 @@
             state.slots[state.selectedSlotIdx] = heroId;
             state.rage[state.selectedSlotIdx] = 15;
             sfx.click();
-            // 武将上场：自动播放 assets/voices/{heroId}_intro.mp3
-            voiceActor.speakHeroLine(heroId, 'intro');
             closeModal('modal-deploy');
             renderBottomPartyStrip();
             refreshLobbyUI();
@@ -5618,14 +6177,23 @@
             openModal('modal-recruit');
         },
 
-        selectRecruitShowcaseHero(heroId) {
-            if (!RECRUIT_FEATURED_HERO_IDS.includes(heroId)) return;
-            sfx.click();
-            state.recruitShowcaseHeroId = heroId;
-            renderRecruitShowcase();
+        summonFactionHero() {
+            const faction = document.querySelector('input[name="recruit-faction"]:checked');
+            if (!faction) {
+                console.error('尚未选择招募阵营');
+                showToast('请先选择招募阵营');
+                return;
+            }
+            this.summonHeroes(1, false, faction.value);
         },
 
-        summonHeroes(count, freeAd = false) {
+        summonHeroes(count, freeAd = false, faction = null) {
+            const pool = faction === null ? HERO_ROSTER_DB : HERO_ROSTER_DB.filter(hero => hero.faction === faction);
+            if (!pool.length || (faction !== null && (count !== 1 || freeAd))) {
+                console.error('无效的招募阵营或招募方式:', faction, count, freeAd);
+                showToast('无法使用此招募方式，请重新选择阵营');
+                return;
+            }
             if (freeAd) {
                 const usage = readDailyFreeRecruitAdUsage();
                 if (!usage.writable || usage.count >= DAILY_FREE_RECRUIT_AD_LIMIT || !recordDailyFreeRecruitAd()) {
@@ -5635,24 +6203,28 @@
                 }
                 updateDailyFreeRecruitAdButton();
             }
-            const cost = freeAd ? 0 : (count === 1 ? 100 : 450);
+            const cost = freeAd ? 0 : (faction !== null ? 150 : count === 1 ? 100 : 450);
             if (state.gold < cost) {
                 showToastHTML(`${renderCurrencyIcon('gold', 'w-4 h-4')}<span>金元宝不足 ${cost}！</span>`);
                 return;
             }
             state.gold -= cost;
+            lastRecruitFaction = faction;
             sfx.starUp();
             updateHeaderUI();
 
             const pulls = [];
             for (let i = 0; i < count; i++) {
-                const picked = HERO_ROSTER_DB[Math.floor(Math.random() * HERO_ROSTER_DB.length)];
+                const tutorialPull = state.tutorialStep === 'recruit_draw' && count === 1 && !freeAd && faction === null;
+                const picked = tutorialPull ? HERO_ROSTER_DB.find(hero => hero.id === 'liubei') : pool[Math.floor(Math.random() * pool.length)];
                 const rec = state.roster[picked.id];
                 let isNew = false;
                 if (!rec.owned) { rec.owned = true; isNew = true; }
                 else { rec.shards += 10; }
                 pulls.push({ hero: picked, isNew });
             }
+            if (state.tutorialStep === 'recruit_draw') state.tutorialStep = 'recruit_return';
+            recordDailyTask('recruit');
 
             const newlyRecruitedHero = pulls.find(pull => pull.isNew)?.hero;
             if (newlyRecruitedHero) {
@@ -5682,11 +6254,12 @@
         continueRecruitFromSinglePull() {
             closeModal('modal-single-pull');
             this.openRecruitModal();
-            if (state.gold < 100) {
+            const cost = lastRecruitFaction === null ? 100 : 150;
+            if (state.gold < cost) {
                 showToast('金元宝不足，无法继续招募');
                 return;
             }
-            this.summonHeroes(1);
+            this.summonHeroes(1, false, lastRecruitFaction);
         },
 
         confirmSinglePullReturn() {
@@ -5738,6 +6311,8 @@
             if (rec.shards < req) return false;
             rec.shards -= req;
             rec.star += 1;
+            if (state.tutorialStep === 'star_upgrade' && heroId === 'liubei') state.tutorialStep = 'star_return';
+            recordDailyTask('star');
             sfx.starUp();
             // 升星时不自动播放武将大招/登场语音，仅播放清脆升星音效
             const starUpScreenOpen = !document.getElementById('modal-starup').classList.contains('hidden');
@@ -5773,6 +6348,11 @@
             }
             state.silver -= cost;
             state.troopLv += 1;
+            if (state.tutorialStep === 'easy_troops') {
+                state.stratagems.fire += 1;
+                state.tutorialStep = 'easy_tactic';
+                updateStratagemCountsUI();
+            }
             sfx.starUp();
             updateHeaderUI();
             renderBottomPartyStrip();
@@ -5932,6 +6512,7 @@
             const v = parseInt(document.getElementById('slider-voice').value, 10);
             sfx.bgmVol = b / 100;
             sfx.sfxVol = s / 100;
+            Object.values(sfx.effectSounds).forEach(audio => { audio.volume = sfx.sfxVol; });
             voiceActor.volume = v / 100;
             document.getElementById('lbl-bgm-vol').innerText = `${b}%`;
             document.getElementById('lbl-sfx-vol').innerText = `${s}%`;
@@ -6001,6 +6582,139 @@
         }
     };
 
+    const TUTORIAL_GUIDE = {
+        start: { selector: '#mainLobby button[onclick*="enterBattleFromLobby"]', text: '主公，请点击开始征战，先体验第一章节。', next: 'easy_select', check: () => state.screen === 'battle' },
+        easy_select: { selector: '#difficulty-easy', text: '首次挑战请选择简单难度。', next: 'easy_formation', check: () => state.difficulty === 'easy' },
+        easy_formation: { selector: '#modal-stage-intro button[onclick*="beginFormation"]', text: '选择前往布阵，准备派遣名将。', next: 'easy_slot3', check: () => document.getElementById('modal-stage-intro').classList.contains('hidden') },
+        easy_slot3: { selector: '#battle-canvas', slot: 2, text: '点击地图上的第3帅位，派遣孙尚香。', next: 'easy_assign3', check: () => state.selectedSlotIdx === 2 && !document.getElementById('modal-deploy').classList.contains('hidden') },
+        easy_assign3: { selector: '#deploy-options-grid button[onclick*="sunshangxiang"]', text: '选择孙尚香上阵。', next: 'easy_slot4', check: () => state.slots[2] === 'sunshangxiang' },
+        easy_slot4: { selector: '#battle-canvas', slot: 3, text: '再点击第4帅位，确认刘备上阵。', next: 'easy_assign4', check: () => state.selectedSlotIdx === 3 && !document.getElementById('modal-deploy').classList.contains('hidden') },
+        easy_assign4: { selector: '#deploy-options-grid button[onclick*="liubei"]', text: '选择刘备，守卫腹地。', next: 'easy_begin', check: () => state.slots[3] === 'liubei' && document.getElementById('modal-deploy').classList.contains('hidden') },
+        easy_begin: { selector: '#formation-dock button[onclick*="confirmStageStart"]', text: '两位名将已就位，点击立即迎战。', next: 'easy_troops', check: () => !state.preparingFormation },
+        easy_troops: { selector: '#btn-upgrade-troops', text: '消耗银两提升兵力，可增强名将战斗力。' },
+        easy_tactic: { selector: '#battleView button[onclick*="castOnMapStratagem"]', text: '已赠送火烧连营锦囊，点击释放它！', next: 'easy_wait_ult', check: () => activeTacticEvents.some(event => event.key === 'fire') },
+        easy_wait_ult: { text: '攻击敌军积攒怒气，等待一位名将的怒气充满。' },
+        easy_ult: { selector: () => `#bottom-party-strip [data-party-slot="${tutorialUltimateSlot()}"]`, text: '名将怒气已满，点击头像释放大招！' },
+        easy_win: { text: '继续守卫城池，击败首领完成第一场战斗。' },
+        easy_return: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '恭喜通关！点击返回大厅，解锁招募。', next: 'recruit_open', check: () => state.screen === 'lobby' },
+        easy_retry: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '请返回大厅，再次完成简单难度和战斗教学。', next: 'start', check: () => state.screen === 'lobby' },
+        recruit_open: { selector: '#mainLobby button[onclick*="openRecruitModal"]', text: '招募功能已解锁，点击招募。', next: 'recruit_draw', check: () => !document.getElementById('modal-recruit').classList.contains('hidden') },
+        recruit_draw: { selector: '#modal-recruit button[onclick*="summonHeroes(1)"]', text: '点击天下寻将，本次将获得刘备的10个碎片。' },
+        recruit_return: { selector: '#sp-action-buttons button[onclick*="confirmSinglePullReturn"]', text: '获得碎片后，点击返回大厅解锁升星。', next: 'star_open', check: () => document.getElementById('modal-single-pull').classList.contains('hidden') },
+        star_open: { selector: '#mainLobby button[onclick*="openStarUpModal"]', text: '升星功能已解锁，点击升星。', next: 'star_upgrade', check: () => !document.getElementById('modal-starup').classList.contains('hidden') },
+        star_upgrade: { selector: '#starup-btn-upgrade', text: '使用刘备碎片，将刘备升至2星。' },
+        star_return: { selector: '#modal-starup button[onclick*="closeModal"]', text: '升至5星还能觉醒，有惊喜哦！现在返回大厅。', next: 'normal_open', check: () => document.getElementById('modal-starup').classList.contains('hidden') },
+        normal_open: { selector: '#mainLobby button[onclick*="enterBattleFromLobby"]', text: '带上2星刘备和孙尚香，挑战第一章标准难度。', next: 'normal_select', check: () => state.screen === 'battle' },
+        normal_select: { selector: '#difficulty-normal', text: '请选择标准难度。', next: 'normal_formation', check: () => state.difficulty === 'normal' },
+        normal_formation: { selector: '#modal-stage-intro button[onclick*="beginFormation"]', text: '前往布阵，可自行调整上阵名将。', next: 'normal_begin', check: () => document.getElementById('modal-stage-intro').classList.contains('hidden') },
+        normal_begin: { selector: '#formation-dock button[onclick*="confirmStageStart"]', text: '可点击地图帅位调整阵容，准备好后开始挑战。' },
+        normal_win: { text: '挑战标准难度，结束后请返回大厅。' },
+        normal_return: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '挑战结束，请返回大厅继续了解功能。', next: 'bonds_open', check: () => state.screen === 'lobby' },
+        bonds_open: { selector: '#mainLobby button[onclick*="modal-bonds"]', text: '点击羁绊，了解名将组合。', next: 'bonds_close', check: () => !document.getElementById('modal-bonds').classList.contains('hidden') },
+        bonds_close: { selector: '#modal-bonds button[onclick*="closeModal"]', text: '集齐组合解锁奖励，全员上阵后获得战斗加成。', next: 'library_open', check: () => document.getElementById('modal-bonds').classList.contains('hidden') },
+        library_open: { selector: '#mainLobby button[onclick*="openHeroLibraryModal"]', text: '点击名将录，查看所有名将。', next: 'library_close', check: () => !document.getElementById('modal-hero-library').classList.contains('hidden') },
+        library_close: { selector: '#modal-hero-library button[onclick*="closeModal"]', text: '名将录可以查看武将资料、技能与觉醒立绘。', next: 'rank_open', check: () => document.getElementById('modal-hero-library').classList.contains('hidden') },
+        rank_open: { selector: '#lobby-campaign-status', text: '点击官阶与战绩，查看晋升之路。', next: 'rank_close', check: () => !document.getElementById('modal-rank').classList.contains('hidden') },
+        rank_close: { selector: '#modal-rank button[onclick*="closeModal"]', text: '连续困难三星通关章节可晋升官阶，获得攻击加成。', next: 'daily_open', check: () => document.getElementById('modal-rank').classList.contains('hidden') },
+        daily_open: { selector: '#lobby-daily-button', text: '点击每日任务，查看每日活动奖励。', next: 'daily_close', check: () => !document.getElementById('modal-daily-tasks').classList.contains('hidden') },
+        daily_close: { selector: '#modal-daily-tasks button[onclick*="closeModal"]', text: '每日完成指定任务，即自动获得金元宝。', next: 'achievement_open', check: () => document.getElementById('modal-daily-tasks').classList.contains('hidden') },
+        achievement_open: { selector: '#lobby-achievement-button', text: '点击主公成就，查看长期目标。', next: 'achievement_close', check: () => !document.getElementById('modal-achievements').classList.contains('hidden') },
+        achievement_close: { selector: '#modal-achievements button[onclick*="closeModal"]', text: '收集名将、觉醒、羁绊、通关与官阶成就均有奖励。', next: 'finish', check: () => document.getElementById('modal-achievements').classList.contains('hidden') },
+        finish: { selector: '#tutorial-finish', text: '祝主公早日登顶皇帝之位，一统天下！' }
+    };
+
+    function setTutorialStep(step) {
+        if (!TUTORIAL_STEPS.includes(step)) {
+            console.error('未知新手教程步骤：', step);
+            return;
+        }
+        state.tutorialStep = step;
+        saveLongTermProgress();
+        renderTutorial();
+    }
+
+    function tutorialTarget(guide) {
+        if (!guide || !guide.selector) return null;
+        return document.querySelector(typeof guide.selector === 'function' ? guide.selector() : guide.selector);
+    }
+
+    let renderedTutorialStep = null;
+    function renderTutorial() {
+        renderedTutorialStep = state.tutorialStep;
+        const layer = document.getElementById('tutorial-guide');
+        const highlight = document.getElementById('tutorial-highlight');
+        const message = document.getElementById('tutorial-message');
+        const guide = TUTORIAL_GUIDE[state.tutorialStep];
+        layer.classList.toggle('hidden', !guide);
+        if (!guide) return;
+        document.getElementById('tutorial-text').innerText = guide.text;
+        document.getElementById('tutorial-finish').classList.toggle('hidden', state.tutorialStep !== 'finish');
+        const target = tutorialTarget(guide);
+        if (!target || target.getClientRects().length === 0) {
+            highlight.style.display = 'none';
+            message.style.top = '12%';
+            return;
+        }
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const appRect = document.getElementById('app-container').getBoundingClientRect();
+        let rect = target.getBoundingClientRect();
+        if (guide.slot !== undefined) {
+            const point = NORM_SLOTS[guide.slot];
+            rect = { left: rect.left + rect.width * point.x - 30, top: rect.top + rect.height * point.y - 30, width: 60, height: 60 };
+        }
+        highlight.style.display = 'block';
+        highlight.style.left = `${rect.left - appRect.left - 3}px`;
+        highlight.style.top = `${rect.top - appRect.top - 3}px`;
+        highlight.style.width = `${rect.width + 6}px`;
+        highlight.style.height = `${rect.height + 6}px`;
+        message.style.top = rect.top - appRect.top < appRect.height / 2 ? '68%' : '12%';
+    }
+
+    function resumeTutorial() {
+        const step = state.tutorialStep;
+        if (step === 'easy_return') state.tutorialStep = 'recruit_open';
+        else if (step === 'easy_retry' || step.startsWith('easy_')) state.tutorialStep = 'start';
+        else if (step === 'recruit_return') state.tutorialStep = 'star_open';
+        else if (step === 'recruit_draw') state.tutorialStep = 'recruit_open';
+        else if (step === 'star_return') state.tutorialStep = 'normal_open';
+        else if (step === 'star_upgrade') state.tutorialStep = 'star_open';
+        else if (step === 'normal_return') state.tutorialStep = 'bonds_open';
+        else if (step.startsWith('normal_') && step !== 'normal_open') state.tutorialStep = 'normal_open';
+        else if (step.endsWith('_close')) state.tutorialStep = step.replace('_close', '_open');
+    }
+
+    window.GameApp.finishTutorial = function () {
+        if (state.tutorialStep === 'finish') setTutorialStep('done');
+    };
+
+    document.addEventListener('click', event => {
+        const step = state.tutorialStep;
+        const guide = TUTORIAL_GUIDE[step];
+        if (!guide) return;
+        if (step === 'normal_begin') {
+            const allowed = event.target.closest('#battle-canvas, #deploy-options-grid button, #modal-deploy button[onclick*="closeModal"], #modal-deploy button[onclick*="unequipCurrentSlot"], #formation-dock button[onclick*="confirmStageStart"]');
+            if (!allowed) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                showToast('请先完成布阵并开始挑战');
+                return;
+            }
+        } else if (guide.selector) {
+            const target = tutorialTarget(guide);
+            if (!target || !target.contains(event.target)) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                showToast('请先按照新手提示操作');
+                return;
+            }
+        }
+        setTimeout(() => {
+            if (step === 'normal_begin' && !state.preparingFormation) setTutorialStep('normal_win');
+            else if (guide.next && state.tutorialStep === step && guide.check && guide.check()) setTutorialStep(guide.next);
+            else if (state.tutorialStep !== step) renderTutorial();
+        }, 0);
+    }, true);
+
     [
         'claimStarReward', 'claimBondReward', 'buySelectedStratagem', 'castOnMapStratagem',
         'summonHeroes', 'doStarUp', 'upgradeTroops', 'unlockSlot6WithGold',
@@ -6020,18 +6734,13 @@
             sfx.bgm.pause();
         }
         else if (sfx.bgmStarted) sfx.init();
+        updateCinemaVideo();
     });
 
-    // 首次交互解锁音频并播报刘备登场语音（仅当直接点击主城空白处而非具体按钮时触发）
+    // 首次交互解锁音频。
     ['pointerdown', 'touchstart'].forEach(evtName => {
-        document.addEventListener(evtName, (e) => {
+        document.addEventListener(evtName, () => {
             sfx.init();
-            if (voiceActor.pendingInitialIntro) {
-                voiceActor.pendingInitialIntro = false;
-                if (state.screen === 'lobby' && (!e.target.closest || !e.target.closest('button'))) {
-                    voiceActor.speakHeroLine(state.lobbyHeroId, 'intro');
-                }
-            }
         }, { once: true, passive: true });
     });
 
@@ -6046,11 +6755,18 @@
             if (state.screen === 'lobby') {
                 updateAndDrawLobbyBg(rawDt);
             } else if (state.screen === 'battle') {
-                if (!state.paused && !state.preparingFormation && state.openModals === 0) {
+                if (!document.hidden && !state.paused && !state.preparingFormation && state.openModals === 0 &&
+                    !['easy_troops', 'easy_tactic', 'easy_ult'].includes(state.tutorialStep)) {
                     updateSimulation(rawDt * state.speed);
                 }
                 renderBattleCanvas();
             }
+            if (state.tutorialStep === 'easy_wait_ult' && state.openModals === 0 && activeTacticEvents.length === 0 &&
+                tutorialUltimateSlot() !== -1) {
+                setTutorialStep('easy_ult');
+            }
+            if (renderedTutorialStep !== state.tutorialStep) renderTutorial();
+            updateCinemaVideo();
         } catch (err) {
             console.error('Frame error recovered:', err);
         }
@@ -6059,6 +6775,7 @@
 
     // 立即安全初始化
     function bootGame() {
+        resumeTutorial();
         try { applyCustomUiIcons(); } catch (e) {}
         try { applyLanguageUI(); } catch (e) {}
         try { updateHeaderUI(); } catch (e) {}
@@ -6067,6 +6784,9 @@
         try { updateStratagemCountsUI(); } catch (e) {}
         try { window.GameApp.updateVoiceToggleUI(); } catch (e) {}
         try { preloadAllLocalAssets(); } catch (e) {}
+        saveLongTermProgress();
+        updateHeaderUI();
+        renderTutorial();
         requestAnimationFrame(mainLoop);
     }
 
