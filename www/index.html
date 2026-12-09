@@ -267,6 +267,10 @@
         #tutorial-dialogue strong { display: block; color: #facc15; margin-bottom: 0.2rem; }
         #tutorial-dialogue button { pointer-events: auto; margin-top: 0.35rem; }
         #tutorial-skip { display: block; color: #e7d2ab; text-decoration: underline; font-size: 0.6rem; }
+        #tutorial-message.tutorial-battle-wait #tutorial-adviser { width: clamp(54px, 17%, 70px); max-height: 82px; }
+        #tutorial-message.tutorial-battle-wait #tutorial-dialogue { font-size: 0.65rem; line-height: 1.15; padding: 0.3rem 0.5rem; }
+        #tutorial-message.tutorial-battle-wait #tutorial-dialogue strong { margin-bottom: 0.1rem; }
+        #tutorial-message.tutorial-battle-wait #tutorial-skip { margin-top: 0.1rem; line-height: 1.1; }
 
         .gold-btn {
             background: linear-gradient(180deg, #ffe09a 0%, #eaaa40 9%, #b66b1e 54%, #8a4218 100%);
@@ -366,8 +370,8 @@
                 min-height: 0;
             }
             #lobby-toy-model {
-                width: clamp(7.5rem, 27vh, 11rem);
-                height: clamp(7.5rem, 27vh, 11rem);
+                width: clamp(10rem, 32vh, 14rem);
+                height: clamp(10rem, 32vh, 14rem);
             }
             #lobby-campaign-status {
                 padding-top: 0.25rem;
@@ -380,12 +384,6 @@
             #lobby-chapter-strip > div {
                 width: 3.75rem;
                 height: 2.5rem;
-            }
-            #lobby-feed {
-                padding: 0.25rem 0.5rem;
-                margin-bottom: 0.375rem;
-                font-size: 8px;
-                line-height: 1.1;
             }
             #mainLobby nav {
                 padding-top: 0.25rem;
@@ -525,12 +523,9 @@
             </div>
         </div>
 
-        <!-- 右上：设置/语言快捷圆钮 + 竖排等宽半透明资源胶囊 -->
+        <!-- 右上：设置快捷圆钮 + 竖排等宽半透明资源胶囊 -->
         <div class="flex flex-col items-end space-y-1.5">
             <div class="flex items-center space-x-1.5">
-                <button onclick="window.GameApp.openModal('modal-lang')" class="slg-pill px-2 h-7 rounded-full flex items-center justify-center text-[10px] font-black text-amber-200 active:scale-90 cursor-pointer">
-                    🌐<span id="top-lang-short" class="ml-0.5">ZH</span>
-                </button>
                 <button onclick="window.GameApp.openSettingsModal()" class="slg-pill w-7 h-7 rounded-full flex items-center justify-center text-xs text-yellow-300 active:scale-90 relative cursor-pointer">
                     ⚙️
                     <span class="w-2 h-2 bg-emerald-400 rounded-full absolute top-0 right-0 border border-black"></span>
@@ -542,7 +537,7 @@
                 <!-- 金元宝胶囊 -->
                 <div onclick="window.GameApp.triggerAdReward('gold')" class="interactive-pill slg-pill h-6 min-w-[104px] pl-1 pr-1.5 rounded-full flex items-center justify-between cursor-pointer active:scale-95 relative">
                     <div class="flex items-center space-x-1">
-                        <span id="icon-gold" class="w-5 h-5 -ml-1.5 inline-flex items-center justify-center"></span>
+                        <span id="icon-gold" class="w-4 h-4 shrink-0 overflow-hidden inline-flex items-center justify-center"></span>
                         <span class="bg-emerald-500 text-white text-[9px] font-black w-3.5 h-3.5 rounded-full flex items-center justify-center shadow">+</span>
                     </div>
                     <span id="ui-gold" class="text-[11.5px] font-black text-white tabular-nums tracking-tight">600</span>
@@ -550,7 +545,7 @@
 
                 <!-- 银两胶囊 -->
                 <div class="interactive-pill slg-pill h-6 min-w-[104px] pl-1 pr-2 rounded-full flex items-center justify-between">
-                    <span id="icon-silver" class="w-5 h-5 -ml-1.5 inline-flex items-center justify-center"></span>
+                    <span id="icon-silver" class="w-4 h-4 shrink-0 overflow-hidden inline-flex items-center justify-center"></span>
                     <span id="ui-silver" class="text-[11.5px] font-black text-white tabular-nums tracking-tight">450</span>
                 </div>
             </div>
@@ -567,6 +562,7 @@
             <h1 data-i18n="app_title" class="font-guochao text-xl font-black text-yellow-300 stroke-label tracking-widest">
                 主公请留步
             </h1>
+            <button onclick="window.GameApp.openModal('modal-credits')" class="pointer-events-auto text-[9px] text-amber-100/75 underline">素材鸣谢</button>
         </div>
 
         <!-- 中央通透 3D 交互展示台（点击中央武将直接播放 assets/voices/{id}_intro.mp3） -->
@@ -579,7 +575,7 @@
             <div class="relative flex items-center justify-center">
                 <div onclick="window.GameApp.speakHeroLobbyLine()" class="relative flex flex-col items-center justify-center cursor-pointer" title="点击播放武将登场配音">
                     <div class="pedestal-glow absolute bottom-2 w-56 h-12 rounded-full non-blocking-hud"></div>
-                    <div id="lobby-toy-model" class="w-56 h-56 sm:w-60 sm:h-60 flex items-center justify-center toy-showcase-float"></div>
+                    <div id="lobby-toy-model" class="w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center toy-showcase-float"></div>
                 </div>
             </div>
 
@@ -610,7 +606,7 @@
             </div>
         </section>
 
-        <!-- 下部：章节切换卡片 + 3行SLG半透明战报滚动栏 + 古典胡桃木金边导航底座 -->
+        <!-- 下部：官阶、章节切换与导航 -->
         <div class="relative z-10 flex flex-col">
             <button id="lobby-campaign-status" onclick="window.GameApp.openRankModal()" class="mx-2.5 mb-2 slg-pill rounded-xl px-2.5 py-1.5 flex items-center justify-center gap-2 text-left active:scale-[0.99]">
                 <span id="lobby-rank-emblem" class="w-12 h-12 shrink-0 inline-flex items-center justify-center">🌾</span>
@@ -626,22 +622,6 @@
 
             <div class="px-2.5 mb-2">
                 <div id="lobby-chapter-strip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-            </div>
-
-            <!-- 3行半透明系统/战报滚动播报栏 -->
-            <div id="lobby-feed" class="mx-2.5 mb-2.5 slg-pill rounded-xl px-2.5 py-1.5 text-[10px] space-y-0.5 pointer-events-none">
-                <div class="flex items-center space-x-1.5 truncate">
-                    <span class="bg-sky-600 text-white text-[8.5px] font-black px-1 rounded shrink-0">系统</span>
-                    <span class="text-amber-200 truncate">点击中央 <b id="lobby-feed-hero" class="text-yellow-300">刘备</b> 可试听专属真人登场配音</span>
-                </div>
-                <div class="flex items-center space-x-1.5 truncate">
-                    <span class="bg-amber-600 text-white text-[8.5px] font-black px-1 rounded shrink-0">军情</span>
-                    <span id="lobby-feed-boss" class="text-stone-200 truncate">当前征战：【第一章 · 讨伐黄巾】首领 张角</span>
-                </div>
-                <div class="flex items-center space-x-1.5 truncate">
-                    <span class="bg-emerald-600 text-white text-[8.5px] font-black px-1 rounded shrink-0">提示</span>
-                    <span class="text-emerald-200 truncate">手动积攒怒气释放无双奥义，扭转战局</span>
-                </div>
             </div>
 
             <!-- 古典深胡桃木金边底座 + 向上破框溢出的圆形大图标 -->
@@ -704,21 +684,20 @@
             <div id="cinema-top-bar" class="non-blocking-hud hidden absolute top-0 inset-x-0 h-[22px] bg-black/95 border-b border-yellow-500/70 z-25"></div>
             <div id="cinema-bot-bar" class="non-blocking-hud hidden absolute bottom-0 inset-x-0 h-[22px] bg-black/95 border-t border-yellow-500/70 z-25"></div>
 
-            <!-- 左上第二行：当前波次 + 城防心形条 + 羁绊 -->
+            <!-- 左上第二行：当前波次和羁绊 -->
             <div class="formation-hidden absolute top-11 left-2.5 flex flex-wrap items-center gap-1 z-20 max-w-[66%]">
                 <span id="ui-wave-badge" class="slg-pill px-2 py-0.5 rounded-full text-[10px] font-black text-yellow-300">第 1/5 波</span>
-
-                <div class="slg-pill px-2 py-0.5 rounded-full flex items-center space-x-1">
-                    <span class="text-[10px]">❤️</span>
-                    <div class="w-10 h-1.5 bg-black/70 rounded-full overflow-hidden">
-                        <div id="ui-hp-bar" class="h-full bg-gradient-to-r from-red-500 to-emerald-400 transition-all duration-200" style="width: 100%"></div>
-                    </div>
-                    <span id="ui-hp-text" class="text-[9.5px] font-black text-white">100</span>
-                </div>
 
                 <button onclick="window.GameApp.openModal('modal-bonds')" class="slg-pill px-2 py-0.5 rounded-full text-[10px] font-black text-amber-200 flex items-center space-x-0.5 active:scale-95 cursor-pointer">
                     <img src="assets/ui/ui_bond_badge.png" alt="" class="w-4 h-4 object-contain"><span id="ui-bond-count">0</span>
                 </button>
+            </div>
+            <div id="castle-hp" class="non-blocking-hud absolute left-1/2 -translate-x-1/2 z-20 slg-pill px-2 py-0.5 rounded-full flex items-center space-x-1" style="top: calc(90% - 34px)">
+                <span class="text-[10px]">❤️</span>
+                <div class="w-10 h-1.5 bg-black/70 rounded-full overflow-hidden">
+                    <div id="ui-hp-bar" class="h-full bg-gradient-to-r from-red-500 to-emerald-400 transition-all duration-200" style="width: 100%"></div>
+                </div>
+                <span id="ui-hp-text" class="text-[9.5px] font-black text-white">100</span>
             </div>
 
             <!-- 激活羁绊浮标 -->
@@ -1137,77 +1116,55 @@
         </div>
     </div>
 
-    <!-- 弹窗：系统设置 & MP3检测 -->
+    <!-- 弹窗：系统设置 -->
     <div id="modal-settings" class="modal-backdrop hidden absolute inset-0 bg-black/90 flex items-center justify-center p-3.5">
         <div class="wood-panel w-full max-w-sm rounded-2xl p-4 border-2 border-yellow-400 shadow-2xl flex flex-col max-h-[88%]">
             <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-2.5 shrink-0">
                 <div class="flex items-center space-x-1.5">
                     <span class="text-lg">⚙️</span>
-                    <h3 class="font-guochao text-base font-black text-yellow-300">⚙️ 设置与语音 · v23</h3>
+                    <h3 class="font-guochao text-base font-black text-yellow-300">设置</h3>
                 </div>
                 <button onclick="window.GameApp.closeModal('modal-settings')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
 
             <div class="space-y-2.5 overflow-y-auto no-scrollbar text-xs">
-                <div class="bg-amber-950/85 border border-yellow-400/80 rounded-xl p-2.5 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-black text-yellow-300">🎙️ 真人MP3配音</span>
-                        <button id="btn-voice-toggle" onclick="window.GameApp.toggleVoiceActor()" class="emerald-btn px-3 py-1 rounded-xl font-black text-xs">
-                            ON
-                        </button>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between text-[11px] font-bold text-amber-200 mb-1">
-                            <span>🗣️ 人声音量</span>
-                            <span id="lbl-voice-vol" class="text-yellow-300">100%</span>
-                        </div>
-                        <input id="slider-voice" type="range" min="0" max="100" value="100" oninput="window.GameApp.updateVolumes()" class="vol-slider w-full">
-                    </div>
-
-                    <div class="flex items-center justify-between text-[10px] text-amber-200/85 pt-0.5 gap-1">
-                        <span id="voice-engine-status" class="truncate">MP3 语音库</span>
-                        <div class="flex space-x-1 shrink-0">
-                            <button onclick="window.GameApp.testVoice('liubei', 'intro')" class="emerald-btn px-2 py-1 rounded-lg font-black text-[9.5px]">
-                                🔊 刘备
-                            </button>
-                            <button onclick="window.GameApp.testVoice('guanyu', 'ult')" class="gold-btn px-2 py-1 rounded-lg font-black text-[9.5px]">
-                                🔊 关羽
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="bg-stone-950/85 border border-amber-600/50 rounded-xl p-2.5 space-y-2">
                     <div>
-                        <div class="flex justify-between text-[11px] font-bold text-amber-200 mb-1">
-                            <span>🎵 BGM</span>
-                            <span id="lbl-bgm-vol" class="text-yellow-300">55%</span>
+                        <div class="flex justify-between items-center text-[11px] font-bold text-amber-200 mb-1">
+                            <span>🎵 背景音乐 <span id="lbl-bgm-vol" class="text-yellow-300">55%</span></span>
+                            <button id="btn-bgm-toggle" onclick="window.GameApp.toggleAudio('bgm')"></button>
                         </div>
-                        <input id="slider-bgm" type="range" min="0" max="100" value="55" oninput="window.GameApp.updateVolumes()" class="vol-slider w-full">
-                        <div class="text-[9px] text-amber-100/75 mt-1">音乐：Asian String Suite · BossLevelVGM · CC BY 3.0</div>
-                        <div class="text-[9px] text-amber-100/75">来源：opengameart.org/content/asian-string-suite</div>
-                        <div class="text-[9px] text-amber-100/75">许可：creativecommons.org/licenses/by/3.0/</div>
-                        <div class="text-[9px] text-amber-100/75 mt-1">冰冻特效及音效：vinish.dev · CC BY 4.0</div>
-                        <div class="text-[9px] text-amber-100/75">来源：vinish.dev/free-vfx · vinish.dev/free-sound-effects</div>
-                        <div class="text-[9px] text-amber-100/75">许可：creativecommons.org/licenses/by/4.0/</div>
-                        <div class="text-[9px] text-amber-100/75">雷电素材：OpenGameArt.org/content/lightning-animation · CC0（缩放、重新排列）</div>
+                        <input id="slider-bgm" aria-label="背景音乐音量" type="range" min="0" max="100" value="55" oninput="window.GameApp.updateVolumes()" class="vol-slider w-full">
                     </div>
                     <div>
-                        <div class="flex justify-between text-[11px] font-bold text-amber-200 mb-1">
-                            <span>🔊 SFX</span>
-                            <span id="lbl-sfx-vol" class="text-yellow-300">85%</span>
+                        <div class="flex justify-between items-center text-[11px] font-bold text-amber-200 mb-1">
+                            <span>🔊 游戏音效 <span id="lbl-sfx-vol" class="text-yellow-300">85%</span></span>
+                            <button id="btn-sfx-toggle" onclick="window.GameApp.toggleAudio('sfx')"></button>
                         </div>
-                        <input id="slider-sfx" type="range" min="0" max="100" value="85" oninput="window.GameApp.updateVolumes()" class="vol-slider w-full">
+                        <input id="slider-sfx" aria-label="游戏音效音量" type="range" min="0" max="100" value="85" oninput="window.GameApp.updateVolumes()" class="vol-slider w-full">
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center text-[11px] font-bold text-amber-200 mb-1">
+                            <span>🎙️ 人物音效 <span id="lbl-voice-vol" class="text-yellow-300">100%</span></span>
+                            <button id="btn-voice-toggle" onclick="window.GameApp.toggleVoiceActor()"></button>
+                        </div>
+                        <input id="slider-voice" aria-label="人物音效音量" type="range" min="0" max="100" value="100" oninput="window.GameApp.updateVolumes()" class="vol-slider w-full">
                     </div>
                 </div>
-
-                <button onclick="window.GameApp.openAssetDiagnosticModal()" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs flex items-center justify-between px-3">
-                    <span>🖼️ 素材 & MP3 检测</span>
-                    <span id="settings-asset-summary" class="bg-black/40 px-2 py-0.5 rounded text-[10px] text-yellow-300">...</span>
-                </button>
-
+                <div class="bg-stone-950/85 border border-amber-600/50 rounded-xl p-2.5">
+                    <div class="font-black text-amber-200 mb-2">🌐 语言</div>
+                    <div id="lang-list" class="space-y-1.5"></div>
+                </div>
             </div>
+        </div>
+    </div>
+
+    <div id="modal-credits" class="modal-backdrop hidden absolute inset-0 bg-black/90 flex items-center justify-center p-4">
+        <div class="wood-panel w-full max-w-sm rounded-2xl p-4 border-2 border-amber-400 text-xs text-amber-100 space-y-2">
+            <div class="flex justify-between items-center"><h3 class="font-black text-yellow-300">素材鸣谢</h3><button onclick="window.GameApp.closeModal('modal-credits')" aria-label="关闭素材鸣谢">✕</button></div>
+            <p>音乐：Asian String Suite · BossLevelVGM · CC BY 3.0<br>来源：opengameart.org/content/asian-string-suite<br>许可：creativecommons.org/licenses/by/3.0/</p>
+            <p>冰冻特效及音效：vinish.dev · CC BY 4.0<br>来源：vinish.dev/free-vfx · vinish.dev/free-sound-effects<br>许可：creativecommons.org/licenses/by/4.0/</p>
+            <p>雷电素材：OpenGameArt.org/content/lightning-animation · CC0（缩放、重新排列）</p>
         </div>
     </div>
 
@@ -1243,17 +1200,6 @@
             <button onclick="window.GameApp.rescanLocalAssets()" class="gold-btn w-full py-2.5 rounded-xl font-black text-xs mt-2.5 shrink-0">
                 🔄 重新扫描
             </button>
-        </div>
-    </div>
-
-    <!-- 弹窗：7国语言切换 -->
-    <div id="modal-lang" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-4">
-        <div class="wood-panel w-full max-w-xs rounded-2xl p-4 border-2 border-amber-400 shadow-2xl">
-            <div class="flex justify-between items-center border-b border-amber-700/60 pb-2 mb-3">
-                <h3 class="font-guochao text-base font-black text-yellow-300">🌐 Language</h3>
-                <button onclick="window.GameApp.closeModal('modal-lang')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
-            </div>
-            <div id="lang-list" class="space-y-1.5 text-xs"></div>
         </div>
     </div>
 
@@ -1965,10 +1911,7 @@
         { code: 'zh-CN', short: 'ZH', name: '简体中文', flag: '🇨🇳' },
         { code: 'zh-TW', short: '繁', name: '繁體中文', flag: '🇹🇼' },
         { code: 'en',    short: 'EN', name: 'English', flag: '🇺🇸' },
-        { code: 'ja',    short: 'JP', name: '日本語', flag: '🇯🇵' },
-        { code: 'ko',    short: 'KR', name: '한국어', flag: '🇰🇷' },
-        { code: 'ms',    short: 'BM', name: 'Bahasa Melayu', flag: '🇲🇾' },
-        { code: 'th',    short: 'TH', name: 'ภาษาไทย', flag: '🇹🇭' }
+        { code: 'ja',    short: 'JP', name: '日本語', flag: '🇯🇵' }
     ];
 
     const I18N_DICT = {
@@ -2049,8 +1992,11 @@
     class EpicAudioEngine {
         constructor() {
             this.ctx = null;
+            this.sfxMaster = null;
             this.bgmVol = 0.55;
             this.sfxVol = 0.85;
+            this.bgmEnabled = true;
+            this.sfxEnabled = true;
             this.bgm = new Audio('assets/music/asian-strings.mp3');
             this.bgm.loop = true;
             this.bgm.preload = 'auto';
@@ -2079,7 +2025,12 @@
             try {
                 if (!this.ctx) {
                     const AC = window.AudioContext || window.webkitAudioContext;
-                    if (AC) this.ctx = new AC();
+                    if (AC) {
+                        this.ctx = new AC();
+                        this.sfxMaster = this.ctx.createGain();
+                        this.sfxMaster.gain.value = this.sfxEnabled ? 1 : 0;
+                        this.sfxMaster.connect(this.ctx.destination);
+                    }
                 }
                 if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
                 if (this.bgm.paused && !this.bgmStarting && !this.bgmFailed && !document.hidden) {
@@ -2107,7 +2058,7 @@
             showToast('特效音频无法播放，请检查游戏资源和音频设置');
         }
         playEffectSound(name) {
-            if (this.sfxVol <= 0.01 || this.failedEffectSounds.has(name)) return;
+            if (!this.sfxEnabled || this.sfxVol <= 0.01 || this.failedEffectSounds.has(name)) return;
             const audio = this.effectSounds[name];
             const token = (this.effectPlayTokens[name] || 0) + 1;
             this.effectPlayTokens[name] = token;
@@ -2123,7 +2074,7 @@
             }
         }
         tone(freq, type, dur, vol = 0.14, slide = null, delay = 0) {
-            if (this.sfxVol <= 0.01) return;
+            if (!this.sfxEnabled || this.sfxVol <= 0.01) return;
             try {
                 this.init();
                 if (!this.ctx) return;
@@ -2136,13 +2087,13 @@
                 gain.gain.setValueAtTime(vol * this.sfxVol, now);
                 gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
                 osc.connect(gain);
-                gain.connect(this.ctx.destination);
+                gain.connect(this.sfxMaster);
                 osc.start(now);
                 osc.stop(now + dur + 0.02);
             } catch (e) {}
         }
         noise(dur, vol = 0.14, freq = 1400, filterType = 'bandpass', delay = 0) {
-            if (this.sfxVol <= 0.01) return;
+            if (!this.sfxEnabled || this.sfxVol <= 0.01) return;
             try {
                 this.init();
                 if (!this.ctx) return;
@@ -2161,7 +2112,7 @@
                 gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
                 src.connect(filter);
                 filter.connect(gain);
-                gain.connect(this.ctx.destination);
+                gain.connect(this.sfxMaster);
                 src.start(now);
                 src.stop(now + dur + 0.02);
             } catch (e) {}
@@ -2240,10 +2191,44 @@
 
         updateBgmVolume() {
             const ducking = (activeCinemaEvents.length > 0 || activeTacticEvents.length > 0 || (voiceActor.currentAudio && !voiceActor.currentAudio.paused)) ? 0.22 : 1;
-            this.bgm.volume = state.screen === 'battle' && state.paused ? 0 : this.bgmVol * 0.4 * ducking;
+            this.bgm.volume = !this.bgmEnabled || (state.screen === 'battle' && state.paused) ? 0 : this.bgmVol * 0.4 * ducking;
         }
     }
     const sfx = new EpicAudioEngine();
+
+    const AUDIO_SETTINGS_KEY = 'sg_td_v210_audio_settings';
+    function restoreAudioSettings() {
+        try {
+            const raw = localStorage.getItem(AUDIO_SETTINGS_KEY);
+            if (!raw) return;
+            const settings = JSON.parse(raw);
+            const validVolume = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
+            if (!settings || typeof settings.bgmEnabled !== 'boolean' || typeof settings.sfxEnabled !== 'boolean' ||
+                !validVolume(settings.bgmVol) || !validVolume(settings.sfxVol) || !validVolume(settings.voiceVol)) {
+                throw new Error('Invalid audio settings');
+            }
+            sfx.bgmEnabled = settings.bgmEnabled;
+            sfx.sfxEnabled = settings.sfxEnabled;
+            sfx.bgmVol = settings.bgmVol;
+            sfx.sfxVol = settings.sfxVol;
+            voiceActor.volume = settings.voiceVol;
+        } catch (error) {
+            console.error('无法读取音频设置：', error);
+            showToast('音频设置读取失败，请重新设置');
+        }
+    }
+
+    function saveAudioSettings() {
+        try {
+            localStorage.setItem(AUDIO_SETTINGS_KEY, JSON.stringify({
+                bgmEnabled: sfx.bgmEnabled, sfxEnabled: sfx.sfxEnabled,
+                bgmVol: sfx.bgmVol, sfxVol: sfx.sfxVol, voiceVol: voiceActor.volume
+            }));
+        } catch (error) {
+            console.error('无法保存音频设置：', error);
+            showToast('音频设置保存失败，请检查设备存储空间');
+        }
+    }
 
     /**
      * ============================================================================
@@ -2610,6 +2595,7 @@
         maxHp: 100,
         silver: 450,
         gold: 600,
+        dailyGoldAdDate: '',
         troopLv: 1,
         speed: 1,
         autoUlt: false, // 默认关闭自动大招，需玩家手动点击或主动开启
@@ -2690,8 +2676,6 @@
     }
 
     try {
-        const savedLang = localStorage.getItem('sg_td_v210_lang');
-        if (savedLang) state.lang = savedLang;
         const savedDifficulty = localStorage.getItem('sg_td_v210_difficulty');
         if (savedDifficulty && DIFFICULTIES[savedDifficulty]) state.difficulty = savedDifficulty;
     } catch (e) {}
@@ -2833,6 +2817,7 @@
                 roster: state.roster,
                 silver: state.silver,
                 gold: state.gold,
+                dailyGoldAdDate: state.dailyGoldAdDate,
                 slot5Unlocked: state.slot5Unlocked,
                 slot6Unlocked: state.slot6Unlocked,
                 claimedStarRewards: [...state.claimedStarRewards],
@@ -2884,6 +2869,8 @@
                 (progress.claimedAchievements !== undefined && !validRewards(progress.claimedAchievements, achievementIds)) ||
                 (progress.dailyTasks !== undefined && (!progress.dailyTasks || !/^\d{4}-\d{2}-\d{2}$/.test(progress.dailyTasks.date) ||
                     !validRewards(progress.dailyTasks.completed, DAILY_TASKS.map(task => task.id)))) ||
+                (progress.dailyGoldAdDate !== undefined && (typeof progress.dailyGoldAdDate !== 'string' ||
+                    (progress.dailyGoldAdDate !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(progress.dailyGoldAdDate)))) ||
                 (progress.tutorialStep !== undefined && !TUTORIAL_STEPS.includes(progress.tutorialStep)) ||
                 !Array.isArray(progress.chapterStars) || progress.chapterStars.length !== CHAPTERS.length ||
                 !progress.chapterStars.every(stars => isCount(stars) && stars <= 3) || !isCount(progress.endlessCycle) ||
@@ -2893,6 +2880,7 @@
             }
             HERO_ROSTER_DB.forEach(hero => { state.roster[hero.id] = progress.roster[hero.id]; });
             state.gold = progress.gold;
+            state.dailyGoldAdDate = progress.dailyGoldAdDate || '';
             state.silver = progress.silver;
             state.slot5Unlocked = progress.slot5Unlocked;
             state.slot6Unlocked = progress.slot6Unlocked;
@@ -3180,6 +3168,7 @@
     ];
 
     let waypointsPx = [];
+    let tutorialBossArrived = false;
     let slotsPx = [];
 
     function resizeBattleCanvas() {
@@ -3546,6 +3535,10 @@
             });
             document.getElementById('boss-hud').classList.remove('hidden');
             document.getElementById('boss-hud-name').innerText = `👹 ${chObj.bossTitle} · ${chObj.bossName}`;
+            if (state.tutorialStep.startsWith('easy_') || state.tutorialStep.startsWith('normal_')) {
+                tutorialBossArrived = true;
+                if (['easy_wait_ult', 'easy_win', 'normal_win'].includes(state.tutorialStep)) renderTutorial();
+            }
             return;
         }
 
@@ -4392,26 +4385,6 @@
             }
         }
 
-        const hpRatio = Math.max(0, state.hp / state.maxHp);
-        ctx.save();
-        ctx.fillStyle = 'rgba(18, 24, 34, 0.82)';
-        ctx.strokeStyle = hpRatio > 0.35 ? 'rgba(52, 211, 153, 0.85)' : 'rgba(239, 68, 68, 0.95)';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(gateX - 28, gateY - 34, 56, 13, 6.5);
-        else ctx.rect(gateX - 28, gateY - 34, 56, 13);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = hpRatio > 0.35 ? '#10b981' : '#ef4444';
-        ctx.fillRect(gateX - 25, gateY - 31, 50 * hpRatio, 7);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 7.5px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`🛡️${state.hp}`, gateX, gateY - 27.5);
-        ctx.restore();
-
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
@@ -4683,7 +4656,6 @@
     function refreshLobbyUI() {
         const h = HERO_ROSTER_DB.find(x => x.id === state.lobbyHeroId) || HERO_ROSTER_DB[0];
         const rec = state.roster[h.id];
-        const chObj = CHAPTERS[state.chapterIdx];
         const ownedCount = HERO_ROSTER_DB.filter(hero => state.roster[hero.id].owned).length;
         const libraryTotal = document.getElementById('lobby-lib-total');
         const libraryCount = document.getElementById('lobby-lib-count');
@@ -4710,14 +4682,8 @@
         const nameEl = document.getElementById('lobby-hero-name');
         if (nameEl) nameEl.innerText = h.name;
 
-        const feedHero = document.getElementById('lobby-feed-hero');
-        if (feedHero) feedHero.innerText = h.name;
-
         const starsEl = document.getElementById('lobby-hero-stars');
         if (starsEl) starsEl.innerText = rec.owned ? `${'★'.repeat(rec.star)}${'☆'.repeat(5 - rec.star)}` : '🔒';
-
-        const feedBoss = document.getElementById('lobby-feed-boss');
-        if (feedBoss) feedBoss.innerHTML = `当前征战：【${chObj.fullName}】关底首领 <b class="text-red-300">${chObj.bossName}</b>`;
 
         const chapStrip = document.getElementById('lobby-chapter-strip');
         if (chapStrip) {
@@ -4769,10 +4735,6 @@
             const k = el.getAttribute('data-i18n');
             if (k) el.innerText = t(k);
         });
-        const langObj = LANG_LIST.find(l => l.code === state.lang) || LANG_LIST[0];
-        const langShort = document.getElementById('top-lang-short');
-        if (langShort) langShort.innerText = langObj.short;
-
         updateAutoUltButton();
 
         const ownedCount = Object.values(state.roster).filter(r => r.owned).length;
@@ -4784,11 +4746,11 @@
         const langListEl = document.getElementById('lang-list');
         if (langListEl) {
             langListEl.innerHTML = LANG_LIST.map(l => `
-                <button onclick="window.GameApp.switchLanguage('${l.code}')" class="w-full p-2.5 rounded-xl border flex items-center justify-between cursor-pointer ${
-                    l.code === state.lang ? 'bg-amber-800/90 border-yellow-400 text-white font-black' : 'bg-stone-950/80 border-stone-700 text-amber-200 font-bold'
+                <button ${l.code === 'zh-CN' ? `onclick="window.GameApp.switchLanguage('${l.code}')"` : 'disabled'} class="w-full p-2 rounded-xl border flex items-center justify-between ${
+                    l.code === 'zh-CN' ? 'bg-amber-800/90 border-yellow-400 text-white font-black cursor-pointer' : 'bg-stone-950/80 border-stone-700 text-stone-400 font-bold cursor-not-allowed'
                 }">
                     <span class="flex items-center space-x-2"><span class="text-base">${l.flag}</span><span>${l.name}</span></span>
-                    <span>${l.code === state.lang ? '✅' : ''}</span>
+                    <span>${l.code === 'zh-CN' ? '✅' : 'Coming soon'}</span>
                 </button>
             `).join('');
         }
@@ -5348,6 +5310,7 @@
     }
 
     function resetChapterFormation() {
+        tutorialBossArrived = false;
         state.troopLv = 1;
         state.wave = 1;
         state.tempSpdTimer = 0;
@@ -5580,6 +5543,16 @@
     let adInterval = null;
 
     function triggerAdReward(type) {
+        if (type === 'gold') {
+            if (!progressSaveAvailable) {
+                showToast('游戏存档不可用，暂时无法领取金元宝');
+                return;
+            }
+            if (state.dailyGoldAdDate === getLocalDateKey()) {
+                showToast('今日广告金元宝已领取，请明日再来');
+                return;
+            }
+        }
         if (type === 'summon') {
             const usage = readDailyFreeRecruitAdUsage();
             if (!usage.writable) {
@@ -6451,7 +6424,21 @@
             if (pendingAdType === 'slot6') closeModal('modal-slot6');
 
             if (pendingAdType === 'gold') {
+                if (!progressSaveAvailable || state.dailyGoldAdDate === getLocalDateKey()) {
+                    pendingAdType = null;
+                    showToast(progressSaveAvailable ? '今日广告金元宝已领取，请明日再来' : '游戏存档不可用，暂时无法领取金元宝');
+                    return;
+                }
+                const previousGold = state.gold;
+                const previousDate = state.dailyGoldAdDate;
                 state.gold += 100;
+                state.dailyGoldAdDate = getLocalDateKey();
+                if (!saveLongTermProgress()) {
+                    state.gold = previousGold;
+                    state.dailyGoldAdDate = previousDate;
+                    pendingAdType = null;
+                    return;
+                }
                 showToastHTML(`${renderCurrencyIcon('gold', 'w-4 h-4')}<span>+100 金元宝</span>`);
             } else if (pendingAdType === 'speed3x') {
                 state.speed = 3;
@@ -6507,17 +6494,19 @@
         },
 
         switchLanguage(code) {
+            if (code !== 'zh-CN') {
+                showToast('该语言尚未开放');
+                return;
+            }
             state.lang = code;
             try { localStorage.setItem('sg_td_v210_lang', code); } catch (e) {}
             sfx.click();
             applyLanguageUI();
-            closeModal('modal-lang');
         },
 
         openSettingsModal() {
             sfx.click();
-            refreshAssetBadges();
-            this.updateVoiceToggleUI();
+            this.updateAudioSettingsUI();
             openModal('modal-settings');
         },
 
@@ -6531,9 +6520,25 @@
         toggleVoiceActor() {
             sfx.click();
             voiceActor.enabled = !voiceActor.enabled;
-            try { localStorage.setItem('sg_td_v210_voice', voiceActor.enabled ? '1' : '0'); } catch (e) {}
+            try {
+                localStorage.setItem('sg_td_v210_voice', voiceActor.enabled ? '1' : '0');
+            } catch (error) {
+                console.error('无法保存人物音效开关：', error);
+                showToast('人物音效设置保存失败');
+            }
             if (!voiceActor.enabled) voiceActor.stopCurrent();
-            this.updateVoiceToggleUI();
+            this.updateAudioSettingsUI();
+        },
+
+        toggleAudio(type) {
+            if (type === 'bgm') sfx.bgmEnabled = !sfx.bgmEnabled;
+            else if (type === 'sfx') sfx.sfxEnabled = !sfx.sfxEnabled;
+            else {
+                console.error('未知音频类型：', type);
+                return;
+            }
+            this.updateAudioSettingsUI();
+            saveAudioSettings();
         },
 
         updateVolumes() {
@@ -6542,21 +6547,33 @@
             const v = parseInt(document.getElementById('slider-voice').value, 10);
             sfx.bgmVol = b / 100;
             sfx.sfxVol = s / 100;
-            Object.values(sfx.effectSounds).forEach(audio => { audio.volume = sfx.sfxVol; });
             voiceActor.volume = v / 100;
-            document.getElementById('lbl-bgm-vol').innerText = `${b}%`;
-            document.getElementById('lbl-sfx-vol').innerText = `${s}%`;
-            document.getElementById('lbl-voice-vol').innerText = `${v}%`;
+            this.updateAudioSettingsUI();
+            saveAudioSettings();
         },
 
-        updateVoiceToggleUI() {
-            const btn = document.getElementById('btn-voice-toggle');
-            if (btn) {
-                btn.innerText = voiceActor.enabled ? 'ON' : 'OFF';
-                btn.className = voiceActor.enabled
+        updateAudioSettingsUI() {
+            const settings = [
+                ['bgm', sfx.bgmEnabled, sfx.bgmVol],
+                ['sfx', sfx.sfxEnabled, sfx.sfxVol],
+                ['voice', voiceActor.enabled, voiceActor.volume]
+            ];
+            settings.forEach(([name, enabled, volume]) => {
+                const btn = document.getElementById(`btn-${name}-toggle`);
+                btn.innerText = enabled ? '开' : '关';
+                btn.setAttribute('aria-pressed', String(enabled));
+                btn.setAttribute('aria-label', `${name === 'bgm' ? '背景音乐' : name === 'sfx' ? '游戏音效' : '人物音效'}开关`);
+                btn.className = enabled
                     ? 'emerald-btn px-3 py-1 rounded-xl font-black text-xs'
                     : 'bg-stone-800 border border-stone-600 text-stone-400 px-3 py-1 rounded-xl font-black text-xs';
-            }
+                const percent = Math.round(volume * 100);
+                document.getElementById(`slider-${name}`).value = percent;
+                document.getElementById(`lbl-${name}-vol`).innerText = `${percent}%`;
+            });
+            sfx.updateBgmVolume();
+            if (sfx.sfxMaster) sfx.sfxMaster.gain.value = sfx.sfxEnabled ? 1 : 0;
+            Object.values(sfx.effectSounds).forEach(audio => { audio.volume = sfx.sfxEnabled ? sfx.sfxVol : 0; });
+            if (voiceActor.currentAudio) voiceActor.currentAudio.volume = voiceActor.enabled ? voiceActor.volume : 0;
         },
 
         openAssetDiagnosticModal() {
@@ -6625,12 +6642,12 @@
         easy_move2: { selector: '#battle-canvas', slot: 1, text: '战阵可随机应变。主公请点第2帅位，试着为刘备换位。', next: 'easy_move_liubei', check: () => state.selectedSlotIdx === 1 && !document.getElementById('modal-deploy').classList.contains('hidden') },
         easy_move_liubei: { selector: '#deploy-options-grid button[onclick*="liubei"]', text: '再选已上阵的刘备，即可将他从第4位移至第2位。', next: 'easy_begin', check: () => state.slots[1] === 'liubei' && document.getElementById('modal-deploy').classList.contains('hidden') },
         easy_begin: { selector: '#formation-dock button[onclick*="confirmStageStart"]', text: '阵势已定，请主公下令迎战！', next: 'easy_hp', check: () => !state.preparingFormation },
-        easy_hp: { selector: '#ui-hp-text', info: true, text: '主公，此处是城池血量。敌军抵达城池或攻击城池会使其下降；降至零便会战败，务必守住！', next: 'easy_troops' },
+        easy_hp: { selector: '#castle-hp', info: true, text: '主公，城池上方是城池血量。敌军抵达或攻击城池会使其下降；降至零便会战败，务必守住！', next: 'easy_troops' },
         easy_troops: { selector: '#btn-upgrade-troops', text: '请主公消耗银两提升兵力，增强我军名将的战力。' },
         easy_tactic: { selector: '#battleView button[onclick*="castOnMapStratagem"]', text: '亮备下了一枚火烧连营锦囊，请主公点它释放，焚烧敌军！', next: 'easy_wait_ult', check: () => activeTacticEvents.some(event => event.key === 'fire') },
-        easy_wait_ult: { text: '名将攻击时会积攒怒气，主公稍候，待怒气满后便可施展绝技。' },
+        easy_wait_ult: { text: () => tutorialBossArrived ? '主公，第五波的大首领已出场！这是最后一波，击败他便可通关。' : '名将攻击时会积攒怒气，主公稍候，待怒气满后便可施展绝技。' },
         easy_ult: { selector: () => `#bottom-party-strip [data-party-slot="${tutorialUltimateSlot()}"]`, text: '名将怒气已满！请主公点击头像，释放无双大招。' },
-        easy_win: { text: '主公，请继续守卫城池，击退敌军首领！' },
+        easy_win: { text: () => tutorialBossArrived ? '主公，第五波的大首领已出场！这是最后一波，击败他便可通关。' : '主公，请继续守卫城池，击退敌军首领！' },
         easy_return: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '主公旗开得胜！请返回大厅，招揽更多英才。', next: 'recruit_open', check: () => state.screen === 'lobby' },
         easy_retry: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '胜败乃兵家常事，请主公返回大厅，重整旗鼓再战。', next: 'start', check: () => state.screen === 'lobby' },
         recruit_open: { selector: '#mainLobby button[onclick*="openRecruitModal"]', text: '招募已开放，请主公点击招募，广纳天下英才。', next: 'recruit_info', check: () => !document.getElementById('modal-recruit').classList.contains('hidden') },
@@ -6650,7 +6667,7 @@
         normal_select: { selector: '#difficulty-normal', text: '主公，请选择标准难度。', next: 'normal_formation', check: () => state.difficulty === 'normal' },
         normal_formation: { selector: '#modal-stage-intro button[onclick*="beginFormation"]', text: '请前往布阵，主公可自行调整上阵名将。', next: 'normal_begin', check: () => document.getElementById('modal-stage-intro').classList.contains('hidden') },
         normal_begin: { selector: '#formation-dock button[onclick*="confirmStageStart"]', text: '主公可点击帅位调整阵容，准备妥当便可迎战。' },
-        normal_win: { text: '主公请挑战标准难度，战斗结束后返回大厅。' },
+        normal_win: { text: () => tutorialBossArrived ? '主公，第五波的大首领已出场！这是最后一波，击败他便可通关。' : '主公请挑战标准难度，战斗结束后返回大厅。' },
         normal_return: { selector: '#modal-result button[onclick*="returnToMainLobby"]', text: '战事已了，请主公返回大厅，亮再介绍其他要事。', next: 'bonds_open', check: () => state.screen === 'lobby' },
         bonds_open: { selector: '#mainLobby button[onclick*="modal-bonds"]', text: '名将之间亦有渊源，请主公点击羁绊。', next: 'bonds_info', check: () => !document.getElementById('modal-bonds').classList.contains('hidden') },
         bonds_info: { selector: '#bonds-modal-list > div:first-child', info: true, text: '这里列出组合、成员与加成。已招募的名字为亮色；集齐成员后，灰色图片变为彩色并可点击放大。', next: 'bonds_rewards' },
@@ -6691,7 +6708,7 @@
         const guide = TUTORIAL_GUIDE[state.tutorialStep];
         layer.classList.toggle('hidden', !guide);
         if (!guide) return;
-        document.getElementById('tutorial-text').innerText = guide.text;
+        document.getElementById('tutorial-text').innerText = typeof guide.text === 'function' ? guide.text() : guide.text;
         document.getElementById('tutorial-next').classList.toggle('hidden', !guide.info);
         document.getElementById('tutorial-finish').classList.toggle('hidden', state.tutorialStep !== 'finish');
         const target = tutorialTarget(guide);
@@ -6707,6 +6724,8 @@
         const layer = document.getElementById('tutorial-guide');
         const highlight = document.getElementById('tutorial-highlight');
         const message = document.getElementById('tutorial-message');
+        const battleWait = ['easy_wait_ult', 'easy_win', 'normal_win'].includes(state.tutorialStep) && state.screen === 'battle';
+        message.classList.toggle('tutorial-battle-wait', battleWait);
         const target = tutorialTarget(guide);
         const hasTarget = target && !message.contains(target) && target.getClientRects().length > 0;
         const appRect = document.getElementById('app-container').getBoundingClientRect();
@@ -6715,14 +6734,22 @@
             const point = NORM_SLOTS[guide.slot];
             rect = { left: rect.left + rect.width * point.x - 30, top: rect.top + rect.height * point.y - 30, width: 60, height: 60 };
         }
-        const layout = [state.tutorialStep, appRect.width, appRect.height, message.offsetHeight,
+        const mapRect = battleWait ? document.getElementById('battle-canvas').getBoundingClientRect() : null;
+        const layout = [state.tutorialStep, appRect.width, appRect.height, message.offsetHeight, mapRect?.top, mapRect?.height,
             rect?.left, rect?.top, rect?.width, rect?.height].join(':');
         if (layout === lastTutorialLayout) return;
         lastTutorialLayout = layout;
         layer.classList.toggle('tutorial-dim', !hasTarget && (guide.info || state.tutorialStep === 'finish' || !!guide.selector));
         if (!hasTarget) {
             highlight.style.display = 'none';
-            message.style.top = '12%';
+            if (mapRect) {
+                const lower = mapRect.top - appRect.top + mapRect.height * NORM_SLOTS[3].y + 20;
+                const upper = mapRect.top - appRect.top + mapRect.height * 0.9 - 40 - message.offsetHeight;
+                const top = upper >= lower ? (lower + upper) / 2 : upper;
+                message.style.top = `${Math.max(4, Math.min(appRect.height - message.offsetHeight - 4, top))}px`;
+            } else {
+                message.style.top = '12%';
+            }
             return;
         }
         highlight.style.display = 'block';
@@ -6866,7 +6893,8 @@
         try { refreshLobbyUI(); } catch (e) {}
         try { renderBottomPartyStrip(); } catch (e) {}
         try { updateStratagemCountsUI(); } catch (e) {}
-        try { window.GameApp.updateVoiceToggleUI(); } catch (e) {}
+        restoreAudioSettings();
+        window.GameApp.updateAudioSettingsUI();
         try { preloadAllLocalAssets(); } catch (e) {}
         saveLongTermProgress();
         updateHeaderUI();
