@@ -536,7 +536,7 @@
             <!-- 竖排等宽药丸资源栏：金元宝 + 银两 -->
             <div class="flex flex-col space-y-1.5 items-end">
                 <!-- 金元宝胶囊 -->
-                <div onclick="window.GameApp.triggerAdReward('gold')" class="interactive-pill slg-pill h-6 min-w-[104px] pl-1 pr-1.5 rounded-full flex items-center justify-between cursor-pointer active:scale-95 relative">
+                <div onclick="window.GameApp.openGoldAdModal()" class="interactive-pill slg-pill h-6 min-w-[104px] pl-1 pr-1.5 rounded-full flex items-center justify-between cursor-pointer active:scale-95 relative">
                     <div class="flex items-center space-x-1">
                         <span id="icon-gold" class="w-4 h-4 shrink-0 overflow-hidden inline-flex items-center justify-center"></span>
                         <span class="bg-emerald-500 text-white text-[9px] font-black w-3.5 h-3.5 rounded-full flex items-center justify-center shadow">+</span>
@@ -966,7 +966,7 @@
             <div class="text-4xl mb-2">🛡️</div>
             <h3 class="font-guochao text-lg font-black text-emerald-300 mb-1">第5帅位 · 主城左禁卫</h3>
             <p class="text-xs text-amber-100/85 mb-4">通关第一章节标准难度，永久免费解锁此帅位。</p>
-            <button onclick="window.GameApp.triggerAdReward('slot5')" class="emerald-btn w-full py-3 rounded-xl font-black text-xs mb-2.5 flex items-center justify-center space-x-1.5">
+            <button id="btn-slot5-ad" onclick="window.GameApp.triggerAdReward('slot5')" class="emerald-btn w-full py-3 rounded-xl font-black text-xs mb-2.5 flex items-center justify-center space-x-1.5">
                 <span>🎬</span>
                 <span>广告提前解锁 · 暂未开放</span>
             </button>
@@ -980,7 +980,7 @@
             <div class="text-4xl mb-2">🏯</div>
             <h3 class="font-guochao text-lg font-black text-yellow-300 mb-1">第6帅位 · 主城右禁卫</h3>
             <p class="text-xs text-amber-100/85 mb-4">通关第二章节标准难度，永久免费解锁此帅位。</p>
-            <button onclick="window.GameApp.triggerAdReward('slot6')" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs mb-2.5 flex items-center justify-center space-x-1.5">
+            <button id="btn-slot6-ad" onclick="window.GameApp.triggerAdReward('slot6')" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs mb-2.5 flex items-center justify-center space-x-1.5">
                 <span>🎬</span>
                 <span>广告提前解锁 · 暂未开放</span>
             </button>
@@ -989,6 +989,15 @@
                 <span>消耗 200 金元宝立即解锁</span>
             </button>
             <button onclick="window.GameApp.closeModal('modal-slot6')" class="w-full py-1.5 rounded-xl bg-stone-800 text-stone-300 text-xs font-bold cursor-pointer">暂不解锁</button>
+        </div>
+    </div>
+
+    <div id="modal-gold-ad" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-4">
+        <div class="wood-panel w-full max-w-xs rounded-3xl p-5 text-center border-2 border-yellow-400 shadow-2xl">
+            <h3 class="font-guochao text-lg font-black text-yellow-300 mb-2">每日元宝奖励</h3>
+            <p class="text-xs text-amber-100/85 mb-4">自愿观看一次广告，完成后获得100金元宝。</p>
+            <button id="btn-gold-ad" onclick="window.GameApp.triggerAdReward('gold')" class="emerald-btn w-full py-3 rounded-xl font-black text-xs mb-2">广告奖励 · 暂未开放</button>
+            <button onclick="window.GameApp.closeModal('modal-gold-ad')" class="w-full py-2 rounded-xl bg-stone-800 text-stone-300 text-xs font-bold">暂不领取</button>
         </div>
     </div>
 
@@ -1002,10 +1011,11 @@
 
             <div id="result-loot" class="bg-black/55 border border-amber-500/70 rounded-2xl p-2.5 mb-2.5"></div>
 
-            <button id="btn-result-double" onclick="window.GameApp.triggerAdReward('double_loot')" class="emerald-btn w-full py-2 rounded-xl font-black text-xs mb-3 flex items-center justify-center space-x-1.5">
+            <button id="btn-result-double" onclick="window.GameApp.triggerAdReward('double_loot')" class="emerald-btn w-full py-2 rounded-xl font-black text-xs mb-1 flex items-center justify-center space-x-1.5">
                 <span>🎬</span>
                 <span>广告双倍奖励 · 暂未开放</span>
             </button>
+            <p id="result-double-info" class="hidden text-[9px] text-stone-300 mb-2">自愿观看测试广告，每日最多2次；仅翻倍金元宝及银两，不含宝箱或星级。</p>
 
             <div id="result-next-preview" class="bg-gradient-to-b from-stone-900/95 to-red-950/75 border border-amber-500/70 rounded-2xl p-2.5 mb-3 text-left"></div>
 
@@ -1125,6 +1135,18 @@
             </div>
 
             <div class="space-y-2.5 overflow-y-auto no-scrollbar text-xs">
+                <div id="account-test-panel" class="hidden bg-stone-950/85 border border-amber-600/50 rounded-xl p-2.5 space-y-2">
+                    <div class="font-black text-amber-200">Google 登录测试</div>
+                    <p class="text-amber-100/80">仅测试登录，尚未备份或同步存档。请勿卸载游戏或清除数据。</p>
+                    <div id="account-test-status" role="status" class="text-amber-100"></div>
+                    <button id="account-test-login" onclick="window.GameApp.testGoogleSignIn()" class="wood-panel w-full py-2 rounded-xl text-amber-200 font-bold disabled:opacity-50">使用 Google 登录</button>
+                </div>
+                <div id="billing-test-panel" class="hidden bg-stone-950/85 border border-amber-600/50 rounded-xl p-2.5 space-y-2">
+                    <div class="font-black text-amber-200">Google Play 商品测试</div>
+                    <p class="text-amber-100/80">仅查询商品与本地价格，充值功能尚未开放。</p>
+                    <div id="billing-test-status" role="status" class="text-amber-100"></div>
+                    <button id="billing-test-query" onclick="window.GameApp.testBillingCatalog()" class="wood-panel w-full py-2 rounded-xl text-amber-200 font-bold disabled:opacity-50">查询测试商品</button>
+                </div>
                 <div class="bg-stone-950/85 border border-amber-600/50 rounded-xl p-2.5 space-y-2">
                     <div>
                         <div class="flex justify-between items-center text-[11px] font-bold text-amber-200 mb-1">
@@ -1398,9 +1420,9 @@
                 <button onclick="window.GameApp.closeModal('modal-stratagem-refill')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
             <p id="stratagem-refill-info" class="text-[10px] text-amber-100/85 leading-relaxed mb-2"></p>
-            <p class="text-[9px] text-stone-300 mb-3">广告补充功能暂未开放，可使用银两补充。</p>
+            <p id="stratagem-ad-info" class="text-[9px] text-stone-300 mb-3">广告补充功能暂未开放，可使用银两补充。</p>
             <button id="btn-buy-stratagem" onclick="window.GameApp.buySelectedStratagem()" class="gold-btn w-full py-2.5 rounded-xl font-black text-xs mb-2"></button>
-            <button onclick="window.GameApp.watchAdForSelectedStratagem()" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs mb-2">🎬 广告补充 · 暂未开放</button>
+            <button id="btn-stratagem-ad" onclick="window.GameApp.watchAdForSelectedStratagem()" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs mb-2">🎬 广告补充 · 暂未开放</button>
             <button onclick="window.GameApp.closeModal('modal-stratagem-refill')" class="w-full py-2 rounded-xl bg-stone-800 text-stone-300 text-xs font-bold cursor-pointer">暂不使用</button>
         </div>
     </div>
@@ -1440,6 +1462,9 @@
     </div>
 </div>
 
+<script src="account-auth.js"></script>
+<script src="billing-catalog.js"></script>
+<script src="save-migration.js"></script>
 <script>
 (function() {
     'use strict';
@@ -2544,7 +2569,16 @@
      */
     const startingStratagem = ['fire', 'thunder', 'frost', 'morale'][Math.floor(Math.random() * 4)];
     const DAILY_FREE_RECRUIT_AD_LIMIT = 5;
-    const RECRUIT_TEST_AD_ID = 'ca-app-pub-3940256099942544/5224354917';
+    const DAILY_DOUBLE_LOOT_AD_LIMIT = 2;
+    const DAILY_STRATAGEM_AD_LIMIT = 3;
+    const REWARDED_TEST_AD_ID = 'ca-app-pub-3940256099942544/5224354917';
+    const REWARDED_AD_UNITS = Object.freeze({
+        summon: 'ca-app-pub-4685650820966211/6078666956',
+        gold: 'ca-app-pub-4685650820966211/6635189822',
+        double_loot: 'ca-app-pub-4685650820966211/1215342180',
+        stratagem: 'ca-app-pub-4685650820966211/7127637709',
+        slot: 'ca-app-pub-4685650820966211/4179261921'
+    });
     const AD_REWARD_TOKEN = Symbol('ad-reward');
     const TROOP_UPGRADE_COST_PER_LEVEL = 150;
     const STAR_REWARD_AMOUNT = 50;
@@ -2583,6 +2617,9 @@
         gold: 600,
         dailyGoldAdDate: '',
         dailyRecruitAd: { date: '', count: 0 },
+        dailyDoubleLootAd: { date: '', count: 0 },
+        dailyStratagemAd: { date: '', count: 0 },
+        battleStratagemAdUsed: false,
         troopLv: 1,
         speed: 1,
         autoUlt: false, // 默认关闭自动大招，需玩家手动点击或主动开启
@@ -2661,8 +2698,6 @@
             console.warn('无法保存官阶与轮回记录：', error);
         }
     }
-
-    restoreCareerProgress();
 
     HERO_ROSTER_DB.forEach(h => {
         const isStarter = (h.id === 'liubei' || h.id === 'sunshangxiang');
@@ -2773,6 +2808,8 @@
                 gold: state.gold,
                 dailyGoldAdDate: state.dailyGoldAdDate,
                 ...(adRecruitUsageAvailable ? { dailyRecruitAd: state.dailyRecruitAd } : {}),
+                dailyDoubleLootAd: state.dailyDoubleLootAd,
+                dailyStratagemAd: state.dailyStratagemAd,
                 slot5Unlocked: state.slot5Unlocked,
                 slot6Unlocked: state.slot6Unlocked,
                 claimedStarRewards: [...state.claimedStarRewards],
@@ -2798,6 +2835,40 @@
         }
     }
 
+    const isSavedCount = value => Number.isSafeInteger(value) && value >= 0;
+    function validateLongTermProgress(progress) {
+        const validAdUsage = (usage, limit) => usage && typeof usage.date === 'string' &&
+            /^(?:\d{4}-\d{2}-\d{2})?$/.test(usage.date) && isSavedCount(usage.count) && usage.count <= limit;
+        const rosterValid = progress?.version === 1 && progress.roster &&
+            HERO_ROSTER_DB.every(hero => {
+                const record = progress.roster[hero.id];
+                return record && typeof record.owned === 'boolean' &&
+                    Number.isSafeInteger(record.star) && record.star >= 1 && record.star <= 5 && isSavedCount(record.shards);
+            });
+        const validRewards = (values, ids) => Array.isArray(values) && values.every(value => ids.includes(value));
+        const heroIds = HERO_ROSTER_DB.map(hero => hero.id);
+        const bondIds = BONDS_DB.map(bond => bond.id);
+        const achievementIds = getAchievements().map(item => item.id);
+        if (!rosterValid || !progress.roster.liubei.owned || !isSavedCount(progress.gold) || !isSavedCount(progress.silver) ||
+            typeof progress.slot5Unlocked !== 'boolean' || typeof progress.slot6Unlocked !== 'boolean' ||
+            !validRewards(progress.claimedStarRewards, heroIds) || !validRewards(progress.claimedBondRewards, bondIds) ||
+            (progress.claimedAchievements !== undefined && !validRewards(progress.claimedAchievements, achievementIds)) ||
+            (progress.dailyTasks !== undefined && (!progress.dailyTasks || !/^\d{4}-\d{2}-\d{2}$/.test(progress.dailyTasks.date) ||
+                !validRewards(progress.dailyTasks.completed, DAILY_TASKS.map(task => task.id)))) ||
+            (progress.dailyGoldAdDate !== undefined && (typeof progress.dailyGoldAdDate !== 'string' ||
+                (progress.dailyGoldAdDate !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(progress.dailyGoldAdDate)))) ||
+            (progress.dailyRecruitAd !== undefined && !validAdUsage(progress.dailyRecruitAd, DAILY_FREE_RECRUIT_AD_LIMIT)) ||
+            (progress.dailyDoubleLootAd !== undefined && !validAdUsage(progress.dailyDoubleLootAd, DAILY_DOUBLE_LOOT_AD_LIMIT)) ||
+            (progress.dailyStratagemAd !== undefined && !validAdUsage(progress.dailyStratagemAd, DAILY_STRATAGEM_AD_LIMIT)) ||
+            (progress.tutorialStep !== undefined && !TUTORIAL_STEPS.includes(progress.tutorialStep)) ||
+            !Array.isArray(progress.chapterStars) || progress.chapterStars.length !== CHAPTERS.length ||
+            !progress.chapterStars.every(stars => isSavedCount(stars) && stars <= 3) || !isSavedCount(progress.endlessCycle) ||
+            !progress.stratagems || !Object.keys(state.stratagems).every(key => isSavedCount(progress.stratagems[key])) ||
+            !progress.redeemedCodes || typeof progress.redeemedCodes !== 'object' || Array.isArray(progress.redeemedCodes)) {
+            throw new Error('存档格式无效');
+        }
+    }
+
     function restoreLongTermProgress() {
         let progress;
         try {
@@ -2807,38 +2878,12 @@
                 return;
             }
             progress = JSON.parse(raw);
-            const isCount = value => Number.isSafeInteger(value) && value >= 0;
-            const rosterValid = progress?.version === 1 && progress.roster &&
-                HERO_ROSTER_DB.every(hero => {
-                    const record = progress.roster[hero.id];
-                    return record && typeof record.owned === 'boolean' &&
-                        Number.isSafeInteger(record.star) && record.star >= 1 && record.star <= 5 && isCount(record.shards);
-                });
-            const validRewards = (values, ids) => Array.isArray(values) && values.every(value => ids.includes(value));
-            const heroIds = HERO_ROSTER_DB.map(hero => hero.id);
-            const bondIds = BONDS_DB.map(bond => bond.id);
-            const achievementIds = getAchievements().map(item => item.id);
-            if (!rosterValid || !progress.roster.liubei.owned || !isCount(progress.gold) || !isCount(progress.silver) ||
-                typeof progress.slot5Unlocked !== 'boolean' || typeof progress.slot6Unlocked !== 'boolean' ||
-                !validRewards(progress.claimedStarRewards, heroIds) || !validRewards(progress.claimedBondRewards, bondIds) ||
-                (progress.claimedAchievements !== undefined && !validRewards(progress.claimedAchievements, achievementIds)) ||
-                (progress.dailyTasks !== undefined && (!progress.dailyTasks || !/^\d{4}-\d{2}-\d{2}$/.test(progress.dailyTasks.date) ||
-                    !validRewards(progress.dailyTasks.completed, DAILY_TASKS.map(task => task.id)))) ||
-                (progress.dailyGoldAdDate !== undefined && (typeof progress.dailyGoldAdDate !== 'string' ||
-                    (progress.dailyGoldAdDate !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(progress.dailyGoldAdDate)))) ||
-                (progress.dailyRecruitAd !== undefined && (!progress.dailyRecruitAd ||
-                    !/^\d{4}-\d{2}-\d{2}$|^$/.test(progress.dailyRecruitAd.date) ||
-                    !isCount(progress.dailyRecruitAd.count) || progress.dailyRecruitAd.count > DAILY_FREE_RECRUIT_AD_LIMIT)) ||
-                (progress.tutorialStep !== undefined && !TUTORIAL_STEPS.includes(progress.tutorialStep)) ||
-                !Array.isArray(progress.chapterStars) || progress.chapterStars.length !== CHAPTERS.length ||
-                !progress.chapterStars.every(stars => isCount(stars) && stars <= 3) || !isCount(progress.endlessCycle) ||
-                !progress.stratagems || !Object.keys(state.stratagems).every(key => isCount(progress.stratagems[key])) ||
-                !progress.redeemedCodes || typeof progress.redeemedCodes !== 'object' || Array.isArray(progress.redeemedCodes)) {
-                throw new Error('存档格式无效');
-            }
+            validateLongTermProgress(progress);
             HERO_ROSTER_DB.forEach(hero => { state.roster[hero.id] = progress.roster[hero.id]; });
             state.gold = progress.gold;
             state.dailyGoldAdDate = progress.dailyGoldAdDate || '';
+            if (progress.dailyDoubleLootAd) state.dailyDoubleLootAd = progress.dailyDoubleLootAd;
+            if (progress.dailyStratagemAd) state.dailyStratagemAd = progress.dailyStratagemAd;
             if (progress.dailyRecruitAd) state.dailyRecruitAd = progress.dailyRecruitAd;
             else {
                 try {
@@ -2846,7 +2891,7 @@
                     if (rawUsage) {
                         const usage = JSON.parse(rawUsage);
                         if (!usage || typeof usage.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(usage.date) ||
-                            !isCount(usage.count)) throw new Error('Invalid previous ad count');
+                            !isSavedCount(usage.count)) throw new Error('Invalid previous ad count');
                         state.dailyRecruitAd = { date: usage.date, count: Math.min(usage.count, DAILY_FREE_RECRUIT_AD_LIMIT) };
                     }
                 } catch (error) {
@@ -2878,7 +2923,20 @@
         }
     }
 
+    let migrationResult;
+    try {
+        if (!window.GameSaveMigration) throw new Error('存档恢复模块未加载');
+        migrationResult = window.GameSaveMigration.recover(localStorage, validateLongTermProgress);
+    } catch (error) {
+        console.error('存档恢复失败，已停止加载并保留备份：', error);
+        document.getElementById('app-container').innerHTML = '<div role="alert" style="padding:24px;color:white">存档恢复失败，游戏已暂停以保护进度。请不要卸载游戏或清除数据，联系开发者处理。</div>';
+        return;
+    }
+    restoreCareerProgress();
     restoreLongTermProgress();
+    if (migrationResult === 'rolledBack') {
+        document.addEventListener('DOMContentLoaded', () => showToast('存档恢复未完成，已还原本机进度'), { once: true });
+    }
 
     function isSlotUnlocked(idx) {
         if (idx === 4) return state.slot5Unlocked || state.chapterStars[0] >= 2;
@@ -5207,7 +5265,7 @@
     }
 
     function renderVictoryLootHTML(silverAmt, goldAmt, isDoubled = false) {
-        const tag = isDoubled ? '<span class="ml-1.5 bg-emerald-600 text-white text-[9px] px-1.5 py-0.5 rounded-full">×2 双倍已领!</span>' : '';
+        const tag = isDoubled ? '<span class="ml-1.5 bg-emerald-600 text-white text-[9px] px-1.5 py-0.5 rounded-full">金银×2已领</span>' : '';
         return `
             <div class="text-[10px] font-black text-amber-300 mb-2 flex items-center justify-center">
                 <span>🎁 本关战利品奖励</span>${tag}
@@ -5269,12 +5327,12 @@
 
         const unlockedSlots = [!hadSlot5 && isSlotUnlocked(4) ? '第5帅位' : '', !hadSlot6 && isSlotUnlocked(5) ? '第6帅位' : ''].filter(Boolean);
         document.getElementById('result-loot').innerHTML = renderVictoryLootHTML(silverReward, goldReward, false) +
-            (unlockedSlots.length ? `<div class="mt-1 text-center text-xs font-bold text-emerald-300">永久解锁：${unlockedSlots.join('、')}</div>` : '');
+            (unlockedSlots.length ? `<div id="victory-slot-unlocks" class="mt-1 text-center text-xs font-bold text-emerald-300">永久解锁：${unlockedSlots.join('、')}</div>` : '');
 
         const dblBtn = document.getElementById('btn-result-double');
         dblBtn.classList.remove('hidden');
         dblBtn.disabled = false;
-        dblBtn.innerHTML = '<span>🎬</span><span>广告双倍奖励 · 暂未开放</span>';
+        updateAdPlacementUI();
 
         const nextBossUrl = getBossImgUrl(nextCh.bossId);
         document.getElementById('result-next-preview').innerHTML = !isFinalClear && getChapterStars(state.chapterIdx) < 2 ? `
@@ -5328,6 +5386,7 @@
         `;
 
         document.getElementById('btn-result-double').classList.add('hidden');
+        document.getElementById('result-double-info').classList.add('hidden');
         document.getElementById('result-next-preview').innerHTML = `
             <div class="text-xs font-black text-amber-200 text-center py-1">
                 💡 提示：点击主城两侧帅位解锁禁卫，或前往【升星】提升战力后再战！
@@ -5377,7 +5436,10 @@
             .map(bond => `${bond.name} ${bond.desc}`).join(' · ') || '集齐并上阵羁绊成员可获得加成';
     }
 
+    let battleSequence = 0;
     function resetChapterFormation() {
+        battleSequence++;
+        state.battleStratagemAdUsed = false;
         tutorialBossArrived = false;
         state.troopLv = 1;
         state.wave = 1;
@@ -5554,6 +5616,7 @@
         if (el && el.classList.contains('hidden')) {
             el.classList.remove('hidden');
             state.openModals++;
+            if (['modal-gold-ad', 'modal-slot5', 'modal-slot6', 'modal-stratagem-refill'].includes(id)) updateAdPlacementUI();
         }
     }
 
@@ -5607,6 +5670,57 @@
         box.classList.add('shake-screen');
     }
 
+    let accountTestAuth = null;
+    let billingTestCatalog = null;
+    function setupBillingTest() {
+        const panel = document.getElementById('billing-test-panel');
+        if (!window.GameBillingCatalog || typeof window.GameBillingCatalog.createBillingCatalog !== 'function') {
+            console.error('Google Play 商品测试模块未加载');
+            panel.classList.add('hidden');
+            return;
+        }
+        if (!billingTestCatalog) {
+            billingTestCatalog = window.GameBillingCatalog.createBillingCatalog(window.Capacitor, (status, products) => {
+                const output = document.getElementById('billing-test-status');
+                document.getElementById('billing-test-query').disabled = status === 'loading';
+                if (status === 'loading') output.textContent = '正在查询 Google Play…';
+                else if (status === 'error') output.textContent = '查询失败，请检查网络及 Google Play 测试账号后重试。';
+                else {
+                    const names = { gold_300: '300 金元宝', gold_2000: '2000 金元宝', gold_5000: '5000 金元宝' };
+                    output.replaceChildren(...products.map(product => {
+                        const row = document.createElement('div');
+                        row.textContent = `${names[product.productId]}：${product.available ? product.price : '商品暂不可用'}`;
+                        return row;
+                    }));
+                }
+            }, error => console.error('Google Play 商品查询失败：', error));
+        }
+        panel.classList.toggle('hidden', !billingTestCatalog);
+    }
+
+    function setupAccountTest() {
+        const panel = document.getElementById('account-test-panel');
+        if (!window.GameAccountAuth || typeof window.GameAccountAuth.createAccountAuth !== 'function') {
+            console.error('Google 登录测试模块未加载');
+            panel.classList.add('hidden');
+            return;
+        }
+        if (!accountTestAuth) {
+            accountTestAuth = window.GameAccountAuth.createAccountAuth(window.Capacitor, status => {
+                const messages = {
+                    loading: '正在连接 Google…',
+                    signedIn: '已登录（存档尚未同步）',
+                    signedOut: '尚未登录',
+                    error: '登录状态读取失败或登录未完成，请重试。'
+                };
+                document.getElementById('account-test-status').textContent = messages[status];
+                document.getElementById('account-test-login').disabled = status === 'loading' || status === 'signedIn';
+            }, error => console.error('Google 登录测试失败：', error));
+        }
+        panel.classList.toggle('hidden', !accountTestAuth);
+        if (accountTestAuth) accountTestAuth.refresh();
+    }
+
     let adInProgress = false;
     let adInitialized = false;
     let consentInfoRequest = null;
@@ -5617,8 +5731,144 @@
         return cap.Plugins?.AdMob || null;
     }
 
+    function testAdUnitId(type) {
+        const placement = type.startsWith('strat_') ? 'stratagem'
+            : type === 'slot5' || type === 'slot6' ? 'slot' : type;
+        if (!Object.prototype.hasOwnProperty.call(REWARDED_AD_UNITS, placement)) {
+            throw new Error(`Unknown rewarded ad placement: ${type}`);
+        }
+        return REWARDED_TEST_AD_ID;
+    }
+
     function dailyRecruitAdCount() {
         return state.dailyRecruitAd.date === getLocalDateKey() ? state.dailyRecruitAd.count : 0;
+    }
+
+    function dailyAdCount(usage) {
+        return usage.date === getLocalDateKey() ? usage.count : 0;
+    }
+
+    function updateAdPlacementUI() {
+        const available = !!testAdPlugin();
+        document.getElementById('btn-gold-ad').innerText = available ? '🎬 测试广告 · 获得100金元宝' : '广告奖励 · 暂未开放';
+        document.getElementById('btn-slot5-ad').innerText = available ? '🎬 测试广告 · 永久解锁第5帅位' : '🎬 广告提前解锁 · 暂未开放';
+        document.getElementById('btn-slot6-ad').innerText = available ? '🎬 测试广告 · 永久解锁第6帅位' : '🎬 广告提前解锁 · 暂未开放';
+        document.getElementById('stratagem-ad-info').innerText = available
+            ? `自愿观看测试广告，补充当前锦囊1次；每场1次，每日最多3次（今日 ${dailyAdCount(state.dailyStratagemAd)}/3）。`
+            : '广告补充功能暂未开放，可使用银两补充。';
+        document.getElementById('btn-stratagem-ad').innerText = available ? '🎬 测试广告 · 补充1次' : '🎬 广告补充 · 暂未开放';
+        const loot = state.lastVictoryLoot;
+        document.getElementById('btn-result-double').innerText = !available
+            ? '🎬 广告双倍奖励 · 暂未开放'
+            : loot.doubled ? '金元宝与银两双倍已领取'
+            : `🎬 测试广告：再得${loot.gold}金、${loot.silver}银（${dailyAdCount(state.dailyDoubleLootAd)}/2）`;
+        document.getElementById('btn-result-double').disabled = loot.doubled;
+        document.getElementById('result-double-info').classList.toggle('hidden',
+            !available || document.getElementById('btn-result-double').classList.contains('hidden'));
+    }
+
+    function openGoldAdModal() {
+        if (state.screen !== 'lobby') {
+            showToast('请返回大厅领取每日元宝奖励');
+            return;
+        }
+        openModal('modal-gold-ad');
+    }
+
+    function adEligibility(type, context) {
+        const visible = id => !document.getElementById(id).classList.contains('hidden');
+        if (!progressSaveAvailable || (type === 'summon' && !adRecruitUsageAvailable)) return '无法保存广告奖励，请检查设备存储';
+        if (type === 'summon') {
+            if (dailyRecruitAdCount() >= DAILY_FREE_RECRUIT_AD_LIMIT) return '今日广告招募次数已用完';
+            if (!visible('modal-recruit')) return '请重新打开招募界面';
+        } else if (type === 'gold') {
+            if (state.dailyGoldAdDate === getLocalDateKey()) return '今日元宝奖励已领取';
+            if (state.screen !== 'lobby' || !visible('modal-gold-ad')) return '请返回大厅领取元宝奖励';
+        } else if (type === 'double_loot') {
+            if (dailyAdCount(state.dailyDoubleLootAd) >= DAILY_DOUBLE_LOOT_AD_LIMIT) return '今日双倍奖励次数已用完';
+            if (!state.battleFinished || !visible('modal-result') || state.lastVictoryLoot !== context.loot ||
+                context.loot.doubled || document.getElementById('result-icon').innerText === '💥') return '本次通关奖励已不可领取';
+        } else if (type === 'slot5' || type === 'slot6') {
+            const slot = type === 'slot5' ? 4 : 5;
+            if (isSlotUnlocked(slot)) return `第${slot + 1}帅位已解锁`;
+            if (!visible(`modal-${type}`)) return '请重新打开帅位解锁界面';
+        } else if (type.startsWith('strat_') && Object.prototype.hasOwnProperty.call(STRATAGEM_NAMES, context.key)) {
+            if (dailyAdCount(state.dailyStratagemAd) >= DAILY_STRATAGEM_AD_LIMIT) return '今日锦囊广告补充次数已用完';
+            if (state.battleStratagemAdUsed) return '本场锦囊广告补充次数已用完';
+            if (state.screen !== 'battle' || state.battleFinished || state.preparingFormation ||
+                battleSequence !== context.battleSequence || state.selectedStratagemKey !== context.key ||
+                !visible('modal-stratagem-refill')) return '请重新打开当前战斗的锦囊补充界面';
+        } else {
+            console.error('未知广告奖励类型:', type);
+            return '广告奖励类型异常';
+        }
+        return '';
+    }
+
+    function grantAdReward(type, context) {
+        if (type === 'summon') {
+            window.GameApp.summonHeroes(1, AD_REWARD_TOKEN);
+            return;
+        }
+        const previous = {
+            gold: state.gold, silver: state.silver, dailyGoldAdDate: state.dailyGoldAdDate,
+            dailyDoubleLootAd: state.dailyDoubleLootAd, dailyStratagemAd: state.dailyStratagemAd,
+            slot5Unlocked: state.slot5Unlocked, slot6Unlocked: state.slot6Unlocked,
+            battleStratagemAdUsed: state.battleStratagemAdUsed,
+            stratagem: state.stratagems[context.key], doubled: context.loot.doubled
+        };
+        let message;
+        if (type === 'gold') {
+            state.gold += 100;
+            state.dailyGoldAdDate = getLocalDateKey();
+            message = '已获得100金元宝';
+        } else if (type === 'double_loot') {
+            state.gold += context.loot.gold;
+            state.silver += context.loot.silver;
+            context.loot.doubled = true;
+            state.dailyDoubleLootAd = { date: getLocalDateKey(), count: dailyAdCount(state.dailyDoubleLootAd) + 1 };
+            message = '已领取金元宝与银两双倍奖励';
+        } else if (type === 'slot5' || type === 'slot6') {
+            state[`${type}Unlocked`] = true;
+            message = `第${type === 'slot5' ? 5 : 6}帅位已永久解锁`;
+        } else {
+            state.stratagems[context.key]++;
+            if (context.battleSequence === battleSequence) state.battleStratagemAdUsed = true;
+            state.dailyStratagemAd = { date: getLocalDateKey(), count: dailyAdCount(state.dailyStratagemAd) + 1 };
+            message = `已补充【${STRATAGEM_NAMES[context.key]}】1次`;
+        }
+        if (!saveLongTermProgress()) {
+            state.gold = previous.gold;
+            state.silver = previous.silver;
+            state.dailyGoldAdDate = previous.dailyGoldAdDate;
+            state.dailyDoubleLootAd = previous.dailyDoubleLootAd;
+            state.dailyStratagemAd = previous.dailyStratagemAd;
+            state.slot5Unlocked = previous.slot5Unlocked;
+            state.slot6Unlocked = previous.slot6Unlocked;
+            state.battleStratagemAdUsed = previous.battleStratagemAdUsed;
+            if (context.key) state.stratagems[context.key] = previous.stratagem;
+            context.loot.doubled = previous.doubled;
+            return () => showToast('广告奖励保存失败，请检查设备存储空间');
+        }
+        return () => {
+            if (type === 'gold') closeModal('modal-gold-ad');
+            if (type === 'slot5' || type === 'slot6') {
+                closeModal(`modal-${type}`);
+                renderBottomPartyStrip();
+                renderStageFormation();
+            }
+            if (type.startsWith('strat_')) {
+                if (context.battleSequence === battleSequence && state.selectedStratagemKey === context.key) closeModal('modal-stratagem-refill');
+                updateStratagemCountsUI();
+            }
+            if (type === 'double_loot' && state.lastVictoryLoot === context.loot) {
+                const unlocks = document.getElementById('victory-slot-unlocks')?.outerHTML || '';
+                document.getElementById('result-loot').innerHTML = renderVictoryLootHTML(context.loot.silver * 2, context.loot.gold * 2, true) + unlocks;
+            }
+            updateHeaderUI();
+            updateAdPlacementUI();
+            showToast(message);
+        };
     }
 
     function updateRecruitAdButton() {
@@ -5656,7 +5906,7 @@
 
     async function triggerAdReward(type) {
         const plugin = testAdPlugin();
-        if (type !== 'summon' || !plugin) {
+        if (!plugin) {
             showToast('广告功能暂未开放');
             return;
         }
@@ -5664,12 +5914,10 @@
             showToast('广告正在处理中，请稍候');
             return;
         }
-        if (!progressSaveAvailable || !adRecruitUsageAvailable) {
-            showToast('无法保存广告招募次数，请检查设备存储');
-            return;
-        }
-        if (dailyRecruitAdCount() >= DAILY_FREE_RECRUIT_AD_LIMIT) {
-            showToast('今日广告招募次数已用完');
+        const context = { key: type.startsWith('strat_') ? type.slice(6) : null, battleSequence, loot: state.lastVictoryLoot };
+        const unavailable = adEligibility(type, context);
+        if (unavailable) {
+            showToast(unavailable);
             return;
         }
         adInProgress = true;
@@ -5684,18 +5932,24 @@
                 await plugin.initialize();
                 adInitialized = true;
             }
-            await plugin.prepareRewardVideoAd({ adId: RECRUIT_TEST_AD_ID });
+            await plugin.prepareRewardVideoAd({ adId: testAdUnitId(type) });
             let adDismissed;
             const dismissed = new Promise(resolve => { adDismissed = resolve; });
             dismissedListener = await plugin.addListener('onRewardedVideoAdDismissed', adDismissed);
+            const changed = adEligibility(type, context);
+            if (changed) {
+                showToast(`${changed}，未播放广告`);
+                return;
+            }
             const reward = await plugin.showRewardVideoAd();
             if (!reward || !Number.isFinite(reward.amount) || reward.amount <= 0) {
                 throw new Error('Invalid rewarded ad result');
             }
-            window.GameApp.summonHeroes(1, AD_REWARD_TOKEN);
+            const finishReward = grantAdReward(type, context);
             await dismissed;
+            if (finishReward) finishReward();
         } catch (error) {
-            if (error?.code === 'REWARDED_AD_CANCELLED') showToast('未完成广告，未获得招募奖励');
+            if (error?.code === 'REWARDED_AD_CANCELLED') showToast('未完成广告，未获得奖励');
             else {
                 console.error('测试广告播放失败：', error);
                 showToast('测试广告暂不可用，请稍后再试');
@@ -5708,6 +5962,7 @@
             } finally {
                 adInProgress = false;
                 updateRecruitAdButton();
+                updateAdPlacementUI();
             }
         }
     }
@@ -5721,6 +5976,7 @@
     window.GameApp = {
         openModal,
         closeModal,
+        openGoldAdModal,
         openBondArt,
         openDailyTasks() {
             renderDailyTasks();
@@ -6571,7 +6827,25 @@
         openSettingsModal() {
             sfx.click();
             this.updateAudioSettingsUI();
+            setupAccountTest();
+            setupBillingTest();
             openModal('modal-settings');
+        },
+
+        testBillingCatalog() {
+            if (!billingTestCatalog) {
+                showToast('商品测试暂不可用');
+                return;
+            }
+            billingTestCatalog.query();
+        },
+
+        testGoogleSignIn() {
+            if (!accountTestAuth) {
+                showToast('Google 登录测试暂不可用');
+                return;
+            }
+            accountTestAuth.signIn();
         },
 
         openGiftCodeModal() {
@@ -6717,7 +6991,9 @@
         recruit_open: { selector: '#mainLobby button[onclick*="openRecruitModal"]', text: '招募已开放，请主公点击招募，广纳天下英才。', next: 'recruit_info', check: () => !document.getElementById('modal-recruit').classList.contains('hidden') },
         recruit_info: { selector: '#modal-recruit button[onclick*="summonHeroes(1)"]', info: true, text: '天下寻将每次消耗100金元宝，从全部阵营随机招募；若已拥有该名将，则获得10枚碎片。', next: 'recruit_faction' },
         recruit_faction: { selector: '#modal-recruit fieldset', info: true, text: '主公可先选魏、蜀、吴或群，再用阵营寻将花费150金元宝，从所选阵营寻访名将。', next: 'recruit_ad' },
-        recruit_ad: { selector: '#btn-free-recruit-ad', info: true, text: '奇缘寻将的广告功能暂未开放。主公可查看招募概率，下方返回按钮可离开招募。', next: 'recruit_draw' },
+        recruit_ad: { selector: '#btn-free-recruit-ad', info: true, text: () => testAdPlugin()
+            ? '奇缘寻将可观看测试广告招募，每日最多5次。主公可查看招募概率，下方返回按钮可离开招募。'
+            : '奇缘寻将的广告功能暂未开放。主公可查看招募概率，下方返回按钮可离开招募。', next: 'recruit_draw' },
         recruit_draw: { selector: '#modal-recruit button[onclick*="summonHeroes(1)"]', text: '请主公点天下寻将；此次亮已安排好，将获得刘备的10枚碎片。' },
         recruit_result: { selector: '#sp-action-buttons button[onclick*="continueRecruitFromSinglePull"]', info: true, text: '主公可用继续招募再次寻将；返回按钮则带您回到进入招募前的位置。', next: 'recruit_return' },
         recruit_return: { selector: '#sp-action-buttons button[onclick*="confirmSinglePullReturn"]', text: '刘备碎片已到手，请主公返回大厅，准备升星。', next: 'star_open', check: () => document.getElementById('modal-single-pull').classList.contains('hidden') },

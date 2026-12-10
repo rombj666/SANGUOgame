@@ -12,6 +12,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(GameAuthPlugin.class);
+        registerPlugin(GameBillingCatalogPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         View content = findViewById(android.R.id.content);
