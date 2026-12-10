@@ -749,9 +749,6 @@
                     <span id="battle-icon-speed" class="w-5 h-5 inline-flex items-center justify-center"></span>
                     <span id="btn-speed-label">1x</span>
                 </button>
-                <button onclick="window.GameApp.triggerAdReward('speed3x')" class="emerald-btn px-2 py-0.5 rounded-full text-[9.5px] font-black active:scale-95">
-                    🎬 3x
-                </button>
                 <button id="btn-auto-ult" onclick="window.GameApp.toggleAutoUlt()" class="slg-pill px-2 py-1 rounded-full text-[9.5px] font-black text-stone-300 active:scale-95 cursor-pointer">
                     🤖 自动:关
                 </button>
@@ -964,15 +961,15 @@
         </div>
     </div>
 
-    <!-- 弹窗：第5帅位（禁卫左帅位）解锁弹窗 — 激励广告解锁 -->
+    <!-- 弹窗：第5帅位（禁卫左帅位）解锁弹窗 -->
     <div id="modal-slot5" class="modal-backdrop hidden absolute inset-0 bg-black/88 flex items-center justify-center p-4">
         <div class="wood-panel w-full max-w-xs rounded-3xl p-5 text-center border-2 border-emerald-400 shadow-2xl">
             <div class="text-4xl mb-2">🛡️</div>
             <h3 class="font-guochao text-lg font-black text-emerald-300 mb-1">第5帅位 · 主城左禁卫</h3>
-            <p class="text-xs text-amber-100/85 mb-4">紧邻主城的最后防线！观看激励广告即可立即免费解锁出战位。</p>
+            <p class="text-xs text-amber-100/85 mb-4">通关第一章节标准难度，永久免费解锁此帅位。</p>
             <button onclick="window.GameApp.triggerAdReward('slot5')" class="emerald-btn w-full py-3 rounded-xl font-black text-xs mb-2.5 flex items-center justify-center space-x-1.5">
                 <span>🎬</span>
-                <span>观看激励广告免费解锁</span>
+                <span>广告提前解锁 · 暂未开放</span>
             </button>
             <button onclick="window.GameApp.closeModal('modal-slot5')" class="w-full py-2 rounded-xl bg-stone-800 text-stone-300 text-xs font-bold cursor-pointer">暂不解锁</button>
         </div>
@@ -983,10 +980,10 @@
         <div class="wood-panel w-full max-w-xs rounded-3xl p-5 text-center border-2 border-yellow-400 shadow-2xl">
             <div class="text-4xl mb-2">🏯</div>
             <h3 class="font-guochao text-lg font-black text-yellow-300 mb-1">第6帅位 · 主城右禁卫</h3>
-            <p class="text-xs text-amber-100/85 mb-4">六将齐出阵，轻松激活双顶级历史羁绊！</p>
+            <p class="text-xs text-amber-100/85 mb-4">通关第二章节标准难度，永久免费解锁此帅位。</p>
             <button onclick="window.GameApp.triggerAdReward('slot6')" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs mb-2.5 flex items-center justify-center space-x-1.5">
                 <span>🎬</span>
-                <span>观看激励广告免费解锁</span>
+                <span>广告提前解锁 · 暂未开放</span>
             </button>
             <button onclick="window.GameApp.unlockSlot6WithGold()" class="gold-btn w-full py-2.5 rounded-xl font-black text-xs mb-2.5 flex items-center justify-center space-x-1.5">
                 <span id="slot6-gold-icon" class="w-4 h-4 inline-flex items-center justify-center"></span>
@@ -1008,7 +1005,7 @@
 
             <button id="btn-result-double" onclick="window.GameApp.triggerAdReward('double_loot')" class="emerald-btn w-full py-2 rounded-xl font-black text-xs mb-3 flex items-center justify-center space-x-1.5">
                 <span>🎬</span>
-                <span>观看激励广告 · 过关奖励双倍领取</span>
+                <span>广告双倍奖励 · 暂未开放</span>
             </button>
 
             <div id="result-next-preview" class="bg-gradient-to-b from-stone-900/95 to-red-950/75 border border-amber-500/70 rounded-2xl p-2.5 mb-3 text-left"></div>
@@ -1275,9 +1272,13 @@
                         <span class="recruit-action-cost"><span class="w-4 h-4 inline-flex items-center justify-center" id="recruit-gold-faction"></span>150</span>
                     </button>
                     <button id="btn-free-recruit-ad" onclick="window.GameApp.triggerAdReward('summon')" class="recruit-action emerald-btn mt-2 rounded-xl font-black text-xs">
-                        <span>奇缘寻将 ×1</span><span id="free-recruit-ad-status" class="recruit-action-cost">🎬 免费 0/10</span>
+                        <span>奇缘寻将 ×1</span><span id="free-recruit-ad-status" class="recruit-action-cost">暂未开放</span>
                     </button>
-                    <div id="free-recruit-ad-limit" class="text-[9px] text-emerald-200/80 mt-1 text-center">每日最多观看广告免费招募 10 次</div>
+                    <div id="free-recruit-ad-limit" class="text-[9px] text-emerald-200/80 mt-1 text-center">广告功能尚未开放</div>
+                    <details class="mt-2 text-[10px] text-amber-100">
+                        <summary class="cursor-pointer font-bold text-yellow-300">查看招募概率及名将名单</summary>
+                        <div id="recruit-odds" class="mt-1 leading-relaxed"></div>
+                    </details>
                     <div id="recruit-result-box" class="mt-2 grid grid-cols-5 gap-1.5"></div>
                 </div>
                 <div class="shrink-0 flex justify-end p-2 pt-1 border-t border-amber-700/50">
@@ -1396,9 +1397,9 @@
                 <button onclick="window.GameApp.closeModal('modal-stratagem-refill')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
             <p id="stratagem-refill-info" class="text-[10px] text-amber-100/85 leading-relaxed mb-2"></p>
-            <p class="text-[9px] text-stone-300 mb-3">观看激励广告可免费补充 1 次，不消耗银两。</p>
+            <p class="text-[9px] text-stone-300 mb-3">广告补充功能暂未开放，可使用银两补充。</p>
             <button id="btn-buy-stratagem" onclick="window.GameApp.buySelectedStratagem()" class="gold-btn w-full py-2.5 rounded-xl font-black text-xs mb-2"></button>
-            <button onclick="window.GameApp.watchAdForSelectedStratagem()" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs mb-2">🎬 看广告免费补充 1 次</button>
+            <button onclick="window.GameApp.watchAdForSelectedStratagem()" class="emerald-btn w-full py-2.5 rounded-xl font-black text-xs mb-2">🎬 广告补充 · 暂未开放</button>
             <button onclick="window.GameApp.closeModal('modal-stratagem-refill')" class="w-full py-2 rounded-xl bg-stone-800 text-stone-300 text-xs font-bold cursor-pointer">暂不使用</button>
         </div>
     </div>
@@ -1414,24 +1415,6 @@
                 <button onclick="window.GameApp.closeModal('modal-rank')" class="text-amber-400 text-lg font-bold px-2 cursor-pointer">✕</button>
             </div>
             <div id="rank-list" class="space-y-1.5 text-xs flex-1 min-h-0 overflow-y-auto pr-1"></div>
-        </div>
-    </div>
-
-    <!-- 弹窗：激励视频模拟播放器 -->
-    <div id="modal-ad" class="modal-backdrop hidden absolute inset-0 bg-black/95 flex items-center justify-center p-5 text-center">
-        <div class="wood-panel w-full max-w-xs rounded-2xl p-5 border-2 border-emerald-400">
-            <div class="flex justify-between items-center text-[10px] text-emerald-300 mb-2">
-                <span>Google AdMob Reward</span>
-                <span id="ad-timer-text" class="font-black text-yellow-300">2s</span>
-            </div>
-            <div class="text-4xl my-3">🎬</div>
-            <h4 id="ad-reward-title" class="font-guochao text-base font-black text-amber-200 mb-3 flex items-center justify-center space-x-1"></h4>
-            <div class="w-full h-2 bg-stone-900 rounded-full overflow-hidden mb-4">
-                <div id="ad-bar" class="h-full bg-gradient-to-r from-emerald-400 to-yellow-300 transition-all duration-100" style="width: 0%"></div>
-            </div>
-            <button id="btn-ad-done" disabled onclick="window.GameApp.claimAdReward()" class="gold-btn w-full py-2.5 rounded-xl font-black text-xs flex items-center justify-center space-x-1">
-                <span>...</span>
-            </button>
         </div>
     </div>
 
@@ -2559,8 +2542,6 @@
      * ============================================================================
      */
     const startingStratagem = ['fire', 'thunder', 'frost', 'morale'][Math.floor(Math.random() * 4)];
-    const DAILY_FREE_RECRUIT_AD_LIMIT = 10;
-    const DAILY_FREE_RECRUIT_AD_KEY = 'sg_td_v210_daily_free_summon';
     const TROOP_UPGRADE_COST_PER_LEVEL = 150;
     const STAR_REWARD_AMOUNT = 50;
     const BOND_REWARD_AMOUNT = 50;
@@ -2641,40 +2622,6 @@
         hitStopTimer: 0,
         redeemedCodes: {}
     };
-
-    function readDailyFreeRecruitAdUsage() {
-        const today = getLocalDateKey();
-        try {
-            const raw = localStorage.getItem(DAILY_FREE_RECRUIT_AD_KEY);
-            if (!raw) return { count: 0, writable: true };
-            const saved = JSON.parse(raw);
-            if (!saved || typeof saved !== 'object' || saved.date !== today) {
-                return { count: 0, writable: true };
-            }
-            if (!Number.isSafeInteger(saved.count) || saved.count < 0) {
-                throw new Error('Invalid daily free-recruit count');
-            }
-            return { count: Math.min(saved.count, DAILY_FREE_RECRUIT_AD_LIMIT), writable: true };
-        } catch (error) {
-            console.error('Unable to read the daily free-recruit limit:', error);
-            return { count: DAILY_FREE_RECRUIT_AD_LIMIT, writable: false };
-        }
-    }
-
-    function recordDailyFreeRecruitAd() {
-        const usage = readDailyFreeRecruitAdUsage();
-        if (!usage.writable || usage.count >= DAILY_FREE_RECRUIT_AD_LIMIT) return false;
-        try {
-            localStorage.setItem(DAILY_FREE_RECRUIT_AD_KEY, JSON.stringify({
-                date: getLocalDateKey(),
-                count: usage.count + 1
-            }));
-            return true;
-        } catch (error) {
-            console.error('Unable to save the daily free-recruit count:', error);
-            return false;
-        }
-    }
 
     try {
         const savedDifficulty = localStorage.getItem('sg_td_v210_difficulty');
@@ -2909,8 +2856,8 @@
     restoreLongTermProgress();
 
     function isSlotUnlocked(idx) {
-        if (idx === 4) return state.slot5Unlocked;
-        if (idx === 5) return state.slot6Unlocked;
+        if (idx === 4) return state.slot5Unlocked || state.chapterStars[0] >= 2;
+        if (idx === 5) return state.slot6Unlocked || state.chapterStars[1] >= 2;
         return true;
     }
 
@@ -3164,8 +3111,8 @@
         { x: 0.77, y: 0.405, locked: null,         label: '右翼要塞' },
         { x: 0.23, y: 0.590, locked: null,         label: '左翼要塞' },
         { x: 0.51, y: 0.625, locked: null,         label: '腹地阵眼' },
-        { x: 0.28, y: 0.895, locked: 'ad',         label: '左禁卫·广告解锁' },
-        { x: 0.72, y: 0.895, locked: 'ad_or_gold', label: '右禁卫·广告/200金' }
+        { x: 0.28, y: 0.895, locked: 'chapter',    label: '左禁卫' },
+        { x: 0.72, y: 0.895, locked: 'chapter_or_gold', label: '右禁卫' }
     ];
 
     let waypointsPx = [];
@@ -4480,7 +4427,7 @@
                 ctx.setLineDash([]);
 
                 ctx.font = '13px sans-serif';
-                ctx.fillText(isSlot5 ? '🎬' : '🔒', s.x, s.y - 2);
+                ctx.fillText('🔒', s.x, s.y - 2);
 
                 ctx.fillStyle = 'rgba(18, 24, 34, 0.85)';
                 ctx.beginPath();
@@ -4489,7 +4436,7 @@
                 ctx.fill();
                 ctx.fillStyle = isSlot5 ? '#6ee7b7' : '#fde047';
                 ctx.font = 'bold 7.8px sans-serif';
-                ctx.fillText(isSlot5 ? '广告解锁' : '广告/200金', s.x, s.y + 20.5);
+                ctx.fillText(isSlot5 ? '第一章标准' : '第二章/200金', s.x, s.y + 20.5);
                 ctx.restore();
                 return;
             }
@@ -4861,9 +4808,9 @@
                 const isSlot5 = (i === 4);
                 html += `
                     <div class="h-full rounded-xl border border-dashed ${isSlot5 ? 'border-emerald-400/85' : 'border-yellow-400/85'} bg-black/45 flex flex-col items-center justify-center px-0.5 text-center">
-                        <span class="text-xs">${isSlot5 ? '🎬' : '🔒'}</span>
+                        <span class="text-xs">🔒</span>
                         <span class="text-[7.5px] font-black ${isSlot5 ? 'text-emerald-300' : 'text-yellow-300'} leading-tight mt-0.5">
-                            ${isSlot5 ? '#5 广告' : '#6 200金'}
+                            ${isSlot5 ? '#5 第一章' : '#6 第二章/200金'}
                         </span>
                     </div>
                 `;
@@ -4969,21 +4916,24 @@
         }).join('');
     }
 
-    function updateDailyFreeRecruitAdButton() {
-        const button = document.getElementById('btn-free-recruit-ad');
-        const note = document.getElementById('free-recruit-ad-limit');
-        const status = document.getElementById('free-recruit-ad-status');
-        if (!button || !note || !status) return;
-        const usage = readDailyFreeRecruitAdUsage();
-        const canWatch = usage.writable && usage.count < DAILY_FREE_RECRUIT_AD_LIMIT;
-        button.disabled = !canWatch;
-        status.innerText = canWatch
-            ? `🎬 免费 ${usage.count}/${DAILY_FREE_RECRUIT_AD_LIMIT}`
-            : `已达上限 ${usage.count}/${DAILY_FREE_RECRUIT_AD_LIMIT}`;
-        button.className = `recruit-action mt-2 rounded-xl font-black text-xs ${canWatch ? 'emerald-btn' : 'bg-stone-700 text-stone-400 cursor-not-allowed'}`;
-        note.innerText = usage.writable
-            ? `每日最多观看广告免费招募 ${DAILY_FREE_RECRUIT_AD_LIMIT} 次`
-            : '免费招募次数暂不可读取，请检查本机存储设置';
+    function renderRecruitOdds() {
+        const pools = [
+            { name: '天下寻将', heroes: HERO_ROSTER_DB },
+            ...['魏', '蜀', '吴', '群'].map(faction => ({
+                name: `阵营寻将 · ${faction}`,
+                heroes: HERO_ROSTER_DB.filter(hero => hero.faction === faction)
+            }))
+        ];
+        document.getElementById('recruit-odds').innerHTML =
+            '<p>每次独立抽取；已有名将转为10枚碎片。新手教程首次天下寻将固定为刘备。</p>' +
+            pools.map(({ name, heroes }) => {
+                const odds = (100 / heroes.length).toFixed(4).replace(/\.?0+$/, '');
+                const rarities = ['SSR', 'SR', 'R'].map(rarity => {
+                    const count = heroes.filter(hero => hero.rarity === rarity).length;
+                    return `${rarity} ${count}/${heroes.length}`;
+                }).join(' · ');
+                return `<p class="mt-1"><strong>${name}</strong>：每名 1/${heroes.length}（约${odds}%）<br>${rarities}<br>${heroes.map(hero => `${hero.name}(${hero.rarity})`).join('、')}</p>`;
+            }).join('');
     }
 
     function playStarUpGlow(element) {
@@ -5269,6 +5219,8 @@
         const silverReward = Math.round(curCh.rewardSilver * rewardMultiplier / 2);
         const goldReward = Math.round(curCh.rewardGold * rewardMultiplier);
 
+        const hadSlot5 = isSlotUnlocked(4);
+        const hadSlot6 = isSlotUnlocked(5);
         const earnedStars = { easy: 1, normal: 2, hard: 3 }[state.difficulty] || 1;
         state.chapterStars[state.chapterIdx] = Math.max(getChapterStars(state.chapterIdx), earnedStars);
         if (isFinalClear) state.endlessCycle += 1;
@@ -5290,12 +5242,14 @@
             ? `🎉 恭喜全通：【${curCh.fullName}】一统天下！`
             : `🎉 恭喜通关：【${curCh.fullName}】`;
 
-        document.getElementById('result-loot').innerHTML = renderVictoryLootHTML(silverReward, goldReward, false);
+        const unlockedSlots = [!hadSlot5 && isSlotUnlocked(4) ? '第5帅位' : '', !hadSlot6 && isSlotUnlocked(5) ? '第6帅位' : ''].filter(Boolean);
+        document.getElementById('result-loot').innerHTML = renderVictoryLootHTML(silverReward, goldReward, false) +
+            (unlockedSlots.length ? `<div class="mt-1 text-center text-xs font-bold text-emerald-300">永久解锁：${unlockedSlots.join('、')}</div>` : '');
 
         const dblBtn = document.getElementById('btn-result-double');
         dblBtn.classList.remove('hidden');
         dblBtn.disabled = false;
-        dblBtn.innerHTML = '<span>🎬</span><span>观看激励广告 · 过关奖励双倍领取</span>';
+        dblBtn.innerHTML = '<span>🎬</span><span>广告双倍奖励 · 暂未开放</span>';
 
         const nextBossUrl = getBossImgUrl(nextCh.bossId);
         document.getElementById('result-next-preview').innerHTML = !isFinalClear && getChapterStars(state.chapterIdx) < 2 ? `
@@ -5628,76 +5582,8 @@
         box.classList.add('shake-screen');
     }
 
-    let pendingAdType = null;
-    let adInterval = null;
-
-    function triggerAdReward(type) {
-        if (type === 'gold') {
-            if (!progressSaveAvailable) {
-                showToast('游戏存档不可用，暂时无法领取金元宝');
-                return;
-            }
-            if (state.dailyGoldAdDate === getLocalDateKey()) {
-                showToast('今日广告金元宝已领取，请明日再来');
-                return;
-            }
-        }
-        if (type === 'summon') {
-            const usage = readDailyFreeRecruitAdUsage();
-            if (!usage.writable) {
-                updateDailyFreeRecruitAdButton();
-                showToast('免费招募次数无法读取，暂时不能领取');
-                return;
-            }
-            if (usage.count >= DAILY_FREE_RECRUIT_AD_LIMIT) {
-                updateDailyFreeRecruitAdButton();
-                showToast(`今日免费招募已达 ${DAILY_FREE_RECRUIT_AD_LIMIT} 次上限`);
-                return;
-            }
-        }
-        if (type === 'auto_ult' && (state.screen !== 'battle' || state.autoUlt)) {
-            showToast('自动大招当前不可开启');
-            return;
-        }
-        sfx.click();
-        pendingAdType = type;
-        const titles = {
-            gold: `${renderCurrencyIcon('gold', 'w-5 h-5')}<span>+100 金元宝</span>`,
-            speed3x: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('btn_speed')}</span><span>开启 3 倍战斗加速</span>`,
-            slot5: `<span>🛡️ 解锁第5帅位（主城左禁卫）</span>`,
-            slot6: `<span>🏯 解锁第6帅位（主城右禁卫）</span>`,
-            summon: `${renderCurrencyIcon('chest', 'w-5 h-5')}<span>免费招募名将 ×1</span>`,
-            auto_ult: `<span>🤖 本关自动释放名将大招</span>`,
-            double_loot: `${renderCurrencyIcon('gold', 'w-5 h-5')}<span>过关战利品双倍领取</span>`,
-            strat_fire: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_fire')}</span><span>火烧连营锦囊 +1</span>`,
-            strat_thunder: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_thunder')}</span><span>呼风唤雨锦囊 +1</span>`,
-            strat_frost: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_freeze')}</span><span>冰封千里锦囊 +1</span>`,
-            strat_morale: `<span class="w-5 h-5 inline-flex items-center justify-center">${renderCustomUiIconHTML('tactic_rage')}</span><span>金蝉脱壳锦囊 +1</span>`
-        };
-        document.getElementById('ad-reward-title').innerHTML = titles[type] || '<span>激励视频奖励</span>';
-        const btn = document.getElementById('btn-ad-done');
-        const bar = document.getElementById('ad-bar');
-        const timerTxt = document.getElementById('ad-timer-text');
-
-        btn.disabled = true;
-        btn.innerHTML = '<span>请稍候...</span>';
-        bar.style.width = '0%';
-        openModal('modal-ad');
-
-        let elapsed = 0;
-        clearInterval(adInterval);
-        adInterval = setInterval(() => {
-            elapsed += 0.1;
-            bar.style.width = `${Math.min(100, (elapsed / 2.0) * 100)}%`;
-            const rem = Math.max(0, Math.ceil(2.0 - elapsed));
-            if (rem > 0) timerTxt.innerText = `${rem}s`;
-            else {
-                clearInterval(adInterval);
-                timerTxt.innerText = '✅';
-                btn.disabled = false;
-                btn.innerHTML = `${renderCurrencyIcon('chest', 'w-4 h-4')}<span>立即领取奖励</span>`;
-            }
-        }, 100);
+    function triggerAdReward() {
+        showToast('广告功能暂未开放');
     }
 
     /**
@@ -6246,12 +6132,21 @@
         },
 
         unlockSlot6WithGold() {
+            if (isSlotUnlocked(5)) {
+                showToast('第6帅位已解锁');
+                return;
+            }
             if (state.gold < 200) {
                 showToastHTML(`${renderCurrencyIcon('gold', 'w-4 h-4')}<span>金元宝不足 200！</span>`);
                 return;
             }
             state.gold -= 200;
             state.slot6Unlocked = true;
+            if (!saveLongTermProgress()) {
+                state.gold += 200;
+                state.slot6Unlocked = false;
+                return;
+            }
             sfx.starUp();
             closeModal('modal-slot6');
             updateHeaderUI();
@@ -6265,7 +6160,7 @@
             renderRecruitShowcase();
             document.getElementById('recruit-result-box').innerHTML = '';
             document.getElementById('recruit-back-label').innerText = state.screen === 'battle' ? '回到战场' : '返回大厅';
-            updateDailyFreeRecruitAdButton();
+            renderRecruitOdds();
             openModal('modal-recruit');
         },
 
@@ -6287,13 +6182,8 @@
                 return;
             }
             if (freeAd) {
-                const usage = readDailyFreeRecruitAdUsage();
-                if (!usage.writable || usage.count >= DAILY_FREE_RECRUIT_AD_LIMIT || !recordDailyFreeRecruitAd()) {
-                    updateDailyFreeRecruitAdButton();
-                    showToast('今日免费招募次数已用完或暂不可读取');
-                    return;
-                }
-                updateDailyFreeRecruitAdButton();
+                showToast('广告功能暂未开放');
+                return;
             }
             const cost = freeAd ? 0 : (faction !== null ? 150 : count === 1 ? 100 : 450);
             if (state.gold < cost) {
@@ -6452,7 +6342,7 @@
 
         cycleGameSpeed() {
             sfx.click();
-            state.speed = state.speed === 1 ? 2 : 1;
+            state.speed = state.speed === 3 ? 1 : state.speed + 1;
             const lbl = document.getElementById('btn-speed-label');
             if (lbl) lbl.innerText = `${state.speed}x`;
         },
@@ -6468,7 +6358,9 @@
                 showToast('请在战斗中开启自动大招');
                 return;
             }
-            this.triggerAdReward('auto_ult');
+            sfx.click();
+            state.autoUlt = true;
+            updateAutoUltButton();
         },
 
         togglePause() {
@@ -6505,81 +6397,6 @@
             refreshLobbyUI();
             updateHeaderUI();
             showStageStartOverlay();
-        },
-
-        claimAdReward() {
-            closeModal('modal-ad');
-            if (pendingAdType === 'slot5') closeModal('modal-slot5');
-            if (pendingAdType === 'slot6') closeModal('modal-slot6');
-
-            if (pendingAdType === 'gold') {
-                if (!progressSaveAvailable || state.dailyGoldAdDate === getLocalDateKey()) {
-                    pendingAdType = null;
-                    showToast(progressSaveAvailable ? '今日广告金元宝已领取，请明日再来' : '游戏存档不可用，暂时无法领取金元宝');
-                    return;
-                }
-                const previousGold = state.gold;
-                const previousDate = state.dailyGoldAdDate;
-                state.gold += 100;
-                state.dailyGoldAdDate = getLocalDateKey();
-                if (!saveLongTermProgress()) {
-                    state.gold = previousGold;
-                    state.dailyGoldAdDate = previousDate;
-                    pendingAdType = null;
-                    return;
-                }
-                showToastHTML(`${renderCurrencyIcon('gold', 'w-4 h-4')}<span>+100 金元宝</span>`);
-            } else if (pendingAdType === 'speed3x') {
-                state.speed = 3;
-                const lbl = document.getElementById('btn-speed-label');
-                if (lbl) lbl.innerText = '3x';
-                showToast('⚡ 已开启 3 倍战斗加速');
-            } else if (pendingAdType === 'slot5') {
-                state.slot5Unlocked = true;
-                renderBottomPartyStrip();
-                showToast('🛡️ 第5帅位（主城左禁卫）已解锁！');
-            } else if (pendingAdType === 'slot6') {
-                state.slot6Unlocked = true;
-                renderBottomPartyStrip();
-                showToast('🏯 第6帅位（主城右禁卫）已解锁！');
-            } else if (pendingAdType === 'summon') {
-                this.summonHeroes(1, true);
-            } else if (pendingAdType === 'auto_ult') {
-                state.autoUlt = true;
-                updateAutoUltButton();
-                showToast('🤖 自动大招已开启，本关BOSS战结束后自动关闭');
-            } else if (pendingAdType === 'double_loot') {
-                if (!state.lastVictoryLoot.doubled) {
-                    state.lastVictoryLoot.doubled = true;
-                    state.silver += state.lastVictoryLoot.silver;
-                    state.gold += state.lastVictoryLoot.gold;
-                    document.getElementById('result-loot').innerHTML = renderVictoryLootHTML(
-                        state.lastVictoryLoot.silver * 2,
-                        state.lastVictoryLoot.gold * 2,
-                        true
-                    );
-                    const dblBtn = document.getElementById('btn-result-double');
-                    dblBtn.disabled = true;
-                    dblBtn.innerHTML = '<span>✅ 已领取双倍过关奖励</span>';
-                    showToastHTML(`${renderCurrencyIcon('gold', 'w-4 h-4')}<span>双倍战利品已入账！</span>`);
-                }
-            } else if (pendingAdType && pendingAdType.startsWith('strat_')) {
-                const sk = pendingAdType.replace('strat_', '');
-                if (Object.prototype.hasOwnProperty.call(STRATAGEM_NAMES, sk)) {
-                    state.stratagems[sk] = (state.stratagems[sk] || 0) + 1;
-                    state.selectedStratagemKey = null;
-                    closeModal('modal-stratagem-refill');
-                    updateStratagemCountsUI();
-                    showToast(`📜 ${STRATAGEM_NAMES[sk]} 数量 +1`);
-                } else {
-                    console.error(`Unknown stratagem ad reward: ${sk}`);
-                    showToast('锦囊奖励异常，请重试');
-                }
-            }
-            pendingAdType = null;
-            sfx.starUp();
-            updateHeaderUI();
-            renderStageFormation();
         },
 
         switchLanguage(code) {
@@ -6742,7 +6559,7 @@
         recruit_open: { selector: '#mainLobby button[onclick*="openRecruitModal"]', text: '招募已开放，请主公点击招募，广纳天下英才。', next: 'recruit_info', check: () => !document.getElementById('modal-recruit').classList.contains('hidden') },
         recruit_info: { selector: '#modal-recruit button[onclick*="summonHeroes(1)"]', info: true, text: '天下寻将每次消耗100金元宝，从全部阵营随机招募；若已拥有该名将，则获得10枚碎片。', next: 'recruit_faction' },
         recruit_faction: { selector: '#modal-recruit fieldset', info: true, text: '主公可先选魏、蜀、吴或群，再用阵营寻将花费150金元宝，从所选阵营寻访名将。', next: 'recruit_ad' },
-        recruit_ad: { selector: '#btn-free-recruit-ad', info: true, text: '奇缘寻将可观看广告免费招募，每日最多10次。下方返回按钮可离开招募。', next: 'recruit_draw' },
+        recruit_ad: { selector: '#btn-free-recruit-ad', info: true, text: '奇缘寻将的广告功能暂未开放。主公可查看招募概率，下方返回按钮可离开招募。', next: 'recruit_draw' },
         recruit_draw: { selector: '#modal-recruit button[onclick*="summonHeroes(1)"]', text: '请主公点天下寻将；此次亮已安排好，将获得刘备的10枚碎片。' },
         recruit_result: { selector: '#sp-action-buttons button[onclick*="continueRecruitFromSinglePull"]', info: true, text: '主公可用继续招募再次寻将；返回按钮则带您回到进入招募前的位置。', next: 'recruit_return' },
         recruit_return: { selector: '#sp-action-buttons button[onclick*="confirmSinglePullReturn"]', text: '刘备碎片已到手，请主公返回大厅，准备升星。', next: 'star_open', check: () => document.getElementById('modal-single-pull').classList.contains('hidden') },
@@ -6921,8 +6738,8 @@
 
     [
         'claimStarReward', 'claimBondReward', 'buySelectedStratagem', 'castOnMapStratagem',
-        'summonHeroes', 'doStarUp', 'upgradeTroops', 'unlockSlot6WithGold',
-        'claimAdReward', 'redeemPromoCode', 'selectChapterInLobby', 'handleResultContinue'
+        'summonHeroes', 'doStarUp', 'upgradeTroops',
+        'redeemPromoCode', 'selectChapterInLobby', 'handleResultContinue'
     ].forEach(name => {
         const action = window.GameApp[name];
         window.GameApp[name] = function (...args) {
