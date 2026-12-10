@@ -80,6 +80,7 @@
         .modal-backdrop.hidden { display: none !important; pointer-events: none !important; }
         .non-blocking-hud { pointer-events: none !important; }
         #battleView.formation-mode .formation-hidden { display: none !important; }
+        #battle-canvas { touch-action: none; }
         .walnut-dock { padding-bottom: 0.625rem; }
 
         .faction-badge {
@@ -3170,6 +3171,8 @@
     let waypointsPx = [];
     let tutorialBossArrived = false;
     let slotsPx = [];
+    let draggedHero = null;
+    let suppressBattleClick = false;
 
     function resizeBattleCanvas() {
         try {
@@ -3189,18 +3192,86 @@
     }
     window.addEventListener('resize', resizeBattleCanvas);
 
-    canvas.addEventListener('click', (e) => {
+    function battlePointerPosition(e) {
         const rect = canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-
+        return { x: (e.clientX - rect.left) * cw / rect.width, y: (e.clientY - rect.top) * ch / rect.height };
+    }
+    function battleSlotAt(point) {
+        let closest = -1;
+        let distance = 30;
         for (let i = 0; i < slotsPx.length; i++) {
             const s = slotsPx[i];
-            if (Math.hypot(mx - s.x, my - s.y) <= 30) {
-                onSlotClicked(i);
-                return;
+            const d = Math.hypot(point.x - s.x, point.y - s.y);
+            if (d <= distance) {
+                closest = i;
+                distance = d;
             }
         }
+        return closest;
+    }
+    function canDragBattleHero() {
+        const guide = TUTORIAL_GUIDE[state.tutorialStep];
+        return state.screen === 'battle' && !state.battleFinished && state.openModals === 0 &&
+            (!guide || (!guide.info && (!guide.selector || state.tutorialStep === 'normal_begin' || state.tutorialStep === 'easy_move2')));
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+        if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0) || !canDragBattleHero()) return;
+        const point = battlePointerPosition(e);
+        const slot = battleSlotAt(point);
+        if (slot < 0 || !isSlotUnlocked(slot) || !state.slots[slot]) return;
+        if (state.tutorialStep === 'easy_move2' && (slot !== 3 || state.slots[slot] !== 'liubei')) return;
+        draggedHero = { pointerId: e.pointerId, slot, heroId: state.slots[slot], start: point, point, moving: false };
+        canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+        if (!draggedHero || draggedHero.pointerId !== e.pointerId) return;
+        const point = battlePointerPosition(e);
+        draggedHero.point = point;
+        if (Math.hypot(point.x - draggedHero.start.x, point.y - draggedHero.start.y) >= 8) draggedHero.moving = true;
+    });
+    canvas.addEventListener('pointerup', e => {
+        if (!draggedHero || draggedHero.pointerId !== e.pointerId) return;
+        const drag = draggedHero;
+        draggedHero = null;
+        if (!drag.moving) return;
+        suppressBattleClick = true;
+        setTimeout(() => { suppressBattleClick = false; }, 0);
+        const target = battleSlotAt(battlePointerPosition(e));
+        if (!canDragBattleHero() || state.slots[drag.slot] !== drag.heroId) return;
+        if (target < 0 || target === drag.slot) return;
+        if (!isSlotUnlocked(target)) {
+            showToast('请先解锁目标帅位');
+            return;
+        }
+        if (state.tutorialStep === 'easy_move2' && target !== 1) {
+            showToast('请将刘备拖到第2帅位');
+            return;
+        }
+        [state.slots, state.rage, state.cooldowns, state.attackAnim, heroAimAngles].forEach(values => {
+            [values[drag.slot], values[target]] = [values[target], values[drag.slot]];
+        });
+        activeCinemaEvents.forEach(event => {
+            if (event.slotIdx === drag.slot) event.slotIdx = target;
+            else if (event.slotIdx === target) event.slotIdx = drag.slot;
+        });
+        sfx.click();
+        renderBottomPartyStrip();
+        refreshLobbyUI();
+        renderStageFormation();
+        updateHeaderUI();
+        if (state.tutorialStep === 'easy_move2') setTutorialStep('easy_begin');
+    });
+    canvas.addEventListener('pointercancel', e => {
+        if (draggedHero && draggedHero.pointerId === e.pointerId) draggedHero = null;
+    });
+    canvas.addEventListener('lostpointercapture', e => {
+        if (draggedHero && draggedHero.pointerId === e.pointerId) draggedHero = null;
+    });
+    canvas.addEventListener('click', e => {
+        if (suppressBattleClick) return;
+        const slot = battleSlotAt(battlePointerPosition(e));
+        if (slot >= 0) onSlotClicked(slot);
     });
 
     function onSlotClicked(idx) {
@@ -4586,6 +4657,24 @@
             ctx.fillStyle = ft.color;
             ctx.fillText(ft.text, ft.x, ft.y);
         });
+        if (draggedHero && draggedHero.moving && state.slots[draggedHero.slot] === draggedHero.heroId) {
+            const target = battleSlotAt(draggedHero.point);
+            if (target >= 0 && target !== draggedHero.slot) {
+                ctx.save();
+                ctx.strokeStyle = isSlotUnlocked(target) ? '#facc15' : '#ef4444';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(slotsPx[target].x, slotsPx[target].y, 29, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
+            }
+            const hero = HERO_ROSTER_DB.find(h => h.id === draggedHero.heroId);
+            if (hero) {
+                ctx.save();
+                ctx.globalAlpha = 0.8;
+                drawVoxelEntityOnCanvas(ctx, hero.id, draggedHero.point.x, draggedHero.point.y, 1, hero.color, false,
+                    0, 0, getHeroCanvasSource(hero.id), true, false, 0);
+                ctx.restore();
+            }
+        }
     }
 
     /**
@@ -6639,7 +6728,7 @@
         easy_assign3: { selector: '#deploy-options-grid button[onclick*="sunshangxiang"]', text: '请选择孙尚香，她将为我军御敌。', next: 'easy_slot4', check: () => state.slots[2] === 'sunshangxiang' },
         easy_slot4: { selector: '#battle-canvas', slot: 3, text: '再点第4帅位，安排刘备上阵。', next: 'easy_assign4', check: () => state.selectedSlotIdx === 3 && !document.getElementById('modal-deploy').classList.contains('hidden') },
         easy_assign4: { selector: '#deploy-options-grid button[onclick*="liubei"]', text: '请选择刘备，守卫腹地。', next: 'easy_move2', check: () => state.slots[3] === 'liubei' && document.getElementById('modal-deploy').classList.contains('hidden') },
-        easy_move2: { selector: '#battle-canvas', slot: 1, text: '战阵可随机应变。主公请点第2帅位，试着为刘备换位。', next: 'easy_move_liubei', check: () => state.selectedSlotIdx === 1 && !document.getElementById('modal-deploy').classList.contains('hidden') },
+        easy_move2: { selector: '#battle-canvas', slot: 1, text: '战阵可随机应变。主公可将刘备拖至第2帅位，或点击第2帅位选择刘备换位。', next: 'easy_move_liubei', check: () => state.selectedSlotIdx === 1 && !document.getElementById('modal-deploy').classList.contains('hidden') },
         easy_move_liubei: { selector: '#deploy-options-grid button[onclick*="liubei"]', text: '再选已上阵的刘备，即可将他从第4位移至第2位。', next: 'easy_begin', check: () => state.slots[1] === 'liubei' && document.getElementById('modal-deploy').classList.contains('hidden') },
         easy_begin: { selector: '#formation-dock button[onclick*="confirmStageStart"]', text: '阵势已定，请主公下令迎战！', next: 'easy_hp', check: () => !state.preparingFormation },
         easy_hp: { selector: '#castle-hp', info: true, text: '主公，城池上方是城池血量。敌军抵达或攻击城池会使其下降；降至零便会战败，务必守住！', next: 'easy_troops' },
@@ -6793,6 +6882,11 @@
     };
 
     document.addEventListener('click', event => {
+        if (suppressBattleClick && event.target === canvas) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
         const step = state.tutorialStep;
         const guide = TUTORIAL_GUIDE[step];
         if (!guide) return;
