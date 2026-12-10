@@ -179,3 +179,84 @@ test('settings show Play prices in debug mode without offering a purchase', asyn
         dom.window.close();
     }
 });
+
+test('Android release uses a test ad and grants the reward after completion', async () => {
+    let prepared;
+    let dismissed;
+    const plugin = {
+        async requestConsentInfo() { return { canRequestAds: true }; },
+        async initialize() {},
+        async prepareRewardVideoAd(options) { prepared = options; },
+        async addListener(name, callback) {
+            assert.equal(name, 'onRewardedVideoAdDismissed');
+            dismissed = callback;
+            return { async remove() {} };
+        },
+        async showRewardVideoAd() {
+            dismissed();
+            return { amount: 1 };
+        }
+    };
+    const dom = await start(null, null, {
+        DEBUG: false, getPlatform: () => 'android', Plugins: { AdMob: plugin }
+    });
+    try {
+        const storage = dom.window.localStorage;
+        const before = JSON.parse(storage.getItem(progressKey)).gold;
+        dom.window.GameApp.openGoldAdModal();
+        await dom.window.GameApp.triggerAdReward('gold');
+        assert.equal(prepared.adId, 'ca-app-pub-3940256099942544/5224354917');
+        assert.equal(JSON.parse(storage.getItem(progressKey)).gold, before + 100);
+    } finally {
+        dom.window.close();
+    }
+});
+
+test('test ads remain unavailable outside Android, without the plugin, or when consent is denied', async () => {
+    let prepared = false;
+    const plugin = {
+        async requestConsentInfo() { return { canRequestAds: false }; },
+        async prepareRewardVideoAd() { prepared = true; }
+    };
+    for (const cap of [
+        { DEBUG: false, getPlatform: () => 'web', Plugins: { AdMob: plugin } },
+        { DEBUG: false, getPlatform: () => 'android', Plugins: {} },
+        { DEBUG: false, getPlatform: () => 'android', Plugins: { AdMob: plugin } }
+    ]) {
+        const dom = await start(null, null, cap);
+        try {
+            const storage = dom.window.localStorage;
+            const before = JSON.parse(storage.getItem(progressKey)).gold;
+            dom.window.GameApp.openGoldAdModal();
+            await dom.window.GameApp.triggerAdReward('gold');
+            assert.equal(prepared, false);
+            assert.equal(JSON.parse(storage.getItem(progressKey)).gold, before);
+        } finally {
+            dom.window.close();
+        }
+    }
+});
+
+test('a cancelled release test ad does not grant a reward', async () => {
+    const plugin = {
+        async requestConsentInfo() { return { canRequestAds: true }; },
+        async initialize() {},
+        async prepareRewardVideoAd() {},
+        async addListener() { return { async remove() {} }; },
+        async showRewardVideoAd() {
+            throw Object.assign(new Error('cancelled'), { code: 'REWARDED_AD_CANCELLED' });
+        }
+    };
+    const dom = await start(null, null, {
+        DEBUG: false, getPlatform: () => 'android', Plugins: { AdMob: plugin }
+    });
+    try {
+        const storage = dom.window.localStorage;
+        const before = JSON.parse(storage.getItem(progressKey)).gold;
+        dom.window.GameApp.openGoldAdModal();
+        await dom.window.GameApp.triggerAdReward('gold');
+        assert.equal(JSON.parse(storage.getItem(progressKey)).gold, before);
+    } finally {
+        dom.window.close();
+    }
+});

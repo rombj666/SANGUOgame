@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.chaosstudio.sanguotd"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 25
-        versionName "v25"
+        versionCode 26
+        versionName "v26"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

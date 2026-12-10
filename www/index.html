@@ -2571,6 +2571,8 @@
     const DAILY_FREE_RECRUIT_AD_LIMIT = 5;
     const DAILY_DOUBLE_LOOT_AD_LIMIT = 2;
     const DAILY_STRATAGEM_AD_LIMIT = 3;
+    // Closed-test releases only; disable before any production release.
+    const CLOSED_TEST_ADS_ENABLED = true;
     const REWARDED_TEST_AD_ID = 'ca-app-pub-3940256099942544/5224354917';
     const REWARDED_AD_UNITS = Object.freeze({
         summon: 'ca-app-pub-4685650820966211/6078666956',
@@ -5727,7 +5729,7 @@
 
     function testAdPlugin() {
         const cap = window.Capacitor;
-        if (!cap || cap.DEBUG !== true || cap.getPlatform?.() !== 'android') return null;
+        if (!cap || (cap.DEBUG !== true && !CLOSED_TEST_ADS_ENABLED) || cap.getPlatform?.() !== 'android') return null;
         return cap.Plugins?.AdMob || null;
     }
 
