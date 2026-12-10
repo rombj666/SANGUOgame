@@ -180,6 +180,30 @@ test('settings show Play prices in debug mode without offering a purchase', asyn
     }
 });
 
+test('settings open and close the bundled privacy policy', async () => {
+    const dom = await start();
+    try {
+        const document = dom.window.document;
+        document.getElementById('btn-settings').click();
+        assert.equal(document.getElementById('modal-settings').classList.contains('hidden'), false);
+        const button = Array.from(document.querySelectorAll('#modal-settings button'))
+            .find(element => element.textContent.trim() === '隐私政策');
+        assert.ok(button);
+        button.click();
+        const modal = document.getElementById('modal-privacy-policy');
+        assert.equal(modal.classList.contains('hidden'), false);
+        assert.equal(modal.querySelector('iframe').getAttribute('src'), 'privacy-policy.html');
+        assert.match(readFileSync(join(__dirname, '..', 'www', 'privacy-policy.html'), 'utf8'), /隐私政策/);
+        modal.querySelector('[aria-label="关闭隐私政策"]').click();
+        assert.equal(modal.classList.contains('hidden'), true);
+        document.querySelector('#modal-settings button[onclick*="closeModal"]').click();
+        document.getElementById('lobby-daily-button').click();
+        assert.equal(document.getElementById('modal-daily-tasks').classList.contains('hidden'), true);
+    } finally {
+        dom.window.close();
+    }
+});
+
 test('Android release uses a test ad and grants the reward after completion', async () => {
     let prepared;
     let dismissed;

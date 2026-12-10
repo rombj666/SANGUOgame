@@ -77,6 +77,7 @@
             padding: 0.75rem;
         }
         #modal-hero-detail { z-index: 620; }
+        #modal-settings, #modal-privacy-policy { z-index: 990; }
         .modal-backdrop.hidden { display: none !important; pointer-events: none !important; }
         .non-blocking-hud { pointer-events: none !important; }
         #battleView.formation-mode .formation-hidden { display: none !important; }
@@ -527,7 +528,7 @@
         <!-- 右上：设置快捷圆钮 + 竖排等宽半透明资源胶囊 -->
         <div class="flex flex-col items-end space-y-1.5">
             <div class="flex items-center space-x-1.5">
-                <button onclick="window.GameApp.openSettingsModal()" class="slg-pill w-7 h-7 rounded-full flex items-center justify-center text-xs text-yellow-300 active:scale-90 relative cursor-pointer">
+                <button id="btn-settings" onclick="window.GameApp.openSettingsModal()" class="slg-pill w-7 h-7 rounded-full flex items-center justify-center text-xs text-yellow-300 active:scale-90 relative cursor-pointer">
                     ⚙️
                     <span class="w-2 h-2 bg-emerald-400 rounded-full absolute top-0 right-0 border border-black"></span>
                 </button>
@@ -1175,8 +1176,16 @@
                     <div id="lang-list" class="space-y-1.5"></div>
                 </div>
                 <button onclick="window.GameApp.openModal('modal-credits')" class="wood-panel w-full py-2 rounded-xl text-amber-200 font-bold">素材鸣谢</button>
+                <button onclick="window.GameApp.openModal('modal-privacy-policy')" class="wood-panel w-full py-2 rounded-xl text-amber-200 font-bold">隐私政策</button>
                 <button id="btn-ad-privacy" onclick="window.GameApp.openAdPrivacyOptions()" class="hidden wood-panel w-full py-2 rounded-xl text-amber-200 font-bold">广告隐私选项</button>
             </div>
+        </div>
+    </div>
+
+    <div id="modal-privacy-policy" class="modal-backdrop hidden absolute inset-0 bg-black/90 flex items-center justify-center p-4">
+        <div class="wood-panel w-full max-w-sm h-[85%] rounded-2xl p-4 border-2 border-amber-400 flex flex-col">
+            <div class="flex justify-between items-center pb-2"><h3 class="font-black text-yellow-300">隐私政策</h3><button onclick="window.GameApp.closeModal('modal-privacy-policy')" aria-label="关闭隐私政策">✕</button></div>
+            <iframe src="privacy-policy.html" title="隐私政策" sandbox="allow-popups allow-popups-to-escape-sandbox" class="w-full flex-1 min-h-0 rounded-lg bg-white"></iframe>
         </div>
     </div>
 
@@ -7143,6 +7152,7 @@
         const step = state.tutorialStep;
         const guide = TUTORIAL_GUIDE[step];
         if (!guide) return;
+        if (event.target.closest('#btn-settings, #modal-settings, #modal-privacy-policy')) return;
         if (event.target.closest('#tutorial-skip, #tutorial-next')) return;
         if (guide.info) {
             event.preventDefault();
