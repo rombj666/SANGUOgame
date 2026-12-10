@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="admob_app_id">ca-app-pub-4685650820966211~5417476925</string>
     <string name="app_name">三国塔防：主公请留步</string>
     <string name="title_activity_main">三国塔防：主公请留步</string>
     <string name="package_name">com.chaosstudio.sanguotd</string>

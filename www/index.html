@@ -563,7 +563,6 @@
             <h1 data-i18n="app_title" class="font-guochao text-xl font-black text-yellow-300 stroke-label tracking-widest">
                 主公请留步
             </h1>
-            <button onclick="window.GameApp.openModal('modal-credits')" class="pointer-events-auto text-[9px] text-amber-100/75 underline">素材鸣谢</button>
         </div>
 
         <!-- 中央通透 3D 交互展示台（点击中央武将直接播放 assets/voices/{id}_intro.mp3） -->
@@ -1153,6 +1152,8 @@
                     <div class="font-black text-amber-200 mb-2">🌐 语言</div>
                     <div id="lang-list" class="space-y-1.5"></div>
                 </div>
+                <button onclick="window.GameApp.openModal('modal-credits')" class="wood-panel w-full py-2 rounded-xl text-amber-200 font-bold">素材鸣谢</button>
+                <button id="btn-ad-privacy" onclick="window.GameApp.openAdPrivacyOptions()" class="hidden wood-panel w-full py-2 rounded-xl text-amber-200 font-bold">广告隐私选项</button>
             </div>
         </div>
     </div>
@@ -2542,6 +2543,9 @@
      * ============================================================================
      */
     const startingStratagem = ['fire', 'thunder', 'frost', 'morale'][Math.floor(Math.random() * 4)];
+    const DAILY_FREE_RECRUIT_AD_LIMIT = 5;
+    const RECRUIT_TEST_AD_ID = 'ca-app-pub-3940256099942544/5224354917';
+    const AD_REWARD_TOKEN = Symbol('ad-reward');
     const TROOP_UPGRADE_COST_PER_LEVEL = 150;
     const STAR_REWARD_AMOUNT = 50;
     const BOND_REWARD_AMOUNT = 50;
@@ -2578,6 +2582,7 @@
         silver: 450,
         gold: 600,
         dailyGoldAdDate: '',
+        dailyRecruitAd: { date: '', count: 0 },
         troopLv: 1,
         speed: 1,
         autoUlt: false, // 默认关闭自动大招，需玩家手动点击或主动开启
@@ -2754,6 +2759,7 @@
 
     const LONG_TERM_SAVE_KEY = 'sg_td_v210_progress';
     let progressSaveAvailable = true;
+    let adRecruitUsageAvailable = true;
     function saveLongTermProgress() {
         if (!progressSaveAvailable) return false;
         const previousGold = state.gold;
@@ -2766,6 +2772,7 @@
                 silver: state.silver,
                 gold: state.gold,
                 dailyGoldAdDate: state.dailyGoldAdDate,
+                ...(adRecruitUsageAvailable ? { dailyRecruitAd: state.dailyRecruitAd } : {}),
                 slot5Unlocked: state.slot5Unlocked,
                 slot6Unlocked: state.slot6Unlocked,
                 claimedStarRewards: [...state.claimedStarRewards],
@@ -2819,6 +2826,9 @@
                     !validRewards(progress.dailyTasks.completed, DAILY_TASKS.map(task => task.id)))) ||
                 (progress.dailyGoldAdDate !== undefined && (typeof progress.dailyGoldAdDate !== 'string' ||
                     (progress.dailyGoldAdDate !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(progress.dailyGoldAdDate)))) ||
+                (progress.dailyRecruitAd !== undefined && (!progress.dailyRecruitAd ||
+                    !/^\d{4}-\d{2}-\d{2}$|^$/.test(progress.dailyRecruitAd.date) ||
+                    !isCount(progress.dailyRecruitAd.count) || progress.dailyRecruitAd.count > DAILY_FREE_RECRUIT_AD_LIMIT)) ||
                 (progress.tutorialStep !== undefined && !TUTORIAL_STEPS.includes(progress.tutorialStep)) ||
                 !Array.isArray(progress.chapterStars) || progress.chapterStars.length !== CHAPTERS.length ||
                 !progress.chapterStars.every(stars => isCount(stars) && stars <= 3) || !isCount(progress.endlessCycle) ||
@@ -2829,6 +2839,21 @@
             HERO_ROSTER_DB.forEach(hero => { state.roster[hero.id] = progress.roster[hero.id]; });
             state.gold = progress.gold;
             state.dailyGoldAdDate = progress.dailyGoldAdDate || '';
+            if (progress.dailyRecruitAd) state.dailyRecruitAd = progress.dailyRecruitAd;
+            else {
+                try {
+                    const rawUsage = localStorage.getItem('sg_td_v210_daily_free_summon');
+                    if (rawUsage) {
+                        const usage = JSON.parse(rawUsage);
+                        if (!usage || typeof usage.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(usage.date) ||
+                            !isCount(usage.count)) throw new Error('Invalid previous ad count');
+                        state.dailyRecruitAd = { date: usage.date, count: Math.min(usage.count, DAILY_FREE_RECRUIT_AD_LIMIT) };
+                    }
+                } catch (error) {
+                    adRecruitUsageAvailable = false;
+                    console.error('无法读取先前的广告招募次数：', error);
+                }
+            }
             state.silver = progress.silver;
             state.slot5Unlocked = progress.slot5Unlocked;
             state.slot6Unlocked = progress.slot6Unlocked;
@@ -5582,8 +5607,109 @@
         box.classList.add('shake-screen');
     }
 
-    function triggerAdReward() {
-        showToast('广告功能暂未开放');
+    let adInProgress = false;
+    let adInitialized = false;
+    let consentInfoRequest = null;
+
+    function testAdPlugin() {
+        const cap = window.Capacitor;
+        if (!cap || cap.DEBUG !== true || cap.getPlatform?.() !== 'android') return null;
+        return cap.Plugins?.AdMob || null;
+    }
+
+    function dailyRecruitAdCount() {
+        return state.dailyRecruitAd.date === getLocalDateKey() ? state.dailyRecruitAd.count : 0;
+    }
+
+    function updateRecruitAdButton() {
+        const status = document.getElementById('free-recruit-ad-status');
+        const note = document.getElementById('free-recruit-ad-limit');
+        if (!testAdPlugin()) {
+            status.innerText = '暂未开放';
+            note.innerText = '广告功能尚未开放';
+            return;
+        }
+        status.innerText = `测试广告 ${dailyRecruitAdCount()}/${DAILY_FREE_RECRUIT_AD_LIMIT}`;
+        note.innerText = '仅供测试：观看测试广告可招募一次，每日最多5次';
+    }
+
+    function updateAdPrivacyOption(info) {
+        document.getElementById('btn-ad-privacy').classList.toggle('hidden', info.privacyOptionsRequirementStatus !== 'REQUIRED');
+    }
+
+    async function requestAdConsent(plugin, showForm) {
+        if (!consentInfoRequest) consentInfoRequest = plugin.requestConsentInfo();
+        const request = consentInfoRequest;
+        let info;
+        try {
+            info = await request;
+        } finally {
+            if (consentInfoRequest === request) consentInfoRequest = null;
+        }
+        updateAdPrivacyOption(info);
+        if (showForm && info.isConsentFormAvailable && info.status === 'REQUIRED') {
+            info = await plugin.showConsentForm();
+            updateAdPrivacyOption(info);
+        }
+        return info;
+    }
+
+    async function triggerAdReward(type) {
+        const plugin = testAdPlugin();
+        if (type !== 'summon' || !plugin) {
+            showToast('广告功能暂未开放');
+            return;
+        }
+        if (adInProgress) {
+            showToast('广告正在处理中，请稍候');
+            return;
+        }
+        if (!progressSaveAvailable || !adRecruitUsageAvailable) {
+            showToast('无法保存广告招募次数，请检查设备存储');
+            return;
+        }
+        if (dailyRecruitAdCount() >= DAILY_FREE_RECRUIT_AD_LIMIT) {
+            showToast('今日广告招募次数已用完');
+            return;
+        }
+        adInProgress = true;
+        let dismissedListener;
+        try {
+            const info = await requestAdConsent(plugin, true);
+            if (!info.canRequestAds) {
+                showToast('广告隐私设置尚未完成，暂无法播放');
+                return;
+            }
+            if (!adInitialized) {
+                await plugin.initialize();
+                adInitialized = true;
+            }
+            await plugin.prepareRewardVideoAd({ adId: RECRUIT_TEST_AD_ID });
+            let adDismissed;
+            const dismissed = new Promise(resolve => { adDismissed = resolve; });
+            dismissedListener = await plugin.addListener('onRewardedVideoAdDismissed', adDismissed);
+            const reward = await plugin.showRewardVideoAd();
+            if (!reward || !Number.isFinite(reward.amount) || reward.amount <= 0) {
+                throw new Error('Invalid rewarded ad result');
+            }
+            window.GameApp.summonHeroes(1, AD_REWARD_TOKEN);
+            await dismissed;
+        } catch (error) {
+            if (error?.code === 'REWARDED_AD_CANCELLED') showToast('未完成广告，未获得招募奖励');
+            else {
+                console.error('测试广告播放失败：', error);
+                showToast('测试广告暂不可用，请稍后再试');
+            }
+        } finally {
+            try {
+                if (dismissedListener) await dismissedListener.remove();
+            } catch (error) {
+                console.error('无法移除广告事件监听：', error);
+            } finally {
+                adInProgress = false;
+                updateRecruitAdButton();
+            }
+        }
     }
 
     /**
@@ -5612,6 +5738,24 @@
         triggerHeroUltimate,
         triggerAdReward,
         castOnMapStratagem,
+        async openAdPrivacyOptions() {
+            const plugin = testAdPlugin();
+            if (!plugin) {
+                showToast('广告功能暂未开放');
+                return;
+            }
+            if (adInProgress) {
+                showToast('广告正在处理中，请稍候');
+                return;
+            }
+            try {
+                await plugin.showPrivacyOptionsForm();
+                await requestAdConsent(plugin, false);
+            } catch (error) {
+                console.error('无法打开广告隐私选项：', error);
+                showToast('广告隐私选项暂不可用');
+            }
+        },
 
         claimStarReward() {
             const heroId = state.starUpSelectedHeroId;
@@ -6161,6 +6305,7 @@
             document.getElementById('recruit-result-box').innerHTML = '';
             document.getElementById('recruit-back-label').innerText = state.screen === 'battle' ? '回到战场' : '返回大厅';
             renderRecruitOdds();
+            updateRecruitAdButton();
             openModal('modal-recruit');
         },
 
@@ -6181,8 +6326,9 @@
                 showToast('无法使用此招募方式，请重新选择阵营');
                 return;
             }
-            if (freeAd) {
-                showToast('广告功能暂未开放');
+            if (freeAd && (freeAd !== AD_REWARD_TOKEN || count !== 1 || faction !== null ||
+                !progressSaveAvailable || !adRecruitUsageAvailable || dailyRecruitAdCount() >= DAILY_FREE_RECRUIT_AD_LIMIT)) {
+                showToast('无法领取广告招募奖励');
                 return;
             }
             const cost = freeAd ? 0 : (faction !== null ? 150 : count === 1 ? 100 : 450);
@@ -6196,16 +6342,28 @@
             updateHeaderUI();
 
             const pulls = [];
+            let previousRecord;
             for (let i = 0; i < count; i++) {
                 const tutorialPull = state.tutorialStep === 'recruit_draw' && count === 1 && !freeAd && faction === null;
                 const picked = tutorialPull ? HERO_ROSTER_DB.find(hero => hero.id === 'liubei') : pool[Math.floor(Math.random() * pool.length)];
                 const rec = state.roster[picked.id];
+                if (freeAd) previousRecord = { ...rec };
                 let isNew = false;
                 if (!rec.owned) { rec.owned = true; isNew = true; }
                 else { rec.shards += 10; }
                 pulls.push({ hero: picked, isNew });
             }
-            if (state.tutorialStep === 'recruit_draw') state.tutorialStep = 'recruit_result';
+            if (freeAd) {
+                const previousUsage = state.dailyRecruitAd;
+                state.dailyRecruitAd = { date: getLocalDateKey(), count: dailyRecruitAdCount() + 1 };
+                if (!saveLongTermProgress()) {
+                    state.roster[pulls[0].hero.id] = previousRecord;
+                    state.dailyRecruitAd = previousUsage;
+                    return;
+                }
+                updateRecruitAdButton();
+            }
+            if (!freeAd && state.tutorialStep === 'recruit_draw') state.tutorialStep = 'recruit_result';
             recordDailyTask('recruit');
 
             const newlyRecruitedHero = pulls.find(pull => pull.isNew)?.hero;
@@ -6810,6 +6968,8 @@
         saveLongTermProgress();
         updateHeaderUI();
         renderTutorial();
+        const adPlugin = testAdPlugin();
+        if (adPlugin) requestAdConsent(adPlugin, false).catch(error => console.error('无法更新广告隐私状态：', error));
         requestAnimationFrame(mainLoop);
     }
 
